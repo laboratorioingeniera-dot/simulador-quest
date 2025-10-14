@@ -1,8 +1,9 @@
 WebXR 3D Model
 ===============
 
-The Creative Team knows 3D Models. A-Frame can import formats including GLTF and
-OBJ, with the former preferred.
+Our Creative Team knows 3D Models.
+
+A-Frame can import formats including GLTF and OBJ, with the former preferred.
 
 Create a simple demo to show a model from one of the 3D model sites in WebXR.
 
@@ -40,6 +41,7 @@ Use Localhost.run service to make that mirror that port to the world::
     ssh -R 80:localhost:9999 localhost.run
 
 Then share the URL it gives you.
+
 
 Host on GitHub Pages::
 =====================
