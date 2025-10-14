@@ -52,3 +52,5 @@ Host on GitHub Pages::
 6. Your site will be available at
    `https://<your-username>.github.io/<repository-name>/`.
 
+The site is now available at:
+https://v-studios.github.io/webxr-3dmodel/
