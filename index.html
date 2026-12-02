@@ -1,37 +1,34 @@
+<!DOCTYPE html>
 <html>
 
 <head>
+    <meta charset="utf-8">
     <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
-
-    <!-- for animation-mixer-->
-     <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v6.1.1/dist/aframe-extras.min.js"></script>
 </head>
 
 <body>
-    <a-scene>
+    <a-scene webxr="optionalFeatures: hand-tracking;">
         <a-assets>
-            <a-asset-item id="drone"
-                          src="buster_drone/scene.gltf"></a-asset-item>
+            <!-- 1. Sube tu archivo .glb al proyecto y escribe su nombre exacto en src -->
+            <a-asset-item id="mi-artefacto" src="modelo.glb"></a-asset-item>
         </a-assets>
 
-        <a-plane position="0 0 -4"
-                 rotation="-90 0 0"
-                 width="10"
-                 height="10"
-                 color="#7BC8A4"></a-plane>
+        <!-- Cámara, controles con láser y seguimiento de manos -->
+        <a-entity id="rig" position="0 0 0">
+            <a-camera position="0 1.6 0"></a-camera>
+            <a-entity laser-controls="hand: left"></a-entity>
+            <a-entity laser-controls="hand: right"></a-entity>
+            <a-entity hand-tracking-controls="hand: left"></a-entity>
+            <a-entity hand-tracking-controls="hand: right"></a-entity>
+        </a-entity>
+
+        <!-- Entorno básico -->
+        <a-plane position="0 0 -4" rotation="-90 0 0" width="10" height="10" color="#7BC8A4"></a-plane>
         <a-sky color="#dadada"></a-sky>
 
-        <a-sphere position="2 1.25 -3"
-                  radius="0.5"
-                  color="#FFA500"></a-sphere>
-
-        <a-entity gltf-model="#drone"
-                  position="0 2 -2"
-                  animation-mixer 
-                ></a-entity>
-
+        <!-- 2. Tu modelo 3D ubicado frente a ti a la altura de tus manos -->
+        <a-entity gltf-model="#mi-artefacto" position="0 1.2 -1.2" scale="1 1 1"></a-entity>
     </a-scene>
-
 </body>
 
 </html>
