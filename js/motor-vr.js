@@ -40,6 +40,19 @@ window.MotorVR = {
           osc.start(ahora + i * 0.09);
           osc.stop(ahora + i * 0.09 + 0.34);
         });
+      } else if (tipo === 'holograma') {
+        [392.0, 523.25, 659.25, 987.77].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ahora + i * 0.055);
+          gain.gain.setValueAtTime(0.08, ahora + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, ahora + i * 0.055 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ahora + i * 0.055);
+          osc.stop(ahora + i * 0.055 + 0.37);
+        });
       } else if (tipo === 'teletransporte') {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -58,7 +71,6 @@ window.MotorVR = {
     }
   },
 
-  // Estado visual global: celeste brillante (normal), rojo parpadeante (error) o verde (exito)
   aplicarEstadoSala: function (estado) {
     const temas = {
       normal: {
@@ -160,7 +172,7 @@ window.MotorVR = {
   },
 
   refrescarRaycasters: function () {
-    [150, 500, 1000].forEach((ms) => {
+    [60, 250, 700].forEach((ms) => {
       setTimeout(() => {
         ['#leftHand', '#rightHand', '#cursor-mouse'].forEach((sel) => {
           const el = document.querySelector(sel);
@@ -215,7 +227,7 @@ window.MotorVR = {
       </a-box>
 
       <a-box class="interactuable" boton-hover position="1.8 1.45 -1.4" width="0.9" height="0.32" depth="0.06" color="#dc2626"
-             ir-a-escena="archivo: escenas/lobby.html; colorLuz: #ffffff; intensidadLuz: 0.72; spawnX: 0; spawnZ: 1.45">
+             ir-a-escena="archivo: escenas/lobby.html; colorLuz: #ffffff; intensidadLuz: 0.82; intensidadDir: 0.52; spawnX: 0; spawnZ: 1.45">
         <a-text value="Volver al Lobby" align="center" color="#ffffff" position="0 0 0.04" width="1.8"></a-text>
       </a-box>
     `;
@@ -250,19 +262,27 @@ window.MotorVR = {
     const contenedor = document.querySelector('#contenedor-escena');
     contenedor.innerHTML = html;
 
+    const esLobby = archivo.includes('lobby');
+    const esSoftware = archivo.includes('software');
+
     const luz = document.querySelector('#luz-ambiente');
     if (luz) {
       luz.setAttribute('color', opciones.colorLuz || '#ffffff');
-      luz.setAttribute('intensity', opciones.intensidadLuz !== undefined ? opciones.intensidadLuz : 0.72);
+      luz.setAttribute(
+        'intensity',
+        opciones.intensidadLuz !== undefined ? opciones.intensidadLuz : (esLobby ? 0.82 : 0.72)
+      );
     }
     const luzDir = document.querySelector('#luz-dir');
     if (luzDir) {
-      luzDir.setAttribute('intensity', opciones.intensidadDir !== undefined ? opciones.intensidadDir : 0.55);
+      luzDir.setAttribute(
+        'intensity',
+        opciones.intensidadDir !== undefined ? opciones.intensidadDir : 0.52
+      );
     }
 
     const rig = document.querySelector('#rig');
     if (rig) {
-      const esSoftware = archivo.includes('software');
       rig.object3D.position.set(
         opciones.spawnX !== undefined ? opciones.spawnX : 0,
         0,
@@ -291,7 +311,7 @@ window.RetoSoftware = {
   respuestaMostrada: '',
   mensajeConsola: 'PASO 1: Mira el cuadro AMARILLO [ ? ]   |   PASO 2: Pulsa A, B o C en la consola frente a ti',
   timerSiguiente: null,
-  coloresBotones: ['#ea580c', '#9333ea', '#2563eb'], // A: Naranja, B: Morado, C: Azul
+  coloresBotones: ['#ea580c', '#9333ea', '#2563eb'],
   letras: ['A', 'B', 'C'],
 
   niveles: [
@@ -488,7 +508,6 @@ window.RetoSoftware = {
     }
   },
 
-  // Helper compatible con todos los navegadores VR
   rectRedondeado: function (ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -522,7 +541,6 @@ window.RetoSoftware = {
     ctx.fill();
   },
 
-  // Dibuja TODA la pared frontal (1920 x 700): Izquierda = Ejercicio visual, Derecha = Opciones A/B/C
   dibujarPantalla: function (estado) {
     if (!this.pantallaComp) return;
     const ctx = this.pantallaComp.ctx;
@@ -571,16 +589,13 @@ window.RetoSoftware = {
     const p = paletas[estado] || paletas.normal;
     const nivel = this.niveles[this.nivelActual];
 
-    // 1. Fondo oscuro de alto contraste
     ctx.fillStyle = p.fondo;
     ctx.fillRect(0, 0, W, H);
 
-    // Marco luminoso exterior
     ctx.strokeStyle = p.borde;
     ctx.lineWidth = 10;
     ctx.strokeRect(8, 8, W - 16, H - 16);
 
-    // 2. Barra superior: Nivel + Progreso (1, 2, 3)
     ctx.fillStyle = p.headerBg;
     ctx.fillRect(14, 14, W - 28, 66);
 
@@ -589,7 +604,6 @@ window.RetoSoftware = {
     ctx.textAlign = 'left';
     ctx.fillText(this.completado ? '★  RETO DE SOFTWARE COMPLETADO (3 DE 3)  ★' : nivel.titulo, 38, 57);
 
-    // Circulos de progreso arriba a la derecha
     for (let i = 0; i < 3; i++) {
       const cx = W - 175 + i * 52;
       ctx.beginPath();
@@ -613,7 +627,6 @@ window.RetoSoftware = {
       ctx.fillText(String(i + 1), cx, 54);
     }
 
-    // 3. Pregunta principal grande en blanco brillante
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 34px sans-serif';
     ctx.textAlign = 'center';
@@ -623,7 +636,6 @@ window.RetoSoftware = {
       126
     );
 
-    // 4. Panel IZQUIERDO (Ejercicio grande y visual: x=36..1320)
     this.rectRedondeado(ctx, 36, 148, 1284, 456, 18);
     ctx.fillStyle = p.panel;
     ctx.fill();
@@ -639,7 +651,6 @@ window.RetoSoftware = {
       this.dibujarBloquesIfElse(ctx);
     }
 
-    // 5. Panel DERECHO (Opciones A, B, C con el mismo color que la consola: x=1352..1884)
     this.rectRedondeado(ctx, 1352, 148, 532, 456, 18);
     ctx.fillStyle = p.panel;
     ctx.fill();
@@ -660,7 +671,6 @@ window.RetoSoftware = {
       const y = 250 + idx * 112;
       const color = this.coloresBotones[idx];
 
-      // Tarjeta de opción
       this.rectRedondeado(ctx, 1380, y, 476, 88, 14);
       ctx.fillStyle = color;
       ctx.fill();
@@ -668,7 +678,6 @@ window.RetoSoftware = {
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Letra A / B / C en círculo blanco
       ctx.beginPath();
       ctx.arc(1426, y + 44, 26, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
@@ -678,14 +687,12 @@ window.RetoSoftware = {
       ctx.textAlign = 'center';
       ctx.fillText(this.letras[idx], 1426, y + 54);
 
-      // Texto de la opción en blanco nítido
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 28px sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(op.textoPantalla, 1470, y + 54);
     });
 
-    // 6. Barra inferior de estado / instrucciones claras
     this.rectRedondeado(ctx, 36, 618, W - 72, 62, 12);
     ctx.fillStyle = p.barraFondo;
     ctx.fill();
@@ -701,11 +708,9 @@ window.RetoSoftware = {
     this.pantallaComp.tex.needsUpdate = true;
   },
 
-  // NIVEL 1: Diagrama de flujo ultra intuitivo con colores
   dibujarDiagramaFlujo: function (ctx) {
     const cx = 678;
 
-    // 1. INICIO (Píldora verde)
     this.rectRedondeado(ctx, cx - 105, 166, 210, 48, 24);
     ctx.fillStyle = '#15803d';
     ctx.fill();
@@ -719,7 +724,6 @@ window.RetoSoftware = {
 
     this.dibujarFlecha(ctx, cx, 214, cx, 246, '#7dd3fc');
 
-    // 2. ROMBO DE PREGUNTA (Cian brillante)
     ctx.beginPath();
     ctx.moveTo(cx, 246);
     ctx.lineTo(cx + 195, 316);
@@ -736,7 +740,6 @@ window.RetoSoftware = {
     ctx.font = 'bold 29px sans-serif';
     ctx.fillText('¿ESTÁ OSCURO?', cx, 326);
 
-    // 3. RAMA IZQUIERDA (SÍ - VERDE -> CUADRO AMARILLO FALTANTE)
     ctx.strokeStyle = '#4ade80';
     ctx.lineWidth = 6;
     ctx.beginPath();
@@ -745,7 +748,6 @@ window.RetoSoftware = {
     ctx.stroke();
     this.dibujarFlecha(ctx, 295, 316, 295, 392, '#4ade80');
 
-    // Etiqueta SÍ
     this.rectRedondeado(ctx, 355, 290, 74, 42, 10);
     ctx.fillStyle = '#16a34a';
     ctx.fill();
@@ -753,7 +755,6 @@ window.RetoSoftware = {
     ctx.font = 'bold 25px sans-serif';
     ctx.fillText('SÍ', 392, 320);
 
-    // CAJA DE RESPUESTA (AMARILLA BRILLANTE o VERDE al acertar)
     const acertado = this.respuestaMostrada !== '';
     this.rectRedondeado(ctx, 78, 394, 434, 96, 16);
     ctx.fillStyle = acertado ? '#16a34a' : '#facc15';
@@ -772,7 +773,6 @@ window.RetoSoftware = {
       ctx.fillText('Elige A, B o C en la consola', 295, 474);
     }
 
-    // Conector izquierdo hacia FIN
     ctx.strokeStyle = '#7dd3fc';
     ctx.lineWidth = 5;
     ctx.beginPath();
@@ -781,7 +781,6 @@ window.RetoSoftware = {
     ctx.stroke();
     this.dibujarFlecha(ctx, 295, 558, cx - 108, 558, '#7dd3fc');
 
-    // 4. RAMA DERECHA (NO - ROJA -> DEJAR APAGADA)
     ctx.strokeStyle = '#f87171';
     ctx.lineWidth = 6;
     ctx.beginPath();
@@ -790,7 +789,6 @@ window.RetoSoftware = {
     ctx.stroke();
     this.dibujarFlecha(ctx, 1062, 316, 1062, 392, '#f87171');
 
-    // Etiqueta NO
     this.rectRedondeado(ctx, 926, 290, 78, 42, 10);
     ctx.fillStyle = '#dc2626';
     ctx.fill();
@@ -798,7 +796,6 @@ window.RetoSoftware = {
     ctx.font = 'bold 25px sans-serif';
     ctx.fillText('NO', 965, 320);
 
-    // Caja de acción NO
     this.rectRedondeado(ctx, 858, 394, 408, 96, 16);
     ctx.fillStyle = '#1e293b';
     ctx.fill();
@@ -810,7 +807,6 @@ window.RetoSoftware = {
     ctx.font = 'bold 28px sans-serif';
     ctx.fillText('Dejar la luz apagada', 1062, 452);
 
-    // Conector derecho hacia FIN
     ctx.strokeStyle = '#7dd3fc';
     ctx.lineWidth = 5;
     ctx.beginPath();
@@ -819,7 +815,6 @@ window.RetoSoftware = {
     ctx.stroke();
     this.dibujarFlecha(ctx, 1062, 558, cx + 108, 558, '#7dd3fc');
 
-    // 5. FIN (Píldora verde)
     this.rectRedondeado(ctx, cx - 105, 534, 210, 48, 24);
     ctx.fillStyle = '#15803d';
     ctx.fill();
@@ -831,17 +826,14 @@ window.RetoSoftware = {
     ctx.fillText('FIN', cx, 567);
   },
 
-  // NIVEL 2: Código visual por bloques de colores (SI / if)
   dibujarBloquesIf: function (ctx) {
     const acertado = this.respuestaMostrada !== '';
 
-    // Explicación rápida arriba
     ctx.fillStyle = '#7dd3fc';
     ctx.font = 'bold 24px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('PISTA: Un bloque "SI (if)" ejecuta una acción solo cuando la condición es verdadera.', 82, 198);
 
-    // Bloque 1: SI (bateria < 20%) ENTONCES
     this.rectRedondeado(ctx, 82, 224, 1180, 86, 14);
     ctx.fillStyle = '#1d4ed8';
     ctx.fill();
@@ -870,7 +862,6 @@ window.RetoSoftware = {
     ctx.textAlign = 'left';
     ctx.fillText('ENTONCES  {', 780, 278);
 
-    // Bloque 2 (Adentro): CUADRO AMARILLO FALTANTE
     this.rectRedondeado(ctx, 165, 336, 860, 108, 16);
     ctx.fillStyle = acertado ? '#16a34a' : '#facc15';
     ctx.fill();
@@ -894,7 +885,6 @@ window.RetoSoftware = {
       ctx.fillText('◄── ELIGE AQUÍ', 1048, 398);
     }
 
-    // Bloque 3: Cierre FIN SI
     this.rectRedondeado(ctx, 82, 470, 380, 74, 14);
     ctx.fillStyle = '#1d4ed8';
     ctx.fill();
@@ -908,7 +898,6 @@ window.RetoSoftware = {
     ctx.fillText('}  FIN SI', 118, 518);
   },
 
-  // NIVEL 3: Código visual por bloques de colores (SI / SINO — if / else)
   dibujarBloquesIfElse: function (ctx) {
     const acertado = this.respuestaMostrada !== '';
 
@@ -917,7 +906,6 @@ window.RetoSoftware = {
     ctx.textAlign = 'left';
     ctx.fillText('PISTA: Si la clave SÍ es correcta abre la puerta; necesitamos la palabra para el caso contrario.', 82, 192);
 
-    // Fila 1: SI (clave == correcta)
     this.rectRedondeado(ctx, 82, 212, 1180, 68, 12);
     ctx.fillStyle = '#1d4ed8';
     ctx.fill();
@@ -941,7 +929,6 @@ window.RetoSoftware = {
     ctx.textAlign = 'left';
     ctx.fillText('{', 780, 256);
 
-    // Fila 2: Acción si se cumple (Verde)
     this.rectRedondeado(ctx, 165, 292, 820, 64, 12);
     ctx.fillStyle = '#15803d';
     ctx.fill();
@@ -952,7 +939,6 @@ window.RetoSoftware = {
     ctx.font = 'bold 29px sans-serif';
     ctx.fillText('✔   Abrir la puerta  ("Bienvenido")', 200, 334);
 
-    // Fila 3: BLOQUE AMARILLO FALTANTE (SINO / else)
     this.rectRedondeado(ctx, 82, 372, 760, 82, 14);
     ctx.fillStyle = acertado ? '#16a34a' : '#facc15';
     ctx.fill();
@@ -976,7 +962,6 @@ window.RetoSoftware = {
       ctx.fillText('◄── CAMINO CONTRARIO', 870, 422);
     }
 
-    // Fila 4: Acción si NO se cumple (Rojo)
     this.rectRedondeado(ctx, 165, 470, 820, 64, 12);
     ctx.fillStyle = '#991b1b';
     ctx.fill();
@@ -988,7 +973,6 @@ window.RetoSoftware = {
     ctx.textAlign = 'left';
     ctx.fillText('✖   Mostrar "Clave incorrecta"', 200, 512);
 
-    // Fila 5: Cierre
     ctx.fillStyle = '#93c5fd';
     ctx.font = 'bold 34px monospace';
     ctx.fillText('}  FIN', 96, 580);
@@ -1081,8 +1065,8 @@ AFRAME.registerComponent('ir-a-escena', {
     titulo: { type: 'string', default: '' },
     colorTema: { type: 'color', default: '#334155' },
     colorLuz: { type: 'color', default: '#ffffff' },
-    intensidadLuz: { type: 'number', default: 0.72 },
-    intensidadDir: { type: 'number', default: 0.55 },
+    intensidadLuz: { type: 'number', default: 0.82 },
+    intensidadDir: { type: 'number', default: 0.52 },
     spawnX: { type: 'number', default: 0 },
     spawnZ: { type: 'number', default: 1.45 }
   },
@@ -1101,11 +1085,11 @@ AFRAME.registerComponent('ir-a-escena', {
   }
 });
 
-// 3. Efecto visual al apuntar un botón
+// 3. Efecto visual al apuntar un botón u holograma
 AFRAME.registerComponent('boton-hover', {
   init: function () {
     this.el.addEventListener('mouseenter', () => {
-      this.el.object3D.scale.set(1.06, 1.06, 1.06);
+      this.el.object3D.scale.set(1.07, 1.07, 1.07);
     });
     this.el.addEventListener('mouseleave', () => {
       this.el.object3D.scale.set(1, 1, 1);
@@ -1113,7 +1097,210 @@ AFRAME.registerComponent('boton-hover', {
   }
 });
 
-// 4. Botones de respuesta y reinicio
+// 4. Boton COMENZAR de la mesa central: despliega u oculta los 5 hologramas animados
+AFRAME.registerComponent('activar-hologramas', {
+  init: function () {
+    this.abierto = false;
+    this.animando = false;
+
+    this.el.addEventListener('click', () => {
+      if (this.animando) return;
+      const menu = document.querySelector('#hologramas-menu');
+      const haz = document.querySelector('#haz-holograma');
+      const txt = document.querySelector('#txt-comenzar');
+      if (!menu) return;
+
+      this.abierto = !this.abierto;
+      this.animando = true;
+
+      window.MotorVR.reproducirSonido(this.abierto ? 'holograma' : 'teletransporte');
+
+      const opciones = menu.querySelectorAll('.holograma-opcion');
+      if (this.abierto) {
+        menu.setAttribute('visible', true);
+        if (haz) haz.setAttribute('visible', true);
+        if (txt) txt.setAttribute('value', 'OCULTAR');
+        opciones.forEach((op) => op.classList.add('interactuable'));
+      } else {
+        if (txt) txt.setAttribute('value', 'COMENZAR');
+        opciones.forEach((op) => op.classList.remove('interactuable'));
+      }
+
+      const inicioY = this.abierto ? 0.90 : 1.50;
+      const finY = this.abierto ? 1.50 : 0.90;
+      const inicioS = this.abierto ? 0.05 : 1.0;
+      const finS = this.abierto ? 1.0 : 0.05;
+      const duracion = 440;
+      const t0 = performance.now();
+
+      const animar = (ahora) => {
+        const p = Math.min(1, (ahora - t0) / duracion);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const y = inicioY + (finY - inicioY) * ease;
+        const s = inicioS + (finS - inicioS) * ease;
+
+        menu.object3D.position.y = y;
+        menu.object3D.scale.set(s, s, s);
+        if (haz) haz.object3D.scale.set(s, s, s);
+
+        if (p < 1) {
+          requestAnimationFrame(animar);
+        } else {
+          if (!this.abierto) {
+            menu.setAttribute('visible', false);
+            if (haz) haz.setAttribute('visible', false);
+          }
+          this.animando = false;
+          window.MotorVR.refrescarRaycasters();
+        }
+      };
+
+      requestAnimationFrame(animar);
+    });
+  }
+});
+
+// 5. Tarjeta holografica translucida con diseno limpio (como en el render aprobado)
+AFRAME.registerComponent('tarjeta-holograma', {
+  schema: {
+    numero: { type: 'string', default: '01' },
+    titulo: { type: 'string', default: 'SOFTWARE' },
+    subtitulo: { type: 'string', default: 'Logica y Codigo' },
+    color: { type: 'color', default: '#3b82f6' }
+  },
+  init: function () {
+    const W = 512;
+    const H = 640;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const hex = this.data.color;
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+
+    const rr = (x, y, w, h, rad) => {
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    };
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Cuerpo translucido con degradado holografico
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.72)`);
+    grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.44)`);
+    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.62)`);
+    rr(14, 14, W - 28, H - 28, 30);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Borde luminoso exterior
+    ctx.strokeStyle = `rgba(${Math.min(255, r + 60)}, ${Math.min(255, g + 60)}, ${Math.min(255, b + 60)}, 0.96)`;
+    ctx.lineWidth = 10;
+    ctx.stroke();
+
+    // Barra superior de ventana holografica
+    rr(26, 26, W - 52, 86, 20);
+    ctx.fillStyle = 'rgba(10, 20, 35, 0.42)';
+    ctx.fill();
+
+    // Insignia numerica
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 42px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(this.data.numero, 52, 83);
+
+    // Detalles graficos minimalistas arriba a la derecha
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.fillRect(365, 58, 92, 10);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.fillRect(402, 78, 55, 8);
+
+    // Lineas decorativas de interfaz holografica (como en el render)
+    rr(42, 142, W - 84, 150, 18);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.fillRect(72, 174, 165, 14);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.fillRect(72, 204, 340, 10);
+    ctx.fillRect(72, 228, 280, 10);
+    ctx.fillRect(72, 252, 210, 10);
+
+    // Titulo principal grande y nitido
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 48px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(this.data.titulo, W / 2, 376);
+
+    // Subtitulo claro
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(this.data.subtitulo, W / 2, 428);
+
+    // Boton inferior "INGRESAR"
+    rr(76, 502, W - 152, 82, 41);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 31px sans-serif';
+    ctx.fillText('INGRESAR  >', W / 2, 554);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+
+    const aplicar = () => {
+      const mesh = this.el.getObject3D('mesh');
+      if (!mesh) return;
+      mesh.material.map = tex;
+      mesh.material.transparent = true;
+      mesh.material.opacity = 0.94;
+      mesh.material.depthWrite = false;
+      mesh.material.side = THREE.DoubleSide;
+      mesh.material.needsUpdate = true;
+    };
+    if (this.el.getObject3D('mesh')) aplicar();
+    else this.el.addEventListener('object3dset', aplicar);
+  }
+});
+
+// 6. Movimiento de flotacion suave para los hologramas
+AFRAME.registerComponent('flotacion-suave', {
+  schema: {
+    amplitud: { type: 'number', default: 0.022 },
+    velocidad: { type: 'number', default: 1.8 },
+    fase: { type: 'number', default: 0 }
+  },
+  init: function () {
+    this.baseY = this.el.object3D.position.y;
+  },
+  tick: function (tiempo) {
+    const t = tiempo / 1000;
+    this.el.object3D.position.y = this.baseY + Math.sin(t * this.data.velocidad + this.data.fase) * this.data.amplitud;
+  }
+});
+
+// 7. Botones del reto de Software
 AFRAME.registerComponent('boton-respuesta', {
   schema: { indice: { type: 'number', default: 0 } },
   init: function () {
@@ -1131,7 +1318,7 @@ AFRAME.registerComponent('boton-reiniciar', {
   }
 });
 
-// 5. Pantalla gigante panorámica (1920 x 700, toda la pared frontal)
+// 8. Pantalla gigante panoramica del ejercicio de Software
 AFRAME.registerComponent('pantalla-ejercicio', {
   init: function () {
     const canvas = document.createElement('canvas');
@@ -1154,7 +1341,7 @@ AFRAME.registerComponent('pantalla-ejercicio', {
   }
 });
 
-// 6. Textura procedural para pisos y techos con cuadrícula
+// 9. Textura procedural para pisos y techos con cuadricula
 AFRAME.registerComponent('textura-cuadricula', {
   schema: {
     fondo: { type: 'color', default: '#060c18' },
@@ -1193,11 +1380,9 @@ AFRAME.registerComponent('textura-cuadricula', {
   }
 });
 
-// 7. Pantallas perimetrales en celeste luminoso (se ponen rojas al fallar y verdes al acertar)
+// 10. Pantallas perimetrales HUD (para sala de Software)
 AFRAME.registerComponent('pantalla-hud', {
-  schema: {
-    tipo: { type: 'string', default: 'codigo' }
-  },
+  schema: { tipo: { type: 'string', default: 'codigo' } },
   init: function () {
     const W = 1024;
     const H = 512;
@@ -1409,61 +1594,75 @@ AFRAME.registerComponent('pantalla-hud', {
   }
 });
 
-// 8. Muebles del Lobby
-function construirEstacionPC(el) {
-  const partes = [
-    { tag: 'a-box', pos: '0 0.74 0', w: 1.38, h: 0.04, d: 0.68, color: '#dcd6cb' },
-    { tag: 'a-box', pos: '-0.64 0.36 -0.28', w: 0.04, h: 0.72, d: 0.04, color: '#374151' },
-    { tag: 'a-box', pos: '0.64 0.36 -0.28', w: 0.04, h: 0.72, d: 0.04, color: '#374151' },
-    { tag: 'a-box', pos: '-0.64 0.36 0.28', w: 0.04, h: 0.72, d: 0.04, color: '#374151' },
-    { tag: 'a-box', pos: '0.64 0.36 0.28', w: 0.04, h: 0.72, d: 0.04, color: '#374151' },
-    { tag: 'a-box', pos: '-0.12 1.02 -0.14', w: 0.56, h: 0.34, d: 0.03, color: '#111827' },
-    { tag: 'a-box', pos: '-0.12 1.02 -0.12', w: 0.52, h: 0.30, d: 0.01, color: '#1e3a5f' },
-    { tag: 'a-box', pos: '-0.12 0.82 -0.15', w: 0.06, h: 0.14, d: 0.04, color: '#1f2937' },
-    { tag: 'a-box', pos: '-0.12 0.77 -0.14', w: 0.22, h: 0.02, d: 0.16, color: '#1f2937' },
-    { tag: 'a-box', pos: '-0.14 0.77 0.11', w: 0.38, h: 0.02, d: 0.13, color: '#1f2937' },
-    { tag: 'a-box', pos: '0.44 0.96 -0.06', w: 0.2, h: 0.4, d: 0.4, color: '#181c22' },
-    { tag: 'a-box', pos: '-0.12 0.45 0.36', w: 0.44, h: 0.06, d: 0.42, color: '#1e3a8a' },
-    { tag: 'a-box', pos: '-0.12 0.72 0.54', w: 0.42, h: 0.44, d: 0.05, color: '#1e3a8a' },
-    { tag: 'a-cylinder', pos: '-0.12 0.23 0.36', r: 0.03, h: 0.4, color: '#27272a' },
-    { tag: 'a-cylinder', pos: '-0.12 0.04 0.36', r: 0.22, h: 0.04, color: '#27272a' }
-  ];
-  partes.forEach((p) => {
-    const node = document.createElement(p.tag);
-    node.setAttribute('position', p.pos);
-    node.setAttribute('color', p.color);
-    if (p.tag === 'a-box') {
-      node.setAttribute('width', p.w);
-      node.setAttribute('height', p.h);
-      node.setAttribute('depth', p.d);
-    } else {
-      node.setAttribute('radius', p.r);
-      node.setAttribute('height', p.h);
-    }
-    el.appendChild(node);
-  });
-}
+// 11. Banco de laboratorio natural (madera clara + metal blanco + estante superior + silla ergonomica clara)
+AFRAME.registerComponent('banco-lab-natural', {
+  init: function () {
+    const partes = [
+      // Cubierta de madera roble clara
+      { tag: 'a-box', pos: '0 0.75 0', w: 1.42, h: 0.045, d: 0.66, color: '#dcc09b' },
+      // Patas metalicas blancas
+      { tag: 'a-box', pos: '-0.66 0.37 -0.28', w: 0.045, h: 0.74, d: 0.045, color: '#f1f5f9' },
+      { tag: 'a-box', pos: '0.66 0.37 -0.28', w: 0.045, h: 0.74, d: 0.045, color: '#f1f5f9' },
+      { tag: 'a-box', pos: '-0.66 0.37 0.28', w: 0.045, h: 0.74, d: 0.045, color: '#f1f5f9' },
+      { tag: 'a-box', pos: '0.66 0.37 0.28', w: 0.045, h: 0.74, d: 0.045, color: '#f1f5f9' },
+      // Travesanos laterales blancos
+      { tag: 'a-box', pos: '-0.66 0.16 0', w: 0.035, h: 0.035, d: 0.56, color: '#e2e8f0' },
+      { tag: 'a-box', pos: '0.66 0.16 0', w: 0.035, h: 0.035, d: 0.56, color: '#e2e8f0' },
+      // Cajonera lateral de madera clara
+      { tag: 'a-box', pos: '0.43 0.38 -0.02', w: 0.40, h: 0.66, d: 0.52, color: '#cfb087' },
+      { tag: 'a-box', pos: '0.43 0.56 0.245', w: 0.36, h: 0.18, d: 0.015, color: '#d8bc96' },
+      { tag: 'a-box', pos: '0.43 0.35 0.245', w: 0.36, h: 0.18, d: 0.015, color: '#d8bc96' },
+      { tag: 'a-box', pos: '0.43 0.14 0.245', w: 0.36, h: 0.18, d: 0.015, color: '#d8bc96' },
+      // Estructura superior con repisa y barra electrica (como en el render)
+      { tag: 'a-box', pos: '-0.66 1.07 -0.28', w: 0.035, h: 0.62, d: 0.035, color: '#e2e8f0' },
+      { tag: 'a-box', pos: '0.66 1.07 -0.28', w: 0.035, h: 0.62, d: 0.035, color: '#e2e8f0' },
+      { tag: 'a-box', pos: '0 0.90 -0.28', w: 1.36, h: 0.11, d: 0.05, color: '#f8fafc' },
+      { tag: 'a-box', pos: '0 1.36 -0.18', w: 1.40, h: 0.035, d: 0.26, color: '#f1f5f9' },
+      // Silla ergonomica moderna clara (marco blanco + asiento beige + base metalica)
+      { tag: 'a-box', pos: '-0.18 0.46 0.36', w: 0.46, h: 0.06, d: 0.44, color: '#c4b5a0' },
+      { tag: 'a-box', pos: '-0.18 0.78 0.56', w: 0.44, h: 0.54, d: 0.045, color: '#e2e8f0' },
+      { tag: 'a-box', pos: '-0.18 0.78 0.535', w: 0.36, h: 0.44, d: 0.015, color: '#cbd5e1' },
+      { tag: 'a-box', pos: '-0.40 0.61 0.38', w: 0.035, h: 0.04, d: 0.28, color: '#cbd5e1' },
+      { tag: 'a-box', pos: '0.04 0.61 0.38', w: 0.035, h: 0.04, d: 0.28, color: '#cbd5e1' },
+      { tag: 'a-cylinder', pos: '-0.18 0.23 0.36', r: 0.028, h: 0.40, color: '#94a3b8' },
+      { tag: 'a-cylinder', pos: '-0.18 0.04 0.36', r: 0.23, h: 0.035, color: '#94a3b8' }
+    ];
 
-function construirGabinete(el) {
-  const piezas = [
-    { pos: '0 0.95 0', w: 0.95, h: 1.9, d: 0.46, color: '#94a3b8' },
-    { pos: '-0.23 0.95 0.24', w: 0.44, h: 1.8, d: 0.02, color: '#b4bec9' },
-    { pos: '0.23 0.95 0.24', w: 0.44, h: 1.8, d: 0.02, color: '#b4bec9' },
-    { pos: '-0.05 1.02 0.26', w: 0.02, h: 0.14, d: 0.03, color: '#334155' },
-    { pos: '0.05 1.02 0.26', w: 0.02, h: 0.14, d: 0.03, color: '#334155' }
-  ];
-  piezas.forEach((p) => {
-    const box = document.createElement('a-box');
-    box.setAttribute('position', p.pos);
-    box.setAttribute('width', p.w);
-    box.setAttribute('height', p.h);
-    box.setAttribute('depth', p.d);
-    box.setAttribute('color', p.color);
-    el.appendChild(box);
-  });
-}
+    partes.forEach((p) => {
+      const node = document.createElement(p.tag);
+      node.setAttribute('position', p.pos);
+      node.setAttribute('color', p.color);
+      if (p.tag === 'a-box') {
+        node.setAttribute('width', p.w);
+        node.setAttribute('height', p.h);
+        node.setAttribute('depth', p.d);
+      } else {
+        node.setAttribute('radius', p.r);
+        node.setAttribute('height', p.h);
+      }
+      this.el.appendChild(node);
+    });
+  }
+});
 
-AFRAME.registerComponent('estacion-pc', { init: function () { construirEstacionPC(this.el); } });
-AFRAME.registerComponent('estacion-pc-lobby', { init: function () { construirEstacionPC(this.el); } });
-AFRAME.registerComponent('gabinete-lab', { init: function () { construirGabinete(this.el); } });
-AFRAME.registerComponent('gabinete-lab-lobby', { init: function () { construirGabinete(this.el); } });
+// 12. Gabinete metalico gris claro (esquinas frontales)
+AFRAME.registerComponent('gabinete-lab', {
+  init: function () {
+    const piezas = [
+      { pos: '0 0.96 0', w: 0.92, h: 1.92, d: 0.48, color: '#cfd4da' },
+      { pos: '-0.22 0.96 0.245', w: 0.43, h: 1.82, d: 0.015, color: '#d8dde2' },
+      { pos: '0.22 0.96 0.245', w: 0.43, h: 1.82, d: 0.015, color: '#d8dde2' },
+      { pos: '-0.05 1.02 0.26', w: 0.018, h: 0.14, d: 0.025, color: '#64748b' },
+      { pos: '0.05 1.02 0.26', w: 0.018, h: 0.14, d: 0.025, color: '#64748b' }
+    ];
+    piezas.forEach((p) => {
+      const box = document.createElement('a-box');
+      box.setAttribute('position', p.pos);
+      box.setAttribute('width', p.w);
+      box.setAttribute('height', p.h);
+      box.setAttribute('depth', p.d);
+      box.setAttribute('color', p.color);
+      this.el.appendChild(box);
+    });
+  }
+});
