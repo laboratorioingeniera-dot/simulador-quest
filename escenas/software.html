@@ -1,0 +1,88 @@
+<!-- AMBIENTACION TECNOLOGICA OSCURA (MISMA ESCALA 7m x 11m) -->
+<a-sky color="#050814"></a-sky>
+<a-plane position="0 0 0" rotation="-90 0 0" width="7" height="11"
+         textura-cuadricula="fondo: #0b1120; linea: #1e3a5f; repX: 12; repY: 18; grosor: 4"></a-plane>
+<a-plane position="0 3.05 0" rotation="90 0 0" width="7" height="11" color="#060a14"></a-plane>
+
+<!-- Paredes oscuras -->
+<a-box position="0 1.525 -5.5" width="7" height="3.05" depth="0.12" color="#0f172a"></a-box>
+<a-box position="0 1.525 5.5" width="7" height="3.05" depth="0.12" color="#0f172a"></a-box>
+<a-box position="-3.5 1.525 0" width="0.12" height="3.05" depth="11" color="#0f172a"></a-box>
+<a-box position="3.5 1.525 0" width="0.12" height="3.05" depth="11" color="#0f172a"></a-box>
+
+<!-- Tiras LED cian en el techo -->
+<a-box position="-1.8 3.02 0" width="0.08" height="0.03" depth="9.5" material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.9"></a-box>
+<a-box position="1.8 3.02 0" width="0.08" height="0.03" depth="9.5" material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.9"></a-box>
+
+<!-- PANTALLA GIGANTE PRINCIPAL EN LA PARED FRONTAL -->
+<a-box position="0 1.78 -5.36" width="5.2" height="2.2" depth="0.08" color="#1e293b"></a-box>
+<a-box position="0 1.78 -5.30" width="5.0" height="2.0" depth="0.04"
+       material="color: #020617; emissive: #0c192c; emissiveIntensity: 0.6"></a-box>
+
+<a-text value="RETO DE INGENIERIA EN SOFTWARE - COMPILADOR VR" align="center" color="#38bdf8"
+        position="0 2.55 -5.27" width="5.4"></a-text>
+
+<a-text value="int temperatura = 85;&#10;if (temperatura > 80) {&#10;    activarVentilador( ??? );&#10;}&#10;&#10;Elige el valor correcto en la consola central:"
+        align="left" color="#e2e8f0" position="-2.2 1.85 -5.27" width="4.4" font="monoid"></a-text>
+
+<a-text id="estado-compilacion" value="> Esperando instruccion para compilar..." align="center" color="#94a3b8"
+        position="0 1.02 -5.27" width="4.8"></a-text>
+
+<!-- 6 PANTALLAS PERIMETRALES (SE PONEN ROJAS Y PARPADEAN SI FALLAS) -->
+<!-- Pared izquierda -->
+<a-box class="pantalla-alerta" position="-3.38 1.65 -2.6" rotation="0 90 0" width="2.1" height="1.25" depth="0.05"
+       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
+    <a-text class="texto-alerta" value="NODE 01&#10;CPU: 24%&#10;STATUS: READY" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
+</a-box>
+<a-box class="pantalla-alerta" position="-3.38 1.65 0.2" rotation="0 90 0" width="2.1" height="1.25" depth="0.05"
+       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
+    <a-text class="texto-alerta" value="NODE 02&#10;MEM: 64 GB&#10;STATUS: READY" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
+</a-box>
+<a-box class="pantalla-alerta" position="-3.38 1.65 3.0" rotation="0 90 0" width="2.1" height="1.25" depth="0.05"
+       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
+    <a-text class="texto-alerta" value="NODE 03&#10;COMPILER&#10;STANDBY" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
+</a-box>
+
+<!-- Pared derecha -->
+<a-box class="pantalla-alerta" position="3.38 1.65 -2.6" rotation="0 -90 0" width="2.1" height="1.25" depth="0.05"
+       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
+    <a-text class="texto-alerta" value="SERVER A&#10;LOGS: OK&#10;PORT: 8080" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
+</a-box>
+<a-box class="pantalla-alerta" position="3.38 1.65 0.2" rotation="0 -90 0" width="2.1" height="1.25" depth="0.05"
+       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
+    <a-text class="texto-alerta" value="SERVER B&#10;TESTS: 0/1&#10;WAITING..." align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
+</a-box>
+<a-box class="pantalla-alerta" position="3.38 1.65 3.0" rotation="0 -90 0" width="2.1" height="1.25" depth="0.05"
+       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
+    <a-text class="texto-alerta" value="TERMINAL&#10;SECURITY&#10;ACTIVE" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
+</a-box>
+
+<!-- CONSOLA CENTRAL DE COMPILACION (CON COLISION) -->
+<a-entity class="solido" position="0 0 -1.2">
+    <a-box position="0 0.45 0" width="2.2" height="0.9" depth="0.85" color="#1e293b"></a-box>
+    <a-box position="0 0.91 0" width="2.26" height="0.04" depth="0.9" color="#334155"></a-box>
+</a-entity>
+
+<!-- BOTONES FISICOS DE RESPUESTA SOBRE LA CONSOLA -->
+<a-entity position="0 1.2 -1.2" rotation="-20 0 0">
+    <a-box class="interactuable" boton-hover position="-0.72 0 0" width="0.62" height="0.26" depth="0.08" color="#334155"
+           opcion-codigo="correcto: false; mensaje: Tipo de dato invalido (String en vez de Boolean)">
+        <a-text value="A) &quot;encender&quot;" align="center" color="#ffffff" position="0 0 0.045" width="1.6"></a-text>
+    </a-box>
+
+    <a-box class="interactuable" boton-hover position="0 0 0" width="0.62" height="0.26" depth="0.08" color="#2563eb"
+           opcion-codigo="correcto: true; mensaje: Ventilador activado sin errores">
+        <a-text value="B) true" align="center" color="#ffffff" position="0 0 0.045" width="1.8"></a-text>
+    </a-box>
+
+    <a-box class="interactuable" boton-hover position="0.72 0 0" width="0.62" height="0.26" depth="0.08" color="#334155"
+           opcion-codigo="correcto: false; mensaje: Error de sintaxis en numero 80.5.2">
+        <a-text value="C) 80.5.2" align="center" color="#ffffff" position="0 0 0.045" width="1.6"></a-text>
+    </a-box>
+</a-entity>
+
+<!-- BOTON PARA REGRESAR AL LOBBY -->
+<a-box class="interactuable" boton-hover position="2.05 1.35 -1.2" rotation="0 -25 0" width="0.95" height="0.32" depth="0.06" color="#dc2626"
+       ir-a-escena="archivo: escenas/lobby.html; colorLuz: #ffffff; intensidadLuz: 0.72; intensidadDir: 0.55; spawnX: 0; spawnZ: 1.45">
+    <a-text value="Volver al Lobby" align="center" color="#ffffff" position="0 0 0.04" width="1.8"></a-text>
+</a-box>
