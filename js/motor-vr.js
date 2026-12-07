@@ -266,7 +266,7 @@ window.MotorVR = {
       rig.object3D.position.set(
         opciones.spawnX !== undefined ? opciones.spawnX : 0,
         0,
-        opciones.spawnZ !== undefined ? opciones.spawnZ : (esSoftware ? 1.5 : 1.45)
+        opciones.spawnZ !== undefined ? opciones.spawnZ : (esSoftware ? 1.15 : 1.45)
       );
     }
 
@@ -282,61 +282,101 @@ window.MotorVR = {
   }
 };
 
-// ================= CONTROLADOR FUNCIONAL DEL RETO DE SOFTWARE =================
+// ================= CONTROLADOR INTUITIVO DEL RETO DE SOFTWARE =================
 window.RetoSoftware = {
   pantallaComp: null,
   nivelActual: 0,
   bloqueado: false,
   completado: false,
-  respuestaMostrada: '???',
-  mensajeConsola: '> Selecciona la opción correcta en la consola central...',
+  respuestaMostrada: '',
+  mensajeConsola: 'PASO 1: Mira el cuadro AMARILLO [ ? ]   |   PASO 2: Pulsa A, B o C en la consola frente a ti',
   timerSiguiente: null,
+  coloresBotones: ['#ea580c', '#9333ea', '#2563eb'], // A: Naranja, B: Morado, C: Azul
+  letras: ['A', 'B', 'C'],
 
   niveles: [
     {
       tipo: 'diagrama',
-      titulo: 'NIVEL 1/3  |  DIAGRAMA DE FLUJO',
-      consigna: 'Completa la condición del rombo para saber si es MAYOR DE EDAD:',
+      titulo: 'NIVEL 1 DE 3  •  DIAGRAMA DE FLUJO (LUZ AUTOMÁTICA)',
+      consigna: 'El sensor detecta que el cuarto ESTÁ OSCURO. ¿Qué debe ir en el cuadro AMARILLO?',
       opciones: [
-        { label: 'A) edad >= 18', valor: 'edad >= 18', correcto: true, ok: '¡Correcto! Con 18 o más años entra a la rama SÍ.' },
-        { label: 'B) edad = 0', valor: 'edad = 0', correcto: false, error: 'Error: eso asigna cero en vez de comparar si es mayor de edad.' },
-        { label: 'C) edad < 5', valor: 'edad < 5', correcto: false, error: 'Error: esa condición solo se cumple para menores de 5 años.' }
+        {
+          textoPantalla: 'Encender la luz',
+          textoBoton: 'A) Encender la luz',
+          valor: 'Encender la luz',
+          correcto: true,
+          ok: '¡MUY BIEN! Si el cuarto está oscuro, el sistema enciende la luz.'
+        },
+        {
+          textoPantalla: 'Apagar el Wi-Fi',
+          textoBoton: 'B) Apagar el Wi-Fi',
+          valor: 'Apagar el Wi-Fi',
+          correcto: false,
+          error: 'INCORRECTO: Apagar el Wi-Fi no ilumina el cuarto. Intenta otra opción.'
+        },
+        {
+          textoPantalla: 'Cerrar la ventana',
+          textoBoton: 'C) Cerrar la ventana',
+          valor: 'Cerrar la ventana',
+          correcto: false,
+          error: 'INCORRECTO: Cerrar la ventana no enciende la luz. Prueba de nuevo.'
+        }
       ]
     },
     {
-      tipo: 'codigo',
-      titulo: 'NIVEL 2/3  |  CONDICIONAL SIMPLE (IF)',
-      consigna: 'Completa el código para imprimir "Aprobado" si la nota es 7 o mayor:',
-      lineas: [
-        'let nota = 8;',
-        '',
-        '??? (nota >= 7) {',
-        '    console.log("Aprobado");',
-        '}'
-      ],
+      tipo: 'bloques-if',
+      titulo: 'NIVEL 2 DE 3  •  REGLA "SI" (IF)  —  BATERÍA DEL CELULAR',
+      consigna: 'Completa la acción: SI la batería baja de 20%, ¿qué debe hacer el celular?',
       opciones: [
-        { label: 'A) else', valor: 'else', correcto: false, error: 'Error: else no lleva condición ni puede ir sin un if antes.' },
-        { label: 'B) if', valor: 'if', correcto: true, ok: '¡Compilado! if evalúa la condición (nota >= 7).' },
-        { label: 'C) print', valor: 'print', correcto: false, error: 'Error: print muestra texto, no evalúa condiciones.' }
+        {
+          textoPantalla: 'Subir brillo al 100%',
+          textoBoton: 'A) Subir brillo 100%',
+          valor: 'Subir brillo al 100%',
+          correcto: false,
+          error: 'INCORRECTO: Subir el brillo gastaría la batería aún más rápido.'
+        },
+        {
+          textoPantalla: 'Avisar "Batería baja"',
+          textoBoton: 'B) Avisar Bateria baja',
+          valor: 'Avisar "Batería baja"',
+          correcto: true,
+          ok: '¡EXCELENTE! Así funciona un "SI (if)": si pasa la condición, ejecuta la acción.'
+        },
+        {
+          textoPantalla: 'Borrar las fotos',
+          textoBoton: 'C) Borrar las fotos',
+          valor: 'Borrar las fotos',
+          correcto: false,
+          error: 'INCORRECTO: No tiene sentido borrar fotos cuando queda poca batería.'
+        }
       ]
     },
     {
-      tipo: 'codigo',
-      titulo: 'NIVEL 3/3  |  CONDICIONAL IF / ELSE',
-      consigna: 'Completa la rama para cuando la batería NO es mayor a 20%:',
-      lineas: [
-        'let bateria = 15;',
-        '',
-        'if (bateria > 20) {',
-        '    console.log("Bateria OK");',
-        '} ??? {',
-        '    console.log("Conectar cargador");',
-        '}'
-      ],
+      tipo: 'bloques-ifelse',
+      titulo: 'NIVEL 3 DE 3  •  REGLA "SI / SINO" (IF / ELSE)  —  PUERTA CON CLAVE',
+      consigna: 'Si la clave NO es correcta, debe pasar lo de abajo. ¿Qué palabra falta en el cuadro AMARILLO?',
       opciones: [
-        { label: 'A) if', valor: 'if', correcto: false, error: 'Error: un if siempre necesita una condición entre paréntesis.' },
-        { label: 'B) then', valor: 'then', correcto: false, error: 'Error de sintaxis: "then" no es válido aquí.' },
-        { label: 'C) else', valor: 'else', correcto: true, ok: '¡Excelente! else se ejecuta cuando la condición del if es falsa.' }
+        {
+          textoPantalla: 'SINO (else)',
+          textoBoton: 'A) SINO (else)',
+          valor: 'SINO (else)',
+          correcto: true,
+          ok: '¡LO LOGRASTE! "SINO (else)" indica qué hacer cuando la condición NO se cumple.'
+        },
+        {
+          textoPantalla: 'INICIO',
+          textoBoton: 'B) INICIO',
+          valor: 'INICIO',
+          correcto: false,
+          error: 'INCORRECTO: "INICIO" solo va al principio del programa, no en el camino contrario.'
+        },
+        {
+          textoPantalla: 'APAGAR',
+          textoBoton: 'C) APAGAR',
+          valor: 'APAGAR',
+          correcto: false,
+          error: 'INCORRECTO: "APAGAR" no sirve para elegir el camino alternativo.'
+        }
       ]
     }
   ],
@@ -373,15 +413,15 @@ window.RetoSoftware = {
     this.nivelActual = indice;
     this.bloqueado = false;
     this.completado = false;
-    this.respuestaMostrada = '???';
-    this.mensajeConsola = '> Selecciona la opción correcta en la consola central...';
+    this.respuestaMostrada = '';
+    this.mensajeConsola = 'PASO 1: Mira el cuadro AMARILLO [ ? ]   |   PASO 2: Pulsa A, B o C en la consola frente a ti';
 
     const nivel = this.niveles[indice];
     nivel.opciones.forEach((op, idx) => {
       const lbl = document.querySelector('#lbl-opt-' + idx);
-      if (lbl) lbl.setAttribute('value', op.label);
+      if (lbl) lbl.setAttribute('value', op.textoBoton);
       const btn = document.querySelector('#btn-opt-' + idx);
-      if (btn) btn.setAttribute('color', '#0c4a6e');
+      if (btn) btn.setAttribute('color', this.coloresBotones[idx]);
     });
 
     window.MotorVR.aplicarEstadoSala('normal');
@@ -406,27 +446,29 @@ window.RetoSoftware = {
       window.MotorVR.reproducirSonido('exito');
 
       if (this.nivelActual < this.niveles.length - 1) {
-        this.mensajeConsola = 'COMPILACIÓN EXITOSA: ' + elegida.ok + '  Cargando siguiente nivel...';
+        this.mensajeConsola = elegida.ok + '   Cargando siguiente nivel...';
         window.MotorVR.aplicarEstadoSala('exito');
         this.timerSiguiente = setTimeout(() => {
           if (this.pantallaComp) {
             this.cargarNivel(this.nivelActual + 1);
           }
-        }, 2200);
+        }, 2400);
       } else {
         this.completado = true;
-        this.mensajeConsola = '¡MISIÓN COMPLETADA (3/3)! Pulsa "Reiniciar Reto" si quieres practicar de nuevo.';
+        this.mensajeConsola = '¡FELICIDADES! COMPLETAS LOS 3 NIVELES. Pulsa "Reiniciar Reto" para jugar otra vez.';
         window.MotorVR.aplicarEstadoSala('exito');
       }
     } else {
       if (btn) {
         btn.setAttribute('color', '#dc2626');
         setTimeout(() => {
-          if (!this.bloqueado && !this.completado && btn) btn.setAttribute('color', '#0c4a6e');
-        }, 900);
+          if (!this.bloqueado && !this.completado && btn) {
+            btn.setAttribute('color', this.coloresBotones[indiceOpcion]);
+          }
+        }, 1200);
       }
-      this.respuestaMostrada = '???';
-      this.mensajeConsola = 'ERROR: ' + elegida.error;
+      this.respuestaMostrada = '';
+      this.mensajeConsola = elegida.error;
       window.MotorVR.reproducirSonido('error');
 
       let encendido = true;
@@ -446,146 +488,32 @@ window.RetoSoftware = {
     }
   },
 
-  dibujarPantalla: function (estado) {
-    if (!this.pantallaComp) return;
-    const ctx = this.pantallaComp.ctx;
-    const W = 1280;
-    const H = 720;
-
-    // Paleta dinamica segun estado: celeste, rojo alerta o verde exito
-    const paletas = {
-      normal: {
-        bg1: '#0e415e',
-        bg2: '#072236',
-        borde: '#67e8f9',
-        acento: '#22d3ee',
-        caja: 'rgba(6, 28, 44, 0.78)',
-        hueco: '#facc15',
-        consola: '#bae6fd'
-      },
-      errorOn: {
-        bg1: '#7f1d1d',
-        bg2: '#350808',
-        borde: '#f87171',
-        acento: '#ef4444',
-        caja: 'rgba(48, 8, 8, 0.85)',
-        hueco: '#fca5a5',
-        consola: '#fecaca'
-      },
-      errorOff: {
-        bg1: '#3b0a0a',
-        bg2: '#1a0404',
-        borde: '#991b1b',
-        acento: '#7f1d1d',
-        caja: 'rgba(26, 4, 4, 0.9)',
-        hueco: '#f87171',
-        consola: '#fca5a5'
-      },
-      exito: {
-        bg1: '#14532d',
-        bg2: '#052e16',
-        borde: '#4ade80',
-        acento: '#22c55e',
-        caja: 'rgba(6, 40, 20, 0.82)',
-        hueco: '#86efac',
-        consola: '#dcfce7'
-      }
-    };
-
-    const p = paletas[estado] || paletas.normal;
-
-    // Fondo con degradado
-    const grad = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, W * 0.65);
-    grad.addColorStop(0, p.bg1);
-    grad.addColorStop(1, p.bg2);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Cuadricula sutil
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < W; x += 48) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-    for (let y = 0; y < H; y += 48) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
-
-    // Marco exterior y barra superior
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 6;
-    ctx.strokeRect(12, 12, W - 24, H - 24);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.fillRect(12, 12, W - 24, 58);
-
-    const nivel = this.niveles[this.nivelActual];
-
-    // Titulo del nivel e indicadores de progreso (1, 2, 3)
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 26px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText(this.completado ? 'RETO COMPLETADO  |  INGENIERÍA EN SOFTWARE' : nivel.titulo, 36, 49);
-
-    for (let i = 0; i < 3; i++) {
-      const cx = W - 130 + i * 38;
-      ctx.beginPath();
-      ctx.arc(cx, 41, 11, 0, Math.PI * 2);
-      if (i < this.nivelActual || this.completado) {
-        ctx.fillStyle = '#4ade80';
-        ctx.fill();
-      } else if (i === this.nivelActual) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-      } else {
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-    }
-
-    // Consigna principal
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 27px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(
-      this.completado ? '¡Superaste el diagrama de flujo y los ejercicios de if / else!' : nivel.consigna,
-      W / 2,
-      114
-    );
-
-    // Contenido central: Diagrama de flujo (Nivel 1) o Editor de código (Niveles 2 y 3)
-    if (nivel.tipo === 'diagrama') {
-      this.dibujarDiagramaFlujo(ctx, p);
-    } else {
-      this.dibujarCodigo(ctx, nivel, p);
-    }
-
-    // Barra inferior de consola / resultado
-    ctx.fillStyle = p.caja;
-    ctx.fillRect(36, 616, W - 72, 68);
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(36, 616, W - 72, 68);
-
-    ctx.fillStyle = p.consola;
-    ctx.font = 'bold 23px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(this.mensajeConsola, W / 2, 658);
-
-    this.pantallaComp.tex.needsUpdate = true;
+  // Helper compatible con todos los navegadores VR
+  rectRedondeado: function (ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
   },
 
   dibujarFlecha: function (ctx, x1, y1, x2, y2, color) {
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
 
     const ang = Math.atan2(y2 - y1, x2 - x1);
-    const tam = 12;
+    const tam = 15;
     ctx.beginPath();
     ctx.moveTo(x2, y2);
     ctx.lineTo(x2 - tam * Math.cos(ang - 0.45), y2 - tam * Math.sin(ang - 0.45));
@@ -594,186 +522,476 @@ window.RetoSoftware = {
     ctx.fill();
   },
 
-  dibujarOvalo: function (ctx, cx, cy, w, h, texto, p) {
-    const r = h / 2;
-    ctx.fillStyle = p.caja;
+  // Dibuja TODA la pared frontal (1920 x 700): Izquierda = Ejercicio visual, Derecha = Opciones A/B/C
+  dibujarPantalla: function (estado) {
+    if (!this.pantallaComp) return;
+    const ctx = this.pantallaComp.ctx;
+    const W = 1920;
+    const H = 700;
+
+    const paletas = {
+      normal: {
+        fondo: '#061322',
+        panel: '#0a1f36',
+        borde: '#38d9f5',
+        headerBg: '#0c3554',
+        tituloColor: '#7dd3fc',
+        barraFondo: '#082540',
+        barraTexto: '#fde047'
+      },
+      errorOn: {
+        fondo: '#2a0606',
+        panel: '#420a0a',
+        borde: '#ff3b3b',
+        headerBg: '#7f1d1d',
+        tituloColor: '#fecaca',
+        barraFondo: '#991b1b',
+        barraTexto: '#ffffff'
+      },
+      errorOff: {
+        fondo: '#170404',
+        panel: '#240707',
+        borde: '#991b1b',
+        headerBg: '#450a0a',
+        tituloColor: '#fca5a5',
+        barraFondo: '#450a0a',
+        barraTexto: '#fecaca'
+      },
+      exito: {
+        fondo: '#052212',
+        panel: '#08361c',
+        borde: '#4ade80',
+        headerBg: '#14532d',
+        tituloColor: '#bbf7d0',
+        barraFondo: '#166534',
+        barraTexto: '#ffffff'
+      }
+    };
+
+    const p = paletas[estado] || paletas.normal;
+    const nivel = this.niveles[this.nivelActual];
+
+    // 1. Fondo oscuro de alto contraste
+    ctx.fillStyle = p.fondo;
+    ctx.fillRect(0, 0, W, H);
+
+    // Marco luminoso exterior
+    ctx.strokeStyle = p.borde;
+    ctx.lineWidth = 10;
+    ctx.strokeRect(8, 8, W - 16, H - 16);
+
+    // 2. Barra superior: Nivel + Progreso (1, 2, 3)
+    ctx.fillStyle = p.headerBg;
+    ctx.fillRect(14, 14, W - 28, 66);
+
+    ctx.fillStyle = p.tituloColor;
+    ctx.font = 'bold 30px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(this.completado ? '★  RETO DE SOFTWARE COMPLETADO (3 DE 3)  ★' : nivel.titulo, 38, 57);
+
+    // Circulos de progreso arriba a la derecha
+    for (let i = 0; i < 3; i++) {
+      const cx = W - 175 + i * 52;
+      ctx.beginPath();
+      ctx.arc(cx, 47, 17, 0, Math.PI * 2);
+      if (i < this.nivelActual || this.completado) {
+        ctx.fillStyle = '#22c55e';
+        ctx.fill();
+      } else if (i === this.nivelActual) {
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      ctx.fillStyle = (i === this.nivelActual && !this.completado) ? '#000000' : '#ffffff';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), cx, 54);
+    }
+
+    // 3. Pregunta principal grande en blanco brillante
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      this.completado ? '¡Entendiste cómo funcionan los diagramas de flujo, SI y SINO!' : nivel.consigna,
+      W / 2,
+      126
+    );
+
+    // 4. Panel IZQUIERDO (Ejercicio grande y visual: x=36..1320)
+    this.rectRedondeado(ctx, 36, 148, 1284, 456, 18);
+    ctx.fillStyle = p.panel;
+    ctx.fill();
     ctx.strokeStyle = p.borde;
     ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(cx - w / 2, cy - h / 2, w, h, r);
-    ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px monospace';
+    if (nivel.tipo === 'diagrama') {
+      this.dibujarDiagramaFlujo(ctx);
+    } else if (nivel.tipo === 'bloques-if') {
+      this.dibujarBloquesIf(ctx);
+    } else {
+      this.dibujarBloquesIfElse(ctx);
+    }
+
+    // 5. Panel DERECHO (Opciones A, B, C con el mismo color que la consola: x=1352..1884)
+    this.rectRedondeado(ctx, 1352, 148, 532, 456, 18);
+    ctx.fillStyle = p.panel;
+    ctx.fill();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 26px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(texto, cx, cy + 8);
+    ctx.fillText('OPCIONES PARA EL [ ? ]', 1618, 194);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '21px sans-serif';
+    ctx.fillText('Pulsa el botón del mismo color en la consola', 1618, 224);
+
+    nivel.opciones.forEach((op, idx) => {
+      const y = 250 + idx * 112;
+      const color = this.coloresBotones[idx];
+
+      // Tarjeta de opción
+      this.rectRedondeado(ctx, 1380, y, 476, 88, 14);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Letra A / B / C en círculo blanco
+      ctx.beginPath();
+      ctx.arc(1426, y + 44, 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.fillStyle = color;
+      ctx.font = 'bold 30px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(this.letras[idx], 1426, y + 54);
+
+      // Texto de la opción en blanco nítido
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(op.textoPantalla, 1470, y + 54);
+    });
+
+    // 6. Barra inferior de estado / instrucciones claras
+    this.rectRedondeado(ctx, 36, 618, W - 72, 62, 12);
+    ctx.fillStyle = p.barraFondo;
+    ctx.fill();
+    ctx.strokeStyle = p.borde;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = p.barraTexto;
+    ctx.font = 'bold 27px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(this.mensajeConsola, W / 2, 658);
+
+    this.pantallaComp.tex.needsUpdate = true;
   },
 
-  dibujarDiagramaFlujo: function (ctx, p) {
-    // 1. INICIO (Ovalo)
-    this.dibujarOvalo(ctx, 640, 166, 180, 48, 'INICIO', p);
-    this.dibujarFlecha(ctx, 640, 190, 640, 218, p.borde);
+  // NIVEL 1: Diagrama de flujo ultra intuitivo con colores
+  dibujarDiagramaFlujo: function (ctx) {
+    const cx = 678;
 
-    // 2. LEER EDAD (Paralelogramo de entrada)
-    ctx.fillStyle = p.caja;
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(525, 218);
-    ctx.lineTo(780, 218);
-    ctx.lineTo(755, 272);
-    ctx.lineTo(500, 272);
-    ctx.closePath();
+    // 1. INICIO (Píldora verde)
+    this.rectRedondeado(ctx, cx - 105, 166, 210, 48, 24);
+    ctx.fillStyle = '#15803d';
     ctx.fill();
+    ctx.strokeStyle = '#86efac';
+    ctx.lineWidth = 4;
     ctx.stroke();
-
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px monospace';
+    ctx.font = 'bold 26px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Leer edad', 640, 253);
+    ctx.fillText('INICIO', cx, 199);
 
-    this.dibujarFlecha(ctx, 640, 272, 640, 304, p.borde);
+    this.dibujarFlecha(ctx, cx, 214, cx, 246, '#7dd3fc');
 
-    // 3. ROMBO DE DECISION (Destacado)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.strokeStyle = p.hueco;
+    // 2. ROMBO DE PREGUNTA (Cian brillante)
+    ctx.beginPath();
+    ctx.moveTo(cx, 246);
+    ctx.lineTo(cx + 195, 316);
+    ctx.lineTo(cx, 386);
+    ctx.lineTo(cx - 195, 316);
+    ctx.closePath();
+    ctx.fillStyle = '#0369a1';
+    ctx.fill();
+    ctx.strokeStyle = '#7dd3fc';
     ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(640, 304);
-    ctx.lineTo(810, 376);
-    ctx.lineTo(640, 448);
-    ctx.lineTo(470, 376);
-    ctx.closePath();
-    ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = p.hueco;
-    ctx.font = 'bold 28px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(this.respuestaMostrada === '???' ? '¿ ??? ?' : this.respuestaMostrada, 640, 386);
-
-    // 4. Rama IZQUIERDA (SI)
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(470, 376);
-    ctx.lineTo(270, 376);
-    ctx.stroke();
-    this.dibujarFlecha(ctx, 270, 376, 270, 424, p.borde);
-
-    ctx.fillStyle = '#86efac';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.fillText('SÍ', 370, 362);
-
-    ctx.fillStyle = p.caja;
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 4;
-    ctx.fillRect(110, 424, 320, 62);
-    ctx.strokeRect(110, 424, 320, 62);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 23px monospace';
-    ctx.fillText('Imprimir "Es mayor"', 270, 463);
+    ctx.font = 'bold 29px sans-serif';
+    ctx.fillText('¿ESTÁ OSCURO?', cx, 326);
+
+    // 3. RAMA IZQUIERDA (SÍ - VERDE -> CUADRO AMARILLO FALTANTE)
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(cx - 195, 316);
+    ctx.lineTo(295, 316);
+    ctx.stroke();
+    this.dibujarFlecha(ctx, 295, 316, 295, 392, '#4ade80');
+
+    // Etiqueta SÍ
+    this.rectRedondeado(ctx, 355, 290, 74, 42, 10);
+    ctx.fillStyle = '#16a34a';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 25px sans-serif';
+    ctx.fillText('SÍ', 392, 320);
+
+    // CAJA DE RESPUESTA (AMARILLA BRILLANTE o VERDE al acertar)
+    const acertado = this.respuestaMostrada !== '';
+    this.rectRedondeado(ctx, 78, 394, 434, 96, 16);
+    ctx.fillStyle = acertado ? '#16a34a' : '#facc15';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.fillStyle = acertado ? '#ffffff' : '#0f172a';
+    ctx.font = 'bold 31px sans-serif';
+    ctx.fillText(acertado ? '✔  ' + this.respuestaMostrada : '?   AQUÍ VA TU RESPUESTA', 295, 444);
+
+    if (!acertado) {
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 19px sans-serif';
+      ctx.fillText('Elige A, B o C en la consola', 295, 474);
+    }
 
     // Conector izquierdo hacia FIN
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(270, 486);
-    ctx.lineTo(270, 554);
+    ctx.moveTo(295, 490);
+    ctx.lineTo(295, 558);
     ctx.stroke();
-    this.dibujarFlecha(ctx, 270, 554, 548, 554, p.borde);
+    this.dibujarFlecha(ctx, 295, 558, cx - 108, 558, '#7dd3fc');
 
-    // 5. Rama DERECHA (NO)
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 4;
+    // 4. RAMA DERECHA (NO - ROJA -> DEJAR APAGADA)
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(810, 376);
-    ctx.lineTo(1010, 376);
+    ctx.moveTo(cx + 195, 316);
+    ctx.lineTo(1062, 316);
     ctx.stroke();
-    this.dibujarFlecha(ctx, 1010, 376, 1010, 424, p.borde);
+    this.dibujarFlecha(ctx, 1062, 316, 1062, 392, '#f87171');
 
-    ctx.fillStyle = '#fca5a5';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.fillText('NO', 910, 362);
-
-    ctx.fillStyle = p.caja;
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 4;
-    ctx.fillRect(850, 424, 320, 62);
-    ctx.strokeRect(850, 424, 320, 62);
+    // Etiqueta NO
+    this.rectRedondeado(ctx, 926, 290, 78, 42, 10);
+    ctx.fillStyle = '#dc2626';
+    ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 23px monospace';
-    ctx.fillText('Imprimir "Es menor"', 1010, 463);
+    ctx.font = 'bold 25px sans-serif';
+    ctx.fillText('NO', 965, 320);
+
+    // Caja de acción NO
+    this.rectRedondeado(ctx, 858, 394, 408, 96, 16);
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('Dejar la luz apagada', 1062, 452);
 
     // Conector derecho hacia FIN
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(1010, 486);
-    ctx.lineTo(1010, 554);
+    ctx.moveTo(1062, 490);
+    ctx.lineTo(1062, 558);
     ctx.stroke();
-    this.dibujarFlecha(ctx, 1010, 554, 732, 554, p.borde);
+    this.dibujarFlecha(ctx, 1062, 558, cx + 108, 558, '#7dd3fc');
 
-    // 6. FIN (Ovalo)
-    this.dibujarOvalo(ctx, 640, 554, 180, 48, 'FIN', p);
+    // 5. FIN (Píldora verde)
+    this.rectRedondeado(ctx, cx - 105, 534, 210, 48, 24);
+    ctx.fillStyle = '#15803d';
+    ctx.fill();
+    ctx.strokeStyle = '#86efac';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('FIN', cx, 567);
   },
 
-  dibujarCodigo: function (ctx, nivel, p) {
-    // Ventana de editor de codigo
-    ctx.fillStyle = p.caja;
-    ctx.fillRect(110, 146, 1060, 438);
-    ctx.strokeStyle = p.borde;
+  // NIVEL 2: Código visual por bloques de colores (SI / if)
+  dibujarBloquesIf: function (ctx) {
+    const acertado = this.respuestaMostrada !== '';
+
+    // Explicación rápida arriba
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('PISTA: Un bloque "SI (if)" ejecuta una acción solo cuando la condición es verdadera.', 82, 198);
+
+    // Bloque 1: SI (bateria < 20%) ENTONCES
+    this.rectRedondeado(ctx, 82, 224, 1180, 86, 14);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fill();
+    ctx.strokeStyle = '#93c5fd';
     ctx.lineWidth = 4;
-    ctx.strokeRect(110, 146, 1060, 438);
+    ctx.stroke();
 
-    // Columna de numeros de linea
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.fillRect(110, 146, 76, 438);
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 38px monospace';
+    ctx.fillText('SI  (if)', 112, 280);
 
-    const inicioY = 208;
-    const saltoY = 54;
+    this.rectRedondeado(ctx, 315, 238, 430, 58, 12);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.stroke();
 
-    nivel.lineas.forEach((lineaOriginal, idx) => {
-      const y = inicioY + idx * saltoY;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('bateria < 20%', 530, 278);
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-      ctx.font = '26px monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(String(idx + 1).padStart(2, '0'), 170, y);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('ENTONCES  {', 780, 278);
 
+    // Bloque 2 (Adentro): CUADRO AMARILLO FALTANTE
+    this.rectRedondeado(ctx, 165, 336, 860, 108, 16);
+    ctx.fillStyle = acertado ? '#16a34a' : '#facc15';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.fillStyle = acertado ? '#ffffff' : '#0f172a';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      acertado ? '✔   ' + this.respuestaMostrada : '?   AQUÍ VA LA ACCIÓN QUE FALTA',
+      595,
+      402
+    );
+
+    if (!acertado) {
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 26px sans-serif';
       ctx.textAlign = 'left';
-      ctx.font = 'bold 34px monospace';
+      ctx.fillText('◄── ELIGE AQUÍ', 1048, 398);
+    }
 
-      if (lineaOriginal.includes('???')) {
-        const partes = lineaOriginal.split('???');
-        const antes = partes[0];
-        const despues = partes[1] || '';
-        const textoHueco = this.respuestaMostrada;
+    // Bloque 3: Cierre FIN SI
+    this.rectRedondeado(ctx, 82, 470, 380, 74, 14);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fill();
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 4;
+    ctx.stroke();
 
-        let cursorX = 215;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(antes, cursorX, y);
-        cursorX += ctx.measureText(antes).width;
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('}  FIN SI', 118, 518);
+  },
 
-        const anchoHueco = ctx.measureText(textoHueco).width + 26;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-        ctx.fillRect(cursorX - 6, y - 34, anchoHueco, 46);
-        ctx.strokeStyle = p.hueco;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(cursorX - 6, y - 34, anchoHueco, 46);
+  // NIVEL 3: Código visual por bloques de colores (SI / SINO — if / else)
+  dibujarBloquesIfElse: function (ctx) {
+    const acertado = this.respuestaMostrada !== '';
 
-        ctx.fillStyle = p.hueco;
-        ctx.fillText(textoHueco, cursorX + 7, y);
-        cursorX += anchoHueco + 6;
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('PISTA: Si la clave SÍ es correcta abre la puerta; necesitamos la palabra para el caso contrario.', 82, 192);
 
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(despues, cursorX, y);
-      } else {
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillText(lineaOriginal, 215, y);
-      }
-    });
+    // Fila 1: SI (clave == correcta)
+    this.rectRedondeado(ctx, 82, 212, 1180, 68, 12);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fill();
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 32px monospace';
+    ctx.fillText('SI (if)', 110, 256);
+
+    this.rectRedondeado(ctx, 290, 222, 460, 48, 10);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 30px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('clave == correcta', 520, 256);
+
+    ctx.fillStyle = '#e0f2fe';
+    ctx.textAlign = 'left';
+    ctx.fillText('{', 780, 256);
+
+    // Fila 2: Acción si se cumple (Verde)
+    this.rectRedondeado(ctx, 165, 292, 820, 64, 12);
+    ctx.fillStyle = '#15803d';
+    ctx.fill();
+    ctx.strokeStyle = '#86efac';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 29px sans-serif';
+    ctx.fillText('✔   Abrir la puerta  ("Bienvenido")', 200, 334);
+
+    // Fila 3: BLOQUE AMARILLO FALTANTE (SINO / else)
+    this.rectRedondeado(ctx, 82, 372, 760, 82, 14);
+    ctx.fillStyle = acertado ? '#16a34a' : '#facc15';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.fillStyle = acertado ? '#ffffff' : '#0f172a';
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      acertado ? '}  ' + this.respuestaMostrada + '  {' : '}  [ ? PALABRA QUE FALTA ]  {',
+      462,
+      424
+    );
+
+    if (!acertado) {
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('◄── CAMINO CONTRARIO', 870, 422);
+    }
+
+    // Fila 4: Acción si NO se cumple (Rojo)
+    this.rectRedondeado(ctx, 165, 470, 820, 64, 12);
+    ctx.fillStyle = '#991b1b';
+    ctx.fill();
+    ctx.strokeStyle = '#fca5a5';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 29px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('✖   Mostrar "Clave incorrecta"', 200, 512);
+
+    // Fila 5: Cierre
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = 'bold 34px monospace';
+    ctx.fillText('}  FIN', 96, 580);
   }
 };
 
@@ -895,7 +1113,7 @@ AFRAME.registerComponent('boton-hover', {
   }
 });
 
-// 4. Botones directos del ejercicio (sin retrasos ni fallos de clic)
+// 4. Botones de respuesta y reinicio
 AFRAME.registerComponent('boton-respuesta', {
   schema: { indice: { type: 'number', default: 0 } },
   init: function () {
@@ -913,12 +1131,12 @@ AFRAME.registerComponent('boton-reiniciar', {
   }
 });
 
-// 5. Pantalla gigante dinámica del ejercicio (Diagrama de flujo + Código)
+// 5. Pantalla gigante panorámica (1920 x 700, toda la pared frontal)
 AFRAME.registerComponent('pantalla-ejercicio', {
   init: function () {
     const canvas = document.createElement('canvas');
-    canvas.width = 1280;
-    canvas.height = 720;
+    canvas.width = 1920;
+    canvas.height = 700;
     this.ctx = canvas.getContext('2d');
     this.tex = new THREE.CanvasTexture(canvas);
     this.tex.colorSpace = THREE.SRGBColorSpace;
@@ -975,7 +1193,7 @@ AFRAME.registerComponent('textura-cuadricula', {
   }
 });
 
-// 7. Generador de pantallas HUD perimetrales en celeste luminoso
+// 7. Pantallas perimetrales en celeste luminoso (se ponen rojas al fallar y verdes al acertar)
 AFRAME.registerComponent('pantalla-hud', {
   schema: {
     tipo: { type: 'string', default: 'codigo' }
@@ -1146,7 +1364,7 @@ AFRAME.registerComponent('pantalla-hud', {
         ctx.font = 'bold 17px monospace';
         ctx.fillText('N' + (i + 1), x - 11, y + 6);
       });
-    } else if (tipo === 'terminal') {
+    } else {
       ctx.fillText('SYSTEM LOGS // LIVE COMPILER STREAM', 28, 35);
       ctx.fillStyle = 'rgba(18, 38, 48, 0.42)';
       ctx.fillRect(26, 62, W - 52, 420);
@@ -1157,11 +1375,11 @@ AFRAME.registerComponent('pantalla-hud', {
         '[00:01.14] INIT  >> Mounting virtual lab filesystem... OK',
         '[00:01.48] NET   >> Handshake port 8080 TLS 1.3 established',
         '[00:02.02] GPU   >> WebXR render target 90Hz locked',
-        '[00:02.39] CORE  >> Loading logic & syntax analyzer module',
+        '[00:02.39] CORE  >> Loading logic & flowchart module',
         '[00:03.11] MEM   >> Heap allocated: 4096 MB (0 leaks)',
         '[00:03.85] SEC   >> Firewall integrity check PASSED',
         '[00:04.22] NODE1 >> Worker cluster synced (latency 1.4ms)',
-        '[00:04.90] NODE2 >> Ready for user compilation input',
+        '[00:04.90] NODE2 >> Ready for user input',
         '[00:05.12] WATCH >> Perimeter alert array ARMED',
         '[00:05.45] SYS   >> Waiting for command on central console...'
       ];
@@ -1170,15 +1388,6 @@ AFRAME.registerComponent('pantalla-hud', {
       logs.forEach((linea, i) => {
         ctx.fillText(linea, 42, 98 + i * 37);
       });
-    } else {
-      ctx.fillText('CONSOLE // MONITOR', 28, 35);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 10;
-      ctx.beginPath(); ctx.arc(260, 280, 120, 0, Math.PI * 1.5); ctx.stroke();
-      for (let i = 0; i < 9; i++) {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(460, 110 + i * 38, 180 + ((i * 67) % 300), 18);
-      }
     }
 
     const tex = new THREE.CanvasTexture(canvas);

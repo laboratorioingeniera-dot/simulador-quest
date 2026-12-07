@@ -12,7 +12,7 @@
 <a-box position="0 3.12 0" width="2.45" height="0.16" depth="0.45" color="#0b1322"></a-box>
 <a-box position="0 3.12 3.4" width="2.45" height="0.16" depth="0.45" color="#0b1322"></a-box>
 
-<!-- TIRAS LED CONTINUAS EN EL TECHO (CAMBIAN A CELESTE / ROJO / VERDE) -->
+<!-- TIRAS LED CONTINUAS EN EL TECHO -->
 <a-box class="led-alerta" position="0 2.86 -5.36" width="6.76" height="0.035" depth="0.035"
        material="color: #67e8f9; emissive: #67e8f9; emissiveIntensity: 1.2"></a-box>
 <a-box class="led-alerta" position="0 2.86 5.36" width="6.76" height="0.035" depth="0.035"
@@ -32,13 +32,12 @@
 <a-box class="led-alerta" position="3.42 0.02 0" width="0.025" height="0.025" depth="10.84"
        material="color: #67e8f9; emissive: #67e8f9; emissiveIntensity: 1.0"></a-box>
 
-<!-- CASCARON EXTERIOR Y MARCOS -->
+<!-- CASCARON EXTERIOR Y ZOCALOS -->
 <a-box position="0 1.6 -5.56" width="7.2" height="3.2" depth="0.1" color="#050a14"></a-box>
 <a-box position="0 1.6 5.56" width="7.2" height="3.2" depth="0.1" color="#050a14"></a-box>
 <a-box position="-3.56 1.6 0" width="0.1" height="3.2" depth="11.2" color="#050a14"></a-box>
 <a-box position="3.56 1.6 0" width="0.1" height="3.2" depth="11.2" color="#050a14"></a-box>
 
-<!-- Zocalos inferiores y superiores -->
 <a-box position="0 0.13 -5.48" width="7.0" height="0.26" depth="0.06" color="#0d1524"></a-box>
 <a-box position="0 0.13 5.48" width="7.0" height="0.26" depth="0.06" color="#0d1524"></a-box>
 <a-box position="-3.48 0.13 0" width="0.06" height="0.26" depth="11.0" color="#0d1524"></a-box>
@@ -49,20 +48,10 @@
 <a-box position="-3.48 3.0 0" width="0.06" height="0.40" depth="11.0" color="#0d1524"></a-box>
 <a-box position="3.48 3.0 0" width="0.06" height="0.40" depth="11.0" color="#0d1524"></a-box>
 
-<!-- ================= PARED FRONTAL: PANTALLA GIGANTE INTERACTIVA ================= -->
-<a-plane class="pantalla-alerta" pantalla-hud="tipo: graficos"
-         position="-2.70 1.53 -5.46" width="1.40" height="2.48"></a-plane>
-
-<!-- Pantalla central dinamica (dibuja el Diagrama de Flujo y el codigo en vivo) -->
+<!-- ================= TODA LA PARED FRONTAL: PANTALLA GIGANTE DEL EJERCICIO ================= -->
 <a-plane id="pantalla-ejercicio" pantalla-ejercicio
-         position="0 1.53 -5.44" width="3.94" height="2.48"
+         position="0 1.53 -5.44" width="6.84" height="2.48"
          material="shader: flat; color: #ffffff"></a-plane>
-
-<a-plane class="pantalla-alerta" pantalla-hud="tipo: telemetria"
-         position="2.70 1.53 -5.46" width="1.40" height="2.48"></a-plane>
-
-<a-box position="-1.985 1.53 -5.43" width="0.03" height="2.50" depth="0.02" color="#070d17"></a-box>
-<a-box position="1.985 1.53 -5.43" width="0.03" height="2.50" depth="0.02" color="#070d17"></a-box>
 
 <!-- ================= PARED IZQUIERDA: PANTALLAS CONTINUAS ================= -->
 <a-plane class="pantalla-alerta" pantalla-hud="tipo: codigo"
@@ -86,60 +75,59 @@
 <a-plane class="pantalla-alerta" pantalla-hud="tipo: terminal"
          position="1.70 1.53 5.46" rotation="0 180 0" width="3.38" height="2.48"></a-plane>
 
-<!-- ================= CONSOLA FUTURISTA CENTRAL (CON COLISION) ================= -->
+<!-- ================= CONSOLA CENTRAL BAJA (SIN TAPAR LA PANTALLA GIGANTE) ================= -->
 <a-entity id="consola-central" class="solido" position="0 0 -1.35">
-    <a-box position="0 0.05 0" width="1.95" height="0.10" depth="0.72" color="#0d1420"></a-box>
-    <a-box position="-0.82 0.44 0" width="0.18" height="0.78" depth="0.68" color="#111827"></a-box>
-    <a-box position="0.82 0.44 0" width="0.18" height="0.78" depth="0.68" color="#111827"></a-box>
-    <a-box position="-0.93 0.42 0.02" rotation="0 0 -10" width="0.06" height="0.80" depth="0.72" color="#8c9bae"></a-box>
-    <a-box position="0.93 0.42 0.02" rotation="0 0 10" width="0.06" height="0.80" depth="0.72" color="#8c9bae"></a-box>
-    <a-box position="0 0.46 -0.14" width="1.52" height="0.68" depth="0.18" color="#0b111d"></a-box>
+    <a-box position="0 0.05 0" width="2.35" height="0.10" depth="0.72" color="#0d1420"></a-box>
+    <a-box position="-0.98 0.40 0" width="0.18" height="0.70" depth="0.66" color="#111827"></a-box>
+    <a-box position="0.98 0.40 0" width="0.18" height="0.70" depth="0.66" color="#111827"></a-box>
+    <a-box position="-1.10 0.39 0.02" rotation="0 0 -10" width="0.06" height="0.74" depth="0.70" color="#8c9bae"></a-box>
+    <a-box position="1.10 0.39 0.02" rotation="0 0 10" width="0.06" height="0.74" depth="0.70" color="#8c9bae"></a-box>
+    <a-box position="0 0.42 -0.14" width="1.80" height="0.62" depth="0.18" color="#0b111d"></a-box>
 
-    <a-box position="0 0.86 0.02" width="2.18" height="0.08" depth="0.92" color="#1e293b"></a-box>
-    <a-box position="0 0.905 0.02" width="2.08" height="0.02" depth="0.84" color="#0f172a"></a-box>
-    <a-box class="led-alerta" position="0 0.86 0.485" width="2.14" height="0.02" depth="0.015"
+    <!-- Tablero principal -->
+    <a-box position="0 0.78 0.02" width="2.52" height="0.07" depth="0.88" color="#1e293b"></a-box>
+    <a-box position="0 0.82 0.02" width="2.42" height="0.02" depth="0.80" color="#0f172a"></a-box>
+    <a-box class="led-alerta" position="0 0.78 0.465" width="2.48" height="0.02" depth="0.015"
            material="color: #67e8f9; emissive: #67e8f9; emissiveIntensity: 1.0"></a-box>
-
-    <!-- 3 Monitores sobre la consola -->
-    <a-box position="-0.48 1.12 -0.26" width="0.76" height="0.40" depth="0.03" color="#0f172a"></a-box>
-    <a-plane class="pantalla-alerta" pantalla-hud="tipo: codigo"
-             position="-0.48 1.12 -0.24" width="0.72" height="0.36"></a-plane>
-    <a-box position="0.12 1.09 -0.26" width="0.36" height="0.34" depth="0.03" color="#0f172a"></a-box>
-    <a-plane class="pantalla-alerta" pantalla-hud="tipo: mini"
-             position="0.12 1.09 -0.24" width="0.32" height="0.30"></a-plane>
-    <a-box position="0.58 1.09 -0.26" width="0.48" height="0.34" depth="0.03" color="#0f172a"></a-box>
-    <a-plane class="pantalla-alerta" pantalla-hud="tipo: graficos"
-             position="0.58 1.09 -0.24" width="0.44" height="0.30"></a-plane>
 </a-entity>
 
-<!-- ================= BOTONES INTERACTIVOS DEL EJERCICIO (ELEVADOS Y COMODOS) ================= -->
-<a-entity position="0 1.08 -0.94" rotation="-26 0 0">
+<!-- ================= PANEL INCLINADO DE BOTONES EMPAREJADOS POR COLOR ================= -->
+<a-entity position="0 0.96 -1.16" rotation="-34 0 0">
+    <!-- Letrero guia amarillo -->
+    <a-box position="0 0.22 0" width="2.24" height="0.13" depth="0.03" color="#facc15">
+        <a-text value="PULSA LA RESPUESTA PARA EL CUADRO AMARILLO [ ? ]" align="center" color="#0f172a"
+                position="0 0 0.02" width="2.25"></a-text>
+    </a-box>
+
+    <!-- Opcion A (Naranja) -->
     <a-box id="btn-opt-0" class="interactuable" boton-hover boton-respuesta="indice: 0"
-           position="-0.72 0 0" width="0.64" height="0.26" depth="0.06" color="#0c4a6e">
-        <a-text id="lbl-opt-0" value="A)" align="center" color="#ffffff" position="0 0 0.035" width="1.65"></a-text>
+           position="-0.76 -0.02 0.02" width="0.70" height="0.28" depth="0.06" color="#ea580c">
+        <a-text id="lbl-opt-0" value="A)" align="center" color="#ffffff" position="0 0 0.035" width="1.7"></a-text>
     </a-box>
 
+    <!-- Opcion B (Morado) -->
     <a-box id="btn-opt-1" class="interactuable" boton-hover boton-respuesta="indice: 1"
-           position="0 0 0" width="0.64" height="0.26" depth="0.06" color="#0c4a6e">
-        <a-text id="lbl-opt-1" value="B)" align="center" color="#ffffff" position="0 0 0.035" width="1.65"></a-text>
+           position="0 -0.02 0.02" width="0.70" height="0.28" depth="0.06" color="#9333ea">
+        <a-text id="lbl-opt-1" value="B)" align="center" color="#ffffff" position="0 0 0.035" width="1.7"></a-text>
     </a-box>
 
+    <!-- Opcion C (Azul) -->
     <a-box id="btn-opt-2" class="interactuable" boton-hover boton-respuesta="indice: 2"
-           position="0.72 0 0" width="0.64" height="0.26" depth="0.06" color="#0c4a6e">
-        <a-text id="lbl-opt-2" value="C)" align="center" color="#ffffff" position="0 0 0.035" width="1.65"></a-text>
+           position="0.76 -0.02 0.02" width="0.70" height="0.28" depth="0.06" color="#2563eb">
+        <a-text id="lbl-opt-2" value="C)" align="center" color="#ffffff" position="0 0 0.035" width="1.7"></a-text>
     </a-box>
 </a-entity>
 
 <!-- BOTON REINICIAR RETO (IZQUIERDA) -->
 <a-box id="btn-reiniciar" class="interactuable" boton-hover boton-reiniciar
-       position="-1.72 1.24 -1.15" rotation="0 28 0"
-       width="0.90" height="0.28" depth="0.05" color="#0284c7">
+       position="-1.88 1.05 -1.18" rotation="0 25 0"
+       width="0.90" height="0.26" depth="0.05" color="#0284c7">
     <a-text value="Reiniciar Reto" align="center" color="#ffffff" position="0 0 0.03" width="1.75"></a-text>
 </a-box>
 
 <!-- BOTON VOLVER AL LOBBY (DERECHA) -->
-<a-box class="interactuable" boton-hover position="1.72 1.24 -1.15" rotation="0 -28 0"
-       width="0.90" height="0.28" depth="0.05" color="#dc2626"
+<a-box class="interactuable" boton-hover position="1.88 1.05 -1.18" rotation="0 -25 0"
+       width="0.90" height="0.26" depth="0.05" color="#dc2626"
        ir-a-escena="archivo: escenas/lobby.html; colorLuz: #ffffff; intensidadLuz: 0.72; intensidadDir: 0.55; spawnX: 0; spawnZ: 1.45">
     <a-text value="Volver al Lobby" align="center" color="#ffffff" position="0 0 0.03" width="1.75"></a-text>
 </a-box>
