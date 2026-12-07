@@ -132,7 +132,12 @@ window.MotorVR = {
 
     const t = temas[estado] || temas.normal;
 
-    document.querySelectorAll('.pantalla-alerta').forEach((el) => {
+    // Actualiza todas las pantallas perimetrales (cambian textura a ERROR 404/500 y parpadean)
+    document.querySelectorAll('.pantalla-alerta, [pantalla-hud]').forEach((el) => {
+      if (el.components && el.components['pantalla-hud']) {
+        el.components['pantalla-hud'].aplicarEstado(estado);
+        return;
+      }
       const mesh = el.getObject3D('mesh');
       if (mesh && mesh.material) {
         mesh.material.color.set(t.panColor);
@@ -203,7 +208,7 @@ window.MotorVR = {
     [80, 260, 650, 1200].forEach((ms) => setTimeout(actualizar, ms));
   },
 
-  // Compatible con WebXR: usa setInterval en lugar de window.requestAnimationFrame (que se pausa en Quest)
+  // Compatible con WebXR: usa setInterval en lugar de window.requestAnimationFrame
   animarTelon: function (opacidadDestino, duracionMs) {
     return new Promise((resolve) => {
       const telon = document.querySelector('#telon-transicion');
@@ -323,12 +328,14 @@ window.MotorVR = {
   }
 };
 
-// ================= CONTROLADOR INTUITIVO DEL RETO DE SOFTWARE =================
+// ================= CONTROLADOR INTUITIVO DEL RETO DE SOFTWARE (5 NIVELES) =================
 window.RetoSoftware = {
   pantallaComp: null,
   nivelActual: 0,
   bloqueado: false,
   completado: false,
+  mostrandoFelicidades: false,
+  mensajeFelicidades: '',
   respuestaMostrada: '',
   mensajeConsola: 'PASO 1: Mira el cuadro AMARILLO [ ? ]   |   PASO 2: Pulsa A, B o C en la consola frente a ti',
   timerSiguiente: null,
@@ -338,7 +345,7 @@ window.RetoSoftware = {
   niveles: [
     {
       tipo: 'diagrama',
-      titulo: 'NIVEL 1 DE 3  •  DIAGRAMA DE FLUJO (LUZ AUTOMÁTICA)',
+      titulo: 'NIVEL 1 DE 5  •  DIAGRAMA DE FLUJO (LUZ AUTOMÁTICA)',
       consigna: 'El sensor detecta que el cuarto ESTÁ OSCURO. ¿Qué debe ir en el cuadro AMARILLO?',
       opciones: [
         {
@@ -346,27 +353,27 @@ window.RetoSoftware = {
           textoBoton: 'A) Encender la luz',
           valor: 'Encender la luz',
           correcto: true,
-          ok: '¡MUY BIEN! Si el cuarto está oscuro, el sistema enciende la luz.'
+          ok: 'Si el cuarto está oscuro, el sistema enciende la luz automáticamente.'
         },
         {
           textoPantalla: 'Apagar el Wi-Fi',
           textoBoton: 'B) Apagar el Wi-Fi',
           valor: 'Apagar el Wi-Fi',
           correcto: false,
-          error: 'INCORRECTO: Apagar el Wi-Fi no ilumina el cuarto. Intenta otra opción.'
+          error: 'ERROR 404: Apagar el Wi-Fi no ilumina el cuarto. Intenta otra opción.'
         },
         {
           textoPantalla: 'Cerrar la ventana',
           textoBoton: 'C) Cerrar la ventana',
           valor: 'Cerrar la ventana',
           correcto: false,
-          error: 'INCORRECTO: Cerrar la ventana no enciende la luz. Prueba de nuevo.'
+          error: 'ERROR 404: Cerrar la ventana no enciende la luz. Prueba de nuevo.'
         }
       ]
     },
     {
       tipo: 'bloques-if',
-      titulo: 'NIVEL 2 DE 3  •  REGLA "SI" (IF)  —  BATERÍA DEL CELULAR',
+      titulo: 'NIVEL 2 DE 5  •  REGLA "SI" (IF)  —  BATERÍA DEL CELULAR',
       consigna: 'Completa la acción: SI la batería baja de 20%, ¿qué debe hacer el celular?',
       opciones: [
         {
@@ -374,27 +381,27 @@ window.RetoSoftware = {
           textoBoton: 'A) Subir brillo 100%',
           valor: 'Subir brillo al 100%',
           correcto: false,
-          error: 'INCORRECTO: Subir el brillo gastaría la batería aún más rápido.'
+          error: 'ERROR 500: Subir el brillo gastaría la batería aún más rápido.'
         },
         {
           textoPantalla: 'Avisar "Batería baja"',
           textoBoton: 'B) Avisar Bateria baja',
           valor: 'Avisar "Batería baja"',
           correcto: true,
-          ok: '¡EXCELENTE! Así funciona un "SI (if)": si pasa la condición, ejecuta la acción.'
+          ok: 'Así funciona un "SI (if)": cuando la condición se cumple, ejecuta la acción.'
         },
         {
           textoPantalla: 'Borrar las fotos',
           textoBoton: 'C) Borrar las fotos',
           valor: 'Borrar las fotos',
           correcto: false,
-          error: 'INCORRECTO: No tiene sentido borrar fotos cuando queda poca batería.'
+          error: 'ERROR 403: No tiene sentido borrar fotos cuando queda poca batería.'
         }
       ]
     },
     {
       tipo: 'bloques-ifelse',
-      titulo: 'NIVEL 3 DE 3  •  REGLA "SI / SINO" (IF / ELSE)  —  PUERTA CON CLAVE',
+      titulo: 'NIVEL 3 DE 5  •  REGLA "SI / SINO" (IF / ELSE)  —  PUERTA CON CLAVE',
       consigna: 'Si la clave NO es correcta, debe pasar lo de abajo. ¿Qué palabra falta en el cuadro AMARILLO?',
       opciones: [
         {
@@ -402,21 +409,77 @@ window.RetoSoftware = {
           textoBoton: 'A) SINO (else)',
           valor: 'SINO (else)',
           correcto: true,
-          ok: '¡LO LOGRASTE! "SINO (else)" indica qué hacer cuando la condición NO se cumple.'
+          ok: '"SINO (else)" indica exactamente qué hacer cuando la condición NO se cumple.'
         },
         {
           textoPantalla: 'INICIO',
           textoBoton: 'B) INICIO',
           valor: 'INICIO',
           correcto: false,
-          error: 'INCORRECTO: "INICIO" solo va al principio del programa, no en el camino contrario.'
+          error: 'ERROR 404: "INICIO" solo va al principio del programa, no en el camino contrario.'
         },
         {
           textoPantalla: 'APAGAR',
           textoBoton: 'C) APAGAR',
           valor: 'APAGAR',
           correcto: false,
-          error: 'INCORRECTO: "APAGAR" no sirve para elegir el camino alternativo.'
+          error: 'ERROR 500: "APAGAR" no sirve para elegir el camino alternativo.'
+        }
+      ]
+    },
+    {
+      tipo: 'bloques-bucle',
+      titulo: 'NIVEL 4 DE 5  •  BUCLE "REPETIR" (FOR)  —  RIEGO AUTOMÁTICO',
+      consigna: 'El robot debe regar 5 plantas seguidas sin copiar el código 5 veces. ¿Qué bloque va arriba?',
+      opciones: [
+        {
+          textoPantalla: 'DETENER (stop)',
+          textoBoton: 'A) DETENER (stop)',
+          valor: 'DETENER (stop)',
+          correcto: false,
+          error: 'ERROR 403: "DETENER" frenaría al robot antes de regar las plantas.'
+        },
+        {
+          textoPantalla: 'REPETIR 5 veces',
+          textoBoton: 'B) REPETIR 5 veces',
+          valor: 'REPETIR 5 veces',
+          correcto: true,
+          ok: 'Un bucle REPETIR (for) ejecuta la misma acción varias veces automáticamente.'
+        },
+        {
+          textoPantalla: 'BORRAR planta',
+          textoBoton: 'C) BORRAR planta',
+          valor: 'BORRAR planta',
+          correcto: false,
+          error: 'ERROR 404: No queremos borrar nada, sino repetir el riego 5 veces.'
+        }
+      ]
+    },
+    {
+      tipo: 'bloques-variable',
+      titulo: 'NIVEL 5 DE 5  •  VARIABLES  —  PUNTAJE DEL VIDEOJUEGO',
+      consigna: 'El jugador tiene 10 puntos y atrapa una moneda de +5. ¿Cuánto vale la variable "puntos" ahora?',
+      opciones: [
+        {
+          textoPantalla: 'puntos = 5',
+          textoBoton: 'A) puntos = 5',
+          valor: 'puntos = 5',
+          correcto: false,
+          error: 'ERROR 500: 5 es solo la moneda; debes sumarla a los 10 puntos iniciales.'
+        },
+        {
+          textoPantalla: 'puntos = 10',
+          textoBoton: 'B) puntos = 10',
+          valor: 'puntos = 10',
+          correcto: false,
+          error: 'ERROR 404: Si sigue en 10, no se sumó la moneda a la variable.'
+        },
+        {
+          textoPantalla: 'puntos = 15',
+          textoBoton: 'C) puntos = 15',
+          valor: 'puntos = 15',
+          correcto: true,
+          ok: 'Una variable guarda valores que cambian durante el programa: 10 + 5 = 15.'
         }
       ]
     }
@@ -447,6 +510,8 @@ window.RetoSoftware = {
     this.nivelActual = 0;
     this.bloqueado = false;
     this.completado = false;
+    this.mostrandoFelicidades = false;
+    this.mensajeFelicidades = '';
     this.cargarNivel(0);
   },
 
@@ -454,6 +519,8 @@ window.RetoSoftware = {
     this.nivelActual = indice;
     this.bloqueado = false;
     this.completado = false;
+    this.mostrandoFelicidades = false;
+    this.mensajeFelicidades = '';
     this.respuestaMostrada = '';
     this.mensajeConsola = 'PASO 1: Mira el cuadro AMARILLO [ ? ]   |   PASO 2: Pulsa A, B o C en la consola frente a ti';
 
@@ -488,20 +555,22 @@ window.RetoSoftware = {
     if (elegida.correcto) {
       this.bloqueado = true;
       this.respuestaMostrada = elegida.valor;
+      this.mostrandoFelicidades = true;
+      this.mensajeFelicidades = elegida.ok;
       if (btn) btn.setAttribute('color', '#16a34a');
       window.MotorVR.reproducirSonido('exito');
 
       if (this.nivelActual < this.niveles.length - 1) {
-        this.mensajeConsola = elegida.ok + '   Cargando siguiente nivel...';
+        this.mensajeConsola = '★ ¡FELICIDADES! Respuesta correcta. Cargando Nivel ' + (this.nivelActual + 2) + ' de ' + this.niveles.length + '...';
         window.MotorVR.aplicarEstadoSala('exito');
         this.timerSiguiente = setTimeout(() => {
           if (this.pantallaComp) {
             this.cargarNivel(this.nivelActual + 1);
           }
-        }, 2200);
+        }, 2600);
       } else {
         this.completado = true;
-        this.mensajeConsola = '¡FELICIDADES! COMPLETASTE LOS 3 NIVELES. Pulsa "Reiniciar Reto" para jugar otra vez.';
+        this.mensajeConsola = '★ ¡FELICIDADES! COMPLETASTE LOS 5 NIVELES. Pulsa "Reiniciar Reto" para jugar otra vez.';
         window.MotorVR.aplicarEstadoSala('exito');
       }
     } else {
@@ -514,23 +583,17 @@ window.RetoSoftware = {
         }, 1200);
       }
       this.respuestaMostrada = '';
+      this.mostrandoFelicidades = false;
       this.mensajeConsola = elegida.error;
       window.MotorVR.reproducirSonido('error');
 
+      // Parpadeo continuo de pantallas con mensajes de error (ERROR 404 / 500 / 403) hasta corregir o reiniciar
       let encendido = true;
       window.MotorVR.aplicarEstadoSala('errorOn');
-      let ciclos = 0;
-
       window.MotorVR.timerAlerta = setInterval(() => {
         encendido = !encendido;
         window.MotorVR.aplicarEstadoSala(encendido ? 'errorOn' : 'errorOff');
-        ciclos++;
-        if (ciclos >= 7) {
-          clearInterval(window.MotorVR.timerAlerta);
-          window.MotorVR.timerAlerta = null;
-          window.MotorVR.aplicarEstadoSala('errorOn');
-        }
-      }, 280);
+      }, 380);
     }
   },
 
@@ -614,6 +677,7 @@ window.RetoSoftware = {
 
     const p = paletas[estado] || paletas.normal;
     const nivel = this.niveles[this.nivelActual];
+    const totalNiveles = this.niveles.length;
 
     ctx.fillStyle = p.fondo;
     ctx.fillRect(0, 0, W, H);
@@ -628,13 +692,18 @@ window.RetoSoftware = {
     ctx.fillStyle = p.tituloColor;
     ctx.font = 'bold 30px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(this.completado ? '★  RETO DE SOFTWARE COMPLETADO (3 DE 3)  ★' : nivel.titulo, 38, 57);
+    ctx.fillText(
+      this.completado ? '★  RETO DE SOFTWARE COMPLETADO (5 DE 5)  ★' : nivel.titulo,
+      38,
+      57
+    );
 
-    for (let i = 0; i < 3; i++) {
-      const cx = W - 175 + i * 52;
+    // 5 indicadores de progreso en la esquina superior derecha
+    for (let i = 0; i < totalNiveles; i++) {
+      const cx = W - 246 + i * 48;
       ctx.beginPath();
-      ctx.arc(cx, 47, 17, 0, Math.PI * 2);
-      if (i < this.nivelActual || this.completado) {
+      ctx.arc(cx, 47, 16, 0, Math.PI * 2);
+      if (i < this.nivelActual || this.completado || (i === this.nivelActual && this.mostrandoFelicidades)) {
         ctx.fillStyle = '#22c55e';
         ctx.fill();
       } else if (i === this.nivelActual) {
@@ -647,21 +716,22 @@ window.RetoSoftware = {
         ctx.lineWidth = 3;
         ctx.stroke();
       }
-      ctx.fillStyle = (i === this.nivelActual && !this.completado) ? '#000000' : '#ffffff';
-      ctx.font = 'bold 20px sans-serif';
+      ctx.fillStyle = (i === this.nivelActual && !this.completado && !this.mostrandoFelicidades) ? '#000000' : '#ffffff';
+      ctx.font = 'bold 19px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(String(i + 1), cx, 54);
     }
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 34px sans-serif';
+    ctx.font = 'bold 33px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(
-      this.completado ? '¡Entendiste cómo funcionan los diagramas de flujo, SI y SINO!' : nivel.consigna,
+      this.completado ? '¡Dominaste diagramas de flujo, SI/SINO, bucles y variables!' : nivel.consigna,
       W / 2,
       126
     );
 
+    // Panel izquierdo del ejercicio
     this.rectRedondeado(ctx, 36, 148, 1284, 456, 18);
     ctx.fillStyle = p.panel;
     ctx.fill();
@@ -673,10 +743,15 @@ window.RetoSoftware = {
       this.dibujarDiagramaFlujo(ctx);
     } else if (nivel.tipo === 'bloques-if') {
       this.dibujarBloquesIf(ctx);
-    } else {
+    } else if (nivel.tipo === 'bloques-ifelse') {
       this.dibujarBloquesIfElse(ctx);
+    } else if (nivel.tipo === 'bloques-bucle') {
+      this.dibujarBloquesBucle(ctx);
+    } else {
+      this.dibujarBloquesVariable(ctx);
     }
 
+    // Panel derecho de opciones A / B / C
     this.rectRedondeado(ctx, 1352, 148, 532, 456, 18);
     ctx.fillStyle = p.panel;
     ctx.fill();
@@ -719,6 +794,7 @@ window.RetoSoftware = {
       ctx.fillText(op.textoPantalla, 1470, y + 54);
     });
 
+    // Barra inferior de estado
     this.rectRedondeado(ctx, 36, 618, W - 72, 62, 12);
     ctx.fillStyle = p.barraFondo;
     ctx.fill();
@@ -727,11 +803,78 @@ window.RetoSoftware = {
     ctx.stroke();
 
     ctx.fillStyle = p.barraTexto;
-    ctx.font = 'bold 27px sans-serif';
+    ctx.font = 'bold 26px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(this.mensajeConsola, W / 2, 658);
 
+    // Cartel destacado de "¡FELICIDADES!" en cada acierto antes de avanzar
+    if (this.mostrandoFelicidades || this.completado) {
+      this.dibujarCartelFelicidades(ctx, W, H);
+    }
+
     this.pantallaComp.tex.needsUpdate = true;
+  },
+
+  dibujarCartelFelicidades: function (ctx, W, H) {
+    ctx.fillStyle = 'rgba(3, 22, 12, 0.78)';
+    ctx.fillRect(14, 82, W - 28, H - 154);
+
+    const cardW = 1420;
+    const cardH = 420;
+    const cardX = (W - cardW) / 2;
+    const cardY = 160;
+
+    this.rectRedondeado(ctx, cardX, cardY, cardW, cardH, 28);
+    ctx.fillStyle = '#064e3b';
+    ctx.fill();
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+
+    // Franja superior dorada
+    this.rectRedondeado(ctx, cardX + 380, cardY + 26, 660, 52, 26);
+    ctx.fillStyle = '#15803d';
+    ctx.fill();
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      this.completado ? '★  MISION CUMPLIDA  •  5 DE 5  ★' : '★  RESPUESTA CORRECTA  •  NIVEL ' + (this.nivelActual + 1) + ' SUPERADO  ★',
+      W / 2,
+      cardY + 62
+    );
+
+    // Titulo gigante ¡FELICIDADES!
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 92px sans-serif';
+    ctx.fillText('¡FELICIDADES!', W / 2, cardY + 186);
+
+    // Explicacion del aprendizaje
+    ctx.fillStyle = '#dcfce7';
+    ctx.font = 'bold 31px sans-serif';
+    ctx.fillText(this.mensajeFelicidades, W / 2, cardY + 258);
+
+    // Insignia inferior de siguiente nivel
+    this.rectRedondeado(ctx, cardX + 310, cardY + 308, 800, 72, 36);
+    ctx.fillStyle = '#16a34a';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 32px sans-serif';
+    ctx.fillText(
+      this.completado
+        ? '✔  ¡COMPLETASTE TODOS LOS EJERCICIOS DE SOFTWARE!'
+        : '▶  Pasando al Nivel ' + (this.nivelActual + 2) + ' de ' + this.niveles.length + '...',
+      W / 2,
+      cardY + 355
+    );
   },
 
   dibujarDiagramaFlujo: function (ctx) {
@@ -1002,6 +1145,174 @@ window.RetoSoftware = {
     ctx.fillStyle = '#93c5fd';
     ctx.font = 'bold 34px monospace';
     ctx.fillText('}  FIN', 96, 580);
+  },
+
+  dibujarBloquesBucle: function (ctx) {
+    const acertado = this.respuestaMostrada !== '';
+
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('PISTA: Un bucle (ciclo) permite repetir una misma acción varias veces sin escribirla de nuevo.', 82, 196);
+
+    // Bloque superior amarillo (falta el bucle)
+    this.rectRedondeado(ctx, 86, 224, 830, 92, 16);
+    ctx.fillStyle = acertado ? '#16a34a' : '#facc15';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.fillStyle = acertado ? '#ffffff' : '#0f172a';
+    ctx.font = 'bold 36px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      acertado ? '✔   ' + this.respuestaMostrada + '   {' : '?   [ BLOQUE QUE FALTA ]   {',
+      501,
+      282
+    );
+
+    if (!acertado) {
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('◄── ELIGE AQUÍ', 944, 279);
+    }
+
+    // Accion dentro del bucle
+    this.rectRedondeado(ctx, 170, 344, 746, 102, 14);
+    ctx.fillStyle = '#0369a1';
+    ctx.fill();
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 31px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('▶   Regar 1 planta y avanzar a la siguiente', 543, 406);
+
+    // Bloque de cierre del bucle
+    this.rectRedondeado(ctx, 86, 474, 460, 74, 14);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fill();
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = 'bold 33px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('}   FIN DEL CICLO', 120, 522);
+
+    // Flecha visual de retorno (vuelve arriba a repetir)
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(546, 511);
+    ctx.lineTo(1060, 511);
+    ctx.lineTo(1060, 395);
+    ctx.stroke();
+    this.dibujarFlecha(ctx, 1060, 395, 926, 395, '#4ade80');
+
+    this.rectRedondeado(ctx, 972, 424, 290, 58, 12);
+    ctx.fillStyle = '#14532d';
+    ctx.fill();
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#bbf7d0';
+    ctx.font = 'bold 23px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('↻  Vuelve a repetir x5', 1117, 461);
+  },
+
+  dibujarBloquesVariable: function (ctx) {
+    const acertado = this.respuestaMostrada !== '';
+
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('PISTA: Una variable es como una caja con nombre que guarda un dato y puede actualizarse.', 76, 196);
+
+    // Caja 1: Valor inicial
+    this.rectRedondeado(ctx, 76, 234, 320, 168, 16);
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fill();
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('1. VALOR INICIAL', 236, 276);
+
+    this.rectRedondeado(ctx, 106, 298, 260, 74, 12);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px monospace';
+    ctx.fillText('puntos = 10', 236, 347);
+
+    // Flecha 1
+    this.dibujarFlecha(ctx, 404, 318, 464, 318, '#7dd3fc');
+
+    // Caja 2: Operacion
+    this.rectRedondeado(ctx, 472, 234, 376, 168, 16);
+    ctx.fillStyle = '#4338ca';
+    ctx.fill();
+    ctx.strokeStyle = '#a5b4fc';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#e0e7ff';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('2. ATRAPA MONEDA (+5)', 660, 276);
+
+    this.rectRedondeado(ctx, 496, 298, 328, 74, 12);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 28px monospace';
+    ctx.fillText('puntos = puntos + 5', 660, 345);
+
+    // Flecha 2
+    this.dibujarFlecha(ctx, 856, 318, 916, 318, '#4ade80');
+
+    // Caja 3: Resultado (amarilla o verde)
+    this.rectRedondeado(ctx, 924, 234, 360, 168, 16);
+    ctx.fillStyle = acertado ? '#16a34a' : '#facc15';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.fillStyle = acertado ? '#dcfce7' : '#1e293b';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('3. NUEVO VALOR', 1104, 276);
+
+    ctx.fillStyle = acertado ? '#ffffff' : '#0f172a';
+    ctx.font = 'bold 36px monospace';
+    ctx.fillText(acertado ? '✔ ' + this.respuestaMostrada : 'puntos = [ ? ]', 1104, 347);
+
+    // Barra resumen inferior
+    this.rectRedondeado(ctx, 76, 442, 1208, 102, 16);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(
+      acertado
+        ? 'RESULTADO:   10 (inicial)  +  5 (moneda)  =  15 puntos guardados en la variable'
+        : 'OPERACIÓN:   10 (lo que tenía)   +   5 (moneda nueva)   =   ¿ ?',
+      680,
+      504
+    );
   }
 };
 
@@ -1111,7 +1422,7 @@ AFRAME.registerComponent('ir-a-escena', {
   }
 });
 
-// 3. Efecto visual sutil al apuntar (sin desviar el rayo en VR)
+// 3. Efecto visual sutil al apuntar
 AFRAME.registerComponent('boton-hover', {
   init: function () {
     this.el.addEventListener('mouseenter', () => {
@@ -1123,7 +1434,7 @@ AFRAME.registerComponent('boton-hover', {
   }
 });
 
-// 4. Boton COMENZAR: anima los hologramas con el tick nativo de A-Frame (funciona a 90Hz en Meta Quest y PC)
+// 4. Boton COMENZAR: anima los hologramas con el tick nativo de A-Frame
 AFRAME.registerComponent('activar-hologramas', {
   init: function () {
     this.abierto = false;
@@ -1331,7 +1642,7 @@ AFRAME.registerComponent('flotacion-suave', {
   }
 });
 
-// 7. Botones del reto de Software (gatillo instantaneo en VR + clic en PC)
+// 7. Botones del reto de Software
 AFRAME.registerComponent('boton-respuesta', {
   schema: { indice: { type: 'number', default: 0 } },
   init: function () {
@@ -1411,10 +1722,157 @@ AFRAME.registerComponent('textura-cuadricula', {
   }
 });
 
-// 10. Pantallas perimetrales HUD (para sala de Software)
+// 10. Pantallas perimetrales HUD con modo de ERROR 404/500/403 parpadeante
 AFRAME.registerComponent('pantalla-hud', {
   schema: { tipo: { type: 'string', default: 'codigo' } },
+
   init: function () {
+    this.texNormal = this.crearTexturaNormal(this.data.tipo);
+    this.texErrorOn = this.crearTexturaError(this.data.tipo, true);
+    this.texErrorOff = this.crearTexturaError(this.data.tipo, false);
+
+    const aplicar = () => {
+      this.aplicarEstado('normal');
+    };
+    if (this.el.getObject3D('mesh')) aplicar();
+    else this.el.addEventListener('object3dset', aplicar);
+  },
+
+  aplicarEstado: function (estado) {
+    const mesh = this.el.getObject3D('mesh');
+    if (!mesh || !mesh.material) return;
+
+    if (estado === 'errorOn') {
+      mesh.material.map = this.texErrorOn;
+      mesh.material.emissiveMap = this.texErrorOn;
+      mesh.material.color.set('#ffffff');
+      mesh.material.emissive.set('#ff3b3b');
+      mesh.material.emissiveIntensity = 1.2;
+    } else if (estado === 'errorOff') {
+      mesh.material.map = this.texErrorOff;
+      mesh.material.emissiveMap = this.texErrorOff;
+      mesh.material.color.set('#991b1b');
+      mesh.material.emissive.set('#450a0a');
+      mesh.material.emissiveIntensity = 0.4;
+    } else if (estado === 'exito') {
+      mesh.material.map = this.texNormal;
+      mesh.material.emissiveMap = this.texNormal;
+      mesh.material.color.set('#4ade80');
+      mesh.material.emissive.set('#22c55e');
+      mesh.material.emissiveIntensity = 0.95;
+    } else {
+      mesh.material.map = this.texNormal;
+      mesh.material.emissiveMap = this.texNormal;
+      mesh.material.color.set('#67e8f9');
+      mesh.material.emissive.set('#38d9f5');
+      mesh.material.emissiveIntensity = 0.95;
+    }
+    mesh.material.roughness = 0.2;
+    mesh.material.needsUpdate = true;
+  },
+
+  crearTexturaError: function (tipo, encendido) {
+    const W = 1024;
+    const H = 512;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const mensajes = {
+      codigo: {
+        codigo: 'ERROR 404',
+        sub: 'LOGIC MODULE NOT FOUND',
+        detalle: 'RESPUESTA INCORRECTA  //  REVISA EL DIAGRAMA'
+      },
+      graficos: {
+        codigo: 'ERROR 500',
+        sub: 'INTERNAL SYSTEM FAILURE',
+        detalle: 'FALLO EN EJECUCION  //  INTENTA OTRA OPCION'
+      },
+      telemetria: {
+        codigo: 'ERROR 403',
+        sub: 'ACCESS DENIED  //  CORE LOCKED',
+        detalle: 'ALERTA DE COMPILACION DETECTADA'
+      },
+      nodos: {
+        codigo: 'ERROR 404',
+        sub: 'NODE CONNECTION LOST',
+        detalle: 'RUTA INVALIDA  //  CORRIGE EN LA CONSOLA'
+      },
+      logs: {
+        codigo: 'FATAL ERROR',
+        sub: 'ERR_404  //  SYNTAX FAULT',
+        detalle: 'SISTEMA EN ALERTA  //  RESPUESTA INVALIDA'
+      }
+    };
+
+    const info = mensajes[tipo] || mensajes.logs;
+
+    // Fondo rojo intenso (encendido) o carmesi oscuro (apagado)
+    if (encendido) {
+      const grad = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, W * 0.65);
+      grad.addColorStop(0, '#dc2626');
+      grad.addColorStop(1, '#7f1d1d');
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = '#1c0404';
+    }
+    ctx.fillRect(0, 0, W, H);
+
+    // Franjas diagonales de advertencia arriba y abajo
+    const dibujarFranja = (y, h) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, y, W, h);
+      ctx.clip();
+      ctx.fillStyle = encendido ? '#111827' : '#090202';
+      ctx.fillRect(0, y, W, h);
+      ctx.fillStyle = encendido ? '#facc15' : '#450a0a';
+      for (let x = -h; x < W + h; x += 56) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x + 28, y + h);
+        ctx.lineTo(x + 56, y);
+        ctx.lineTo(x + 28, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    dibujarFranja(0, 44);
+    dibujarFranja(H - 44, 44);
+
+    // Marco interior
+    ctx.strokeStyle = encendido ? '#ffffff' : '#7f1d1d';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(18, 56, W - 36, H - 112);
+
+    // Codigo de error gigante
+    ctx.fillStyle = encendido ? '#ffffff' : '#991b1b';
+    ctx.font = 'bold 96px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚠  ' + info.codigo + '  ⚠', W / 2, 224);
+
+    // Subtitulo destacado
+    ctx.fillStyle = encendido ? '#facc15' : '#3b0707';
+    ctx.fillRect(110, 262, W - 220, 68);
+    ctx.fillStyle = encendido ? '#111827' : '#991b1b';
+    ctx.font = 'bold 34px monospace';
+    ctx.fillText(info.sub, W / 2, 308);
+
+    // Linea inferior de aviso
+    ctx.fillStyle = encendido ? '#fecaca' : '#7f1d1d';
+    ctx.font = 'bold 28px monospace';
+    ctx.fillText(info.detalle, W / 2, 404);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  },
+
+  crearTexturaNormal: function (tipo) {
     const W = 1024;
     const H = 512;
     const canvas = document.createElement('canvas');
@@ -1445,8 +1903,6 @@ AFRAME.registerComponent('pantalla-hud', {
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 19px monospace';
-
-    const tipo = this.data.tipo;
 
     if (tipo === 'codigo') {
       ctx.fillText('MODULE // KERNEL_RUNTIME.CPP', 28, 35);
@@ -1608,20 +2064,7 @@ AFRAME.registerComponent('pantalla-hud', {
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-
-    const aplicar = () => {
-      const mesh = this.el.getObject3D('mesh');
-      if (!mesh) return;
-      mesh.material.map = tex;
-      mesh.material.emissiveMap = tex;
-      mesh.material.color.set('#67e8f9');
-      mesh.material.emissive.set('#38d9f5');
-      mesh.material.emissiveIntensity = 0.95;
-      mesh.material.roughness = 0.2;
-      mesh.material.needsUpdate = true;
-    };
-    if (this.el.getObject3D('mesh')) aplicar();
-    else this.el.addEventListener('object3dset', aplicar);
+    return tex;
   }
 });
 
