@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Laboratorio VR - Simulador Modular</title>
+    <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+    <script src="./js/motor-vr.js"></script>
+</head>
+
+<body>
+    <a-scene id="escena-principal" webxr="optionalFeatures: hand-tracking;" renderer="colorManagement: true;">
+        <!-- Cursor de mouse para probar clics desde la computadora -->
+        <a-entity id="cursor-mouse" cursor="rayOrigin: mouse" raycaster="objects: .interactuable"></a-entity>
+
+        <!-- Iluminación global controlada dinámicamente según la sala -->
+        <a-light id="luz-ambiente" type="ambient" color="#ffffff" intensity="0.72"></a-light>
+        <a-light id="luz-hemi" type="hemisphere" color="#ffffff" ground-color="#d6cec0" intensity="0.4"></a-light>
+        <a-light id="luz-dir" type="directional" position="-4 3.5 1" intensity="0.55" color="#fffdf5"></a-light>
+
+        <!-- Jugador (inicia frente a la mesa central del lobby) -->
+        <a-entity id="rig" position="0 0 1.45">
+            <!-- wasd-controls desactivado aquí porque mover-joystick maneja teclado + Quest con colisiones -->
+            <a-camera id="cam" position="0 1.6 0" wasd-controls="enabled: false">
+                <!-- Esfera interna para fundido a negro suave dentro de las gafas -->
+                <a-sphere id="telon-transicion" radius="0.35" visible="false"
+                          material="color: #000000; side: back; transparent: true; opacity: 0; shader: flat; depthTest: false">
+                </a-sphere>
+            </a-camera>
+
+            <a-entity id="leftHand" laser-controls="hand: left" raycaster="objects: .interactuable; far: 12"></a-entity>
+            <a-entity id="rightHand" laser-controls="hand: right" raycaster="objects: .interactuable; far: 12" mover-joystick></a-entity>
+            <a-entity hand-tracking-controls="hand: left"></a-entity>
+            <a-entity hand-tracking-controls="hand: right"></a-entity>
+        </a-entity>
+
+        <!-- Aquí se cargan dinámicamente lobby.html, software.html, etc. -->
+        <a-entity id="contenedor-escena"></a-entity>
+    </a-scene>
+
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        const escena = document.querySelector('#escena-principal');
+        const iniciar = () => {
+          window.MotorVR.cargarEscena('escenas/lobby.html', {
+            inmediato: true,
+            colorLuz: '#ffffff',
+            intensidadLuz: 0.72,
+            spawnX: 0,
+            spawnZ: 1.45
+          });
+        };
+        if (escena.hasLoaded) iniciar();
+        else escena.addEventListener('loaded', iniciar);
+      });
+    </script>
+</body>
+
+</html>
