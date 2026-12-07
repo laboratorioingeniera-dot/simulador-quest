@@ -1,88 +1,158 @@
-<!-- AMBIENTACION TECNOLOGICA OSCURA (MISMA ESCALA 7m x 11m) -->
-<a-sky color="#050814"></a-sky>
+<!-- CONTROLADOR LOGICO DE LA SALA DE SOFTWARE -->
+<a-entity reto-software></a-entity>
+
+<!-- FONDO Y PISO OSCURO REFLECTANTE CON CUADRICULA CIAN -->
+<a-sky color="#020611"></a-sky>
 <a-plane position="0 0 0" rotation="-90 0 0" width="7" height="11"
-         textura-cuadricula="fondo: #0b1120; linea: #1e3a5f; repX: 12; repY: 18; grosor: 4"></a-plane>
-<a-plane position="0 3.05 0" rotation="90 0 0" width="7" height="11" color="#060a14"></a-plane>
+         material="roughness: 0.16; metalness: 0.55"
+         textura-cuadricula="fondo: #050b16; linea: #155e75; repX: 10; repY: 16; grosor: 3"></a-plane>
 
-<!-- Paredes oscuras -->
-<a-box position="0 1.525 -5.5" width="7" height="3.05" depth="0.12" color="#0f172a"></a-box>
-<a-box position="0 1.525 5.5" width="7" height="3.05" depth="0.12" color="#0f172a"></a-box>
-<a-box position="-3.5 1.525 0" width="0.12" height="3.05" depth="11" color="#0f172a"></a-box>
-<a-box position="3.5 1.525 0" width="0.12" height="3.05" depth="11" color="#0f172a"></a-box>
+<!-- TECHO ARQUITECTONICO OSCURO CON VIGAS Y PERIMETRO LED -->
+<a-plane position="0 3.2 0" rotation="90 0 0" width="7" height="11" color="#050911"></a-plane>
+<!-- Vigas centrales empotradas (como en el render) -->
+<a-box position="-1.5 3.08 0" width="0.55" height="0.24" depth="10.4" color="#0b1322"></a-box>
+<a-box position="1.5 3.08 0" width="0.55" height="0.24" depth="10.4" color="#0b1322"></a-box>
+<a-box position="0 3.12 -3.4" width="2.45" height="0.16" depth="0.45" color="#0b1322"></a-box>
+<a-box position="0 3.12 0" width="2.45" height="0.16" depth="0.45" color="#0b1322"></a-box>
+<a-box position="0 3.12 3.4" width="2.45" height="0.16" depth="0.45" color="#0b1322"></a-box>
 
-<!-- Tiras LED cian en el techo -->
-<a-box position="-1.8 3.02 0" width="0.08" height="0.03" depth="9.5" material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.9"></a-box>
-<a-box position="1.8 3.02 0" width="0.08" height="0.03" depth="9.5" material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.9"></a-box>
+<!-- TIRAS LED CONTINUAS EN EL TECHO (CAMBIAN A ROJO/VERDE) -->
+<a-box class="led-alerta" position="0 2.86 -5.36" width="6.76" height="0.035" depth="0.035"
+       material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 1.0"></a-box>
+<a-box class="led-alerta" position="0 2.86 5.36" width="6.76" height="0.035" depth="0.035"
+       material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 1.0"></a-box>
+<a-box class="led-alerta" position="-3.36 2.86 0" width="0.035" height="0.035" depth="10.76"
+       material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 1.0"></a-box>
+<a-box class="led-alerta" position="3.36 2.86 0" width="0.035" height="0.035" depth="10.76"
+       material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 1.0"></a-box>
 
-<!-- PANTALLA GIGANTE PRINCIPAL EN LA PARED FRONTAL -->
-<a-box position="0 1.78 -5.36" width="5.2" height="2.2" depth="0.08" color="#1e293b"></a-box>
-<a-box position="0 1.78 -5.30" width="5.0" height="2.0" depth="0.04"
-       material="color: #020617; emissive: #0c192c; emissiveIntensity: 0.6"></a-box>
+<!-- TIRAS LED CONTINUAS EN EL PISO -->
+<a-box class="led-alerta" position="0 0.02 -5.42" width="6.84" height="0.025" depth="0.025"
+       material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 0.9"></a-box>
+<a-box class="led-alerta" position="0 0.02 5.42" width="6.84" height="0.025" depth="0.025"
+       material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 0.9"></a-box>
+<a-box class="led-alerta" position="-3.42 0.02 0" width="0.025" height="0.025" depth="10.84"
+       material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 0.9"></a-box>
+<a-box class="led-alerta" position="3.42 0.02 0" width="0.025" height="0.025" depth="10.84"
+       material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 0.9"></a-box>
 
-<a-text value="RETO DE INGENIERIA EN SOFTWARE - COMPILADOR VR" align="center" color="#38bdf8"
-        position="0 2.55 -5.27" width="5.4"></a-text>
+<!-- CASCARON EXTERIOR Y MARCOS SUPERIOR/INFERIOR (SIN SOLAPAMIENTOS) -->
+<a-box position="0 1.6 -5.56" width="7.2" height="3.2" depth="0.1" color="#050a14"></a-box>
+<a-box position="0 1.6 5.56" width="7.2" height="3.2" depth="0.1" color="#050a14"></a-box>
+<a-box position="-3.56 1.6 0" width="0.1" height="3.2" depth="11.2" color="#050a14"></a-box>
+<a-box position="3.56 1.6 0" width="0.1" height="3.2" depth="11.2" color="#050a14"></a-box>
 
-<a-text value="int temperatura = 85;&#10;if (temperatura > 80) {&#10;    activarVentilador( ??? );&#10;}&#10;&#10;Elige el valor correcto en la consola central:"
-        align="left" color="#e2e8f0" position="-2.2 1.85 -5.27" width="4.4" font="monoid"></a-text>
+<!-- Zocalos inferiores oscuros -->
+<a-box position="0 0.13 -5.48" width="7.0" height="0.26" depth="0.06" color="#0d1524"></a-box>
+<a-box position="0 0.13 5.48" width="7.0" height="0.26" depth="0.06" color="#0d1524"></a-box>
+<a-box position="-3.48 0.13 0" width="0.06" height="0.26" depth="11.0" color="#0d1524"></a-box>
+<a-box position="3.48 0.13 0" width="0.06" height="0.26" depth="11.0" color="#0d1524"></a-box>
 
-<a-text id="estado-compilacion" value="> Esperando instruccion para compilar..." align="center" color="#94a3b8"
-        position="0 1.02 -5.27" width="4.8"></a-text>
+<!-- Marcos superiores oscuros -->
+<a-box position="0 3.0 -5.48" width="7.0" height="0.40" depth="0.06" color="#0d1524"></a-box>
+<a-box position="0 3.0 5.48" width="7.0" height="0.40" depth="0.06" color="#0d1524"></a-box>
+<a-box position="-3.48 3.0 0" width="0.06" height="0.40" depth="11.0" color="#0d1524"></a-box>
+<a-box position="3.48 3.0 0" width="0.06" height="0.40" depth="11.0" color="#0d1524"></a-box>
 
-<!-- 6 PANTALLAS PERIMETRALES (SE PONEN ROJAS Y PARPADEAN SI FALLAS) -->
-<!-- Pared izquierda -->
-<a-box class="pantalla-alerta" position="-3.38 1.65 -2.6" rotation="0 90 0" width="2.1" height="1.25" depth="0.05"
-       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
-    <a-text class="texto-alerta" value="NODE 01&#10;CPU: 24%&#10;STATUS: READY" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
-</a-box>
-<a-box class="pantalla-alerta" position="-3.38 1.65 0.2" rotation="0 90 0" width="2.1" height="1.25" depth="0.05"
-       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
-    <a-text class="texto-alerta" value="NODE 02&#10;MEM: 64 GB&#10;STATUS: READY" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
-</a-box>
-<a-box class="pantalla-alerta" position="-3.38 1.65 3.0" rotation="0 90 0" width="2.1" height="1.25" depth="0.05"
-       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
-    <a-text class="texto-alerta" value="NODE 03&#10;COMPILER&#10;STANDBY" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
-</a-box>
+<!-- ================= PARED FRONTAL: PANTALLA GIGANTE CONTINUA ================= -->
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: graficos"
+         position="-2.50 1.53 -5.46" width="1.80" height="2.48"></a-plane>
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: marco-codigo"
+         position="0 1.53 -5.46" width="3.14" height="2.48"></a-plane>
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: telemetria"
+         position="2.50 1.53 -5.46" width="1.80" height="2.48"></a-plane>
 
-<!-- Pared derecha -->
-<a-box class="pantalla-alerta" position="3.38 1.65 -2.6" rotation="0 -90 0" width="2.1" height="1.25" depth="0.05"
-       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
-    <a-text class="texto-alerta" value="SERVER A&#10;LOGS: OK&#10;PORT: 8080" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
-</a-box>
-<a-box class="pantalla-alerta" position="3.38 1.65 0.2" rotation="0 -90 0" width="2.1" height="1.25" depth="0.05"
-       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
-    <a-text class="texto-alerta" value="SERVER B&#10;TESTS: 0/1&#10;WAITING..." align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
-</a-box>
-<a-box class="pantalla-alerta" position="3.38 1.65 3.0" rotation="0 -90 0" width="2.1" height="1.25" depth="0.05"
-       material="color: #0c2238; emissive: #0284c7; emissiveIntensity: 0.65">
-    <a-text class="texto-alerta" value="TERMINAL&#10;SECURITY&#10;ACTIVE" align="center" color="#bae6fd" position="0 0 0.03" width="2.8"></a-text>
-</a-box>
+<!-- Divisores sutiles de bisel en pared frontal -->
+<a-box position="-1.585 1.53 -5.45" width="0.03" height="2.50" depth="0.02" color="#070d17"></a-box>
+<a-box position="1.585 1.53 -5.45" width="0.03" height="2.50" depth="0.02" color="#070d17"></a-box>
 
-<!-- CONSOLA CENTRAL DE COMPILACION (CON COLISION) -->
-<a-entity class="solido" position="0 0 -1.2">
-    <a-box position="0 0.45 0" width="2.2" height="0.9" depth="0.85" color="#1e293b"></a-box>
-    <a-box position="0 0.91 0" width="2.26" height="0.04" depth="0.9" color="#334155"></a-box>
+<!-- TEXTO INTERACTIVO DEL RETO EN LA PANTALLA GIGANTE CENTRAL -->
+<a-text id="txt-nivel" value="NIVEL 1/3 - CONDICIONALES Y BOOLEANOS"
+        align="center" color="#e0f2fe" position="0 2.38 -5.41" width="4.4"></a-text>
+
+<a-text id="txt-codigo" value="Cargando ejercicio..."
+        align="left" color="#ffffff" position="-1.28 1.66 -5.41" width="4.2" font="monoid"></a-text>
+
+<a-text id="estado-compilacion" value="> Selecciona la opcion correcta en la consola central..."
+        align="center" color="#7dd3fc" position="0 0.62 -5.41" width="3.8"></a-text>
+
+<!-- ================= PARED IZQUIERDA: PANTALLA CONTINUA 360 ================= -->
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: codigo"
+         position="-3.46 1.53 -3.55" rotation="0 90 0" width="3.52" height="2.48"></a-plane>
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: graficos"
+         position="-3.46 1.53 0" rotation="0 90 0" width="3.50" height="2.48"></a-plane>
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: terminal"
+         position="-3.46 1.53 3.55" rotation="0 90 0" width="3.52" height="2.48"></a-plane>
+
+<!-- ================= PARED DERECHA: PANTALLA CONTINUA 360 ================= -->
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: nodos"
+         position="3.46 1.53 -3.55" rotation="0 -90 0" width="3.52" height="2.48"></a-plane>
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: codigo"
+         position="3.46 1.53 0" rotation="0 -90 0" width="3.50" height="2.48"></a-plane>
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: telemetria"
+         position="3.46 1.53 3.55" rotation="0 -90 0" width="3.52" height="2.48"></a-plane>
+
+<!-- ================= PARED TRASERA: PANTALLA CONTINUA 360 ================= -->
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: nodos"
+         position="-1.70 1.53 5.46" rotation="0 180 0" width="3.38" height="2.48"></a-plane>
+<a-plane class="pantalla-alerta" pantalla-hud="tipo: terminal"
+         position="1.70 1.53 5.46" rotation="0 180 0" width="3.38" height="2.48"></a-plane>
+
+<!-- ================= CONSOLA FUTURISTA CENTRAL (CON COLISION) ================= -->
+<a-entity id="consola-central" class="solido" position="0 0 -1.35">
+    <!-- Base inferior oscura -->
+    <a-box position="0 0.05 0" width="1.95" height="0.10" depth="0.72" color="#0d1420"></a-box>
+    <!-- Patas laterales oscuras + moldura metalica inclinada (igual al render) -->
+    <a-box position="-0.82 0.44 0" width="0.18" height="0.78" depth="0.68" color="#111827"></a-box>
+    <a-box position="0.82 0.44 0" width="0.18" height="0.78" depth="0.68" color="#111827"></a-box>
+    <a-box position="-0.93 0.42 0.02" rotation="0 0 -10" width="0.06" height="0.80" depth="0.72" color="#8c9bae"></a-box>
+    <a-box position="0.93 0.42 0.02" rotation="0 0 10" width="0.06" height="0.80" depth="0.72" color="#8c9bae"></a-box>
+    <!-- Panel frontal interno de la consola -->
+    <a-box position="0 0.46 -0.14" width="1.52" height="0.68" depth="0.18" color="#0b111d"></a-box>
+
+    <!-- Superficie principal del escritorio futurista -->
+    <a-box position="0 0.86 0.02" width="2.18" height="0.08" depth="0.92" color="#1e293b"></a-box>
+    <a-box position="0 0.905 0.02" width="2.08" height="0.02" depth="0.84" color="#0f172a"></a-box>
+    <!-- Borde luminoso frontal de la mesa -->
+    <a-box class="led-alerta" position="0 0.86 0.485" width="2.14" height="0.02" depth="0.015"
+           material="color: #22d3ee; emissive: #22d3ee; emissiveIntensity: 0.9"></a-box>
+
+    <!-- 3 MONITORES SOBRE LA CONSOLA (REACCIONAN EN ROJO/VERDE) -->
+    <!-- Monitor izquierdo (codigo) -->
+    <a-box position="-0.48 1.12 -0.24" width="0.76" height="0.40" depth="0.03" color="#0f172a"></a-box>
+    <a-plane class="pantalla-alerta" pantalla-hud="tipo: codigo"
+             position="-0.48 1.12 -0.22" width="0.72" height="0.36"></a-plane>
+    <!-- Monitor central (dial) -->
+    <a-box position="0.12 1.09 -0.24" width="0.36" height="0.34" depth="0.03" color="#0f172a"></a-box>
+    <a-plane class="pantalla-alerta" pantalla-hud="tipo: mini"
+             position="0.12 1.09 -0.22" width="0.32" height="0.30"></a-plane>
+    <!-- Monitor derecho (telemetria) -->
+    <a-box position="0.58 1.09 -0.24" width="0.48" height="0.34" depth="0.03" color="#0f172a"></a-box>
+    <a-plane class="pantalla-alerta" pantalla-hud="tipo: graficos"
+             position="0.58 1.09 -0.22" width="0.44" height="0.30"></a-plane>
 </a-entity>
 
-<!-- BOTONES FISICOS DE RESPUESTA SOBRE LA CONSOLA -->
-<a-entity position="0 1.2 -1.2" rotation="-20 0 0">
-    <a-box class="interactuable" boton-hover position="-0.72 0 0" width="0.62" height="0.26" depth="0.08" color="#334155"
-           opcion-codigo="correcto: false; mensaje: Tipo de dato invalido (String en vez de Boolean)">
-        <a-text value="A) &quot;encender&quot;" align="center" color="#ffffff" position="0 0 0.045" width="1.6"></a-text>
+<!-- BOTONES TACTILES DE COMPILACION SOBRE EL BORDE FRONTAL DE LA CONSOLA -->
+<a-entity position="0 0.99 -1.04" rotation="-38 0 0">
+    <a-box id="btn-opt-0" class="interactuable" boton-hover
+           position="-0.68 0 0" width="0.60" height="0.22" depth="0.04" color="#1e293b">
+        <a-text id="lbl-opt-0" value="A)" align="center" color="#ffffff" position="0 0 0.025" width="1.5"></a-text>
     </a-box>
 
-    <a-box class="interactuable" boton-hover position="0 0 0" width="0.62" height="0.26" depth="0.08" color="#2563eb"
-           opcion-codigo="correcto: true; mensaje: Ventilador activado sin errores">
-        <a-text value="B) true" align="center" color="#ffffff" position="0 0 0.045" width="1.8"></a-text>
+    <a-box id="btn-opt-1" class="interactuable" boton-hover
+           position="0 0 0" width="0.60" height="0.22" depth="0.04" color="#1d4ed8">
+        <a-text id="lbl-opt-1" value="B)" align="center" color="#ffffff" position="0 0 0.025" width="1.5"></a-text>
     </a-box>
 
-    <a-box class="interactuable" boton-hover position="0.72 0 0" width="0.62" height="0.26" depth="0.08" color="#334155"
-           opcion-codigo="correcto: false; mensaje: Error de sintaxis en numero 80.5.2">
-        <a-text value="C) 80.5.2" align="center" color="#ffffff" position="0 0 0.045" width="1.6"></a-text>
+    <a-box id="btn-opt-2" class="interactuable" boton-hover
+           position="0.68 0 0" width="0.60" height="0.22" depth="0.04" color="#1e293b">
+        <a-text id="lbl-opt-2" value="C)" align="center" color="#ffffff" position="0 0 0.025" width="1.5"></a-text>
     </a-box>
 </a-entity>
 
-<!-- BOTON PARA REGRESAR AL LOBBY -->
-<a-box class="interactuable" boton-hover position="2.05 1.35 -1.2" rotation="0 -25 0" width="0.95" height="0.32" depth="0.06" color="#dc2626"
+<!-- BOTON HOLOGRAFICO PARA VOLVER AL LOBBY -->
+<a-box class="interactuable" boton-hover position="1.75 1.28 -1.2" rotation="0 -28 0"
+       width="0.92" height="0.30" depth="0.05" color="#dc2626"
        ir-a-escena="archivo: escenas/lobby.html; colorLuz: #ffffff; intensidadLuz: 0.72; intensidadDir: 0.55; spawnX: 0; spawnZ: 1.45">
-    <a-text value="Volver al Lobby" align="center" color="#ffffff" position="0 0 0.04" width="1.8"></a-text>
+    <a-text value="Volver al Lobby" align="center" color="#ffffff" position="0 0 0.03" width="1.8"></a-text>
 </a-box>
