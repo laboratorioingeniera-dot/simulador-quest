@@ -5,6 +5,25 @@ window.MotorVR = {
   audioCtx: null,
   timerAlerta: null,
 
+  // Disparo instantaneo al apretar el gatillo en VR (evita fallos por temblor) y clic normal en PC
+  registrarAccion: function (el, callback) {
+    let ultimoDisparo = 0;
+    const ejecutar = (evt) => {
+      const ahora = performance.now();
+      if (ahora - ultimoDisparo < 350) return;
+      ultimoDisparo = ahora;
+      callback(evt);
+    };
+
+    el.addEventListener('click', ejecutar);
+    el.addEventListener('mousedown', (evt) => {
+      const escena = el.sceneEl || document.querySelector('a-scene');
+      if (escena && escena.is && escena.is('vr-mode')) {
+        ejecutar(evt);
+      }
+    });
+  },
+
   reproducirSonido: function (tipo) {
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -171,41 +190,41 @@ window.MotorVR = {
     setTimeout(calcular, 700);
   },
 
+  // Refresca TODOS los raycasters activos (izquierdo, derecho y mouse) sin depender de IDs
   refrescarRaycasters: function () {
-    [60, 250, 700].forEach((ms) => {
-      setTimeout(() => {
-        ['#leftHand', '#rightHand', '#cursor-mouse'].forEach((sel) => {
-          const el = document.querySelector(sel);
-          if (el && el.components && el.components.raycaster) {
-            el.components.raycaster.refreshObjects();
-          }
-        });
-      }, ms);
-    });
+    const actualizar = () => {
+      document.querySelectorAll('[raycaster]').forEach((el) => {
+        if (el.components && el.components.raycaster) {
+          el.components.raycaster.refreshObjects();
+        }
+      });
+    };
+    actualizar();
+    [80, 260, 650, 1200].forEach((ms) => setTimeout(actualizar, ms));
   },
 
+  // Compatible con WebXR: usa setInterval en lugar de window.requestAnimationFrame (que se pausa en Quest)
   animarTelon: function (opacidadDestino, duracionMs) {
     return new Promise((resolve) => {
       const telon = document.querySelector('#telon-transicion');
       if (!telon) return resolve();
 
       const mat = telon.getAttribute('material');
-      const inicio = mat ? parseFloat(mat.opacity) : 0;
+      const inicio = mat && mat.opacity !== undefined ? parseFloat(mat.opacity) : 0;
       const t0 = performance.now();
       telon.setAttribute('visible', true);
 
-      const paso = (ahora) => {
-        const p = Math.min(1, (ahora - t0) / duracionMs);
+      const intervalo = setInterval(() => {
+        const p = Math.min(1, (performance.now() - t0) / duracionMs);
         const valor = inicio + (opacidadDestino - inicio) * p;
         telon.setAttribute('material', 'opacity', valor);
-        if (p < 1) {
-          requestAnimationFrame(paso);
-        } else {
+
+        if (p >= 1) {
+          clearInterval(intervalo);
           if (opacidadDestino === 0) telon.setAttribute('visible', false);
           resolve();
         }
-      };
-      requestAnimationFrame(paso);
+      }, 16);
     });
   },
 
@@ -237,68 +256,70 @@ window.MotorVR = {
     if (this.enTransicion) return;
     this.enTransicion = true;
 
-    if (this.timerAlerta) {
-      clearInterval(this.timerAlerta);
-      this.timerAlerta = null;
-    }
-    if (window.RetoSoftware) {
-      window.RetoSoftware.limpiar();
-    }
-
-    if (!opciones.inmediato) {
-      this.reproducirSonido('teletransporte');
-      await this.animarTelon(1, 300);
-    }
-
-    let html = '';
     try {
-      const resp = await fetch(`./${archivo}?v=${Date.now()}`);
-      if (!resp.ok) throw new Error('Archivo no encontrado');
-      html = await resp.text();
-    } catch (err) {
-      html = this.plantillaEnConstruccion(opciones.titulo, opciones.colorTema);
+      if (!opciones.inmediato) {
+        this.reproducirSonido('teletransporte');
+        await this.animarTelon(1, 260);
+      }
+
+      if (this.timerAlerta) {
+        clearInterval(this.timerAlerta);
+        this.timerAlerta = null;
+      }
+      if (window.RetoSoftware) {
+        window.RetoSoftware.limpiar();
+      }
+
+      let html = '';
+      try {
+        const resp = await fetch(`./${archivo}?v=${Date.now()}`);
+        if (!resp.ok) throw new Error('Archivo no encontrado');
+        html = await resp.text();
+      } catch (err) {
+        html = this.plantillaEnConstruccion(opciones.titulo, opciones.colorTema);
+      }
+
+      const contenedor = document.querySelector('#contenedor-escena');
+      contenedor.innerHTML = html;
+
+      const esLobby = archivo.includes('lobby');
+      const esSoftware = archivo.includes('software');
+
+      const luz = document.querySelector('#luz-ambiente');
+      if (luz) {
+        luz.setAttribute('color', opciones.colorLuz || '#ffffff');
+        luz.setAttribute(
+          'intensity',
+          opciones.intensidadLuz !== undefined ? opciones.intensidadLuz : (esLobby ? 0.82 : 0.72)
+        );
+      }
+      const luzDir = document.querySelector('#luz-dir');
+      if (luzDir) {
+        luzDir.setAttribute(
+          'intensity',
+          opciones.intensidadDir !== undefined ? opciones.intensidadDir : 0.52
+        );
+      }
+
+      const rig = document.querySelector('#rig');
+      if (rig) {
+        rig.object3D.position.set(
+          opciones.spawnX !== undefined ? opciones.spawnX : 0,
+          0,
+          opciones.spawnZ !== undefined ? opciones.spawnZ : (esSoftware ? 1.15 : 1.45)
+        );
+      }
+
+      this.recalcularColisiones();
+      this.refrescarRaycasters();
+
+      if (!opciones.inmediato) {
+        await new Promise((r) => setTimeout(r, 120));
+        await this.animarTelon(0, 300);
+      }
+    } finally {
+      this.enTransicion = false;
     }
-
-    const contenedor = document.querySelector('#contenedor-escena');
-    contenedor.innerHTML = html;
-
-    const esLobby = archivo.includes('lobby');
-    const esSoftware = archivo.includes('software');
-
-    const luz = document.querySelector('#luz-ambiente');
-    if (luz) {
-      luz.setAttribute('color', opciones.colorLuz || '#ffffff');
-      luz.setAttribute(
-        'intensity',
-        opciones.intensidadLuz !== undefined ? opciones.intensidadLuz : (esLobby ? 0.82 : 0.72)
-      );
-    }
-    const luzDir = document.querySelector('#luz-dir');
-    if (luzDir) {
-      luzDir.setAttribute(
-        'intensity',
-        opciones.intensidadDir !== undefined ? opciones.intensidadDir : 0.52
-      );
-    }
-
-    const rig = document.querySelector('#rig');
-    if (rig) {
-      rig.object3D.position.set(
-        opciones.spawnX !== undefined ? opciones.spawnX : 0,
-        0,
-        opciones.spawnZ !== undefined ? opciones.spawnZ : (esSoftware ? 1.15 : 1.45)
-      );
-    }
-
-    this.recalcularColisiones();
-    this.refrescarRaycasters();
-
-    if (!opciones.inmediato) {
-      await new Promise((r) => setTimeout(r, 120));
-      await this.animarTelon(0, 360);
-    }
-
-    this.enTransicion = false;
   }
 };
 
@@ -437,12 +458,17 @@ window.RetoSoftware = {
     this.mensajeConsola = 'PASO 1: Mira el cuadro AMARILLO [ ? ]   |   PASO 2: Pulsa A, B o C en la consola frente a ti';
 
     const nivel = this.niveles[indice];
-    nivel.opciones.forEach((op, idx) => {
-      const lbl = document.querySelector('#lbl-opt-' + idx);
-      if (lbl) lbl.setAttribute('value', op.textoBoton);
-      const btn = document.querySelector('#btn-opt-' + idx);
-      if (btn) btn.setAttribute('color', this.coloresBotones[idx]);
-    });
+    const aplicarBotones = () => {
+      nivel.opciones.forEach((op, idx) => {
+        const lbl = document.querySelector('#lbl-opt-' + idx);
+        if (lbl) lbl.setAttribute('value', op.textoBoton);
+        const btn = document.querySelector('#btn-opt-' + idx);
+        if (btn) btn.setAttribute('color', this.coloresBotones[idx]);
+      });
+    };
+
+    aplicarBotones();
+    setTimeout(aplicarBotones, 150);
 
     window.MotorVR.aplicarEstadoSala('normal');
   },
@@ -472,10 +498,10 @@ window.RetoSoftware = {
           if (this.pantallaComp) {
             this.cargarNivel(this.nivelActual + 1);
           }
-        }, 2400);
+        }, 2200);
       } else {
         this.completado = true;
-        this.mensajeConsola = '¡FELICIDADES! COMPLETAS LOS 3 NIVELES. Pulsa "Reiniciar Reto" para jugar otra vez.';
+        this.mensajeConsola = '¡FELICIDADES! COMPLETASTE LOS 3 NIVELES. Pulsa "Reiniciar Reto" para jugar otra vez.';
         window.MotorVR.aplicarEstadoSala('exito');
       }
     } else {
@@ -1058,7 +1084,7 @@ AFRAME.registerComponent('mover-joystick', {
   }
 });
 
-// 2. Teletransporte a otro archivo de escena
+// 2. Teletransporte a otro archivo de escena (gatillo instantaneo en VR + clic en PC)
 AFRAME.registerComponent('ir-a-escena', {
   schema: {
     archivo: { type: 'string' },
@@ -1071,7 +1097,7 @@ AFRAME.registerComponent('ir-a-escena', {
     spawnZ: { type: 'number', default: 1.45 }
   },
   init: function () {
-    this.el.addEventListener('click', () => {
+    window.MotorVR.registrarAccion(this.el, () => {
       window.MotorVR.cargarEscena(this.data.archivo, {
         titulo: this.data.titulo,
         colorTema: this.data.colorTema,
@@ -1085,11 +1111,11 @@ AFRAME.registerComponent('ir-a-escena', {
   }
 });
 
-// 3. Efecto visual al apuntar un botón u holograma
+// 3. Efecto visual sutil al apuntar (sin desviar el rayo en VR)
 AFRAME.registerComponent('boton-hover', {
   init: function () {
     this.el.addEventListener('mouseenter', () => {
-      this.el.object3D.scale.set(1.07, 1.07, 1.07);
+      this.el.object3D.scale.set(1.04, 1.04, 1.04);
     });
     this.el.addEventListener('mouseleave', () => {
       this.el.object3D.scale.set(1, 1, 1);
@@ -1097,70 +1123,84 @@ AFRAME.registerComponent('boton-hover', {
   }
 });
 
-// 4. Boton COMENZAR de la mesa central: despliega u oculta los 5 hologramas animados
+// 4. Boton COMENZAR: anima los hologramas con el tick nativo de A-Frame (funciona a 90Hz en Meta Quest y PC)
 AFRAME.registerComponent('activar-hologramas', {
   init: function () {
     this.abierto = false;
     this.animando = false;
+    this.progreso = 0;
+    this.duracionMs = 420;
+    this.menu = null;
+    this.haz = null;
+    this.txt = null;
 
-    this.el.addEventListener('click', () => {
-      if (this.animando) return;
-      const menu = document.querySelector('#hologramas-menu');
-      const haz = document.querySelector('#haz-holograma');
-      const txt = document.querySelector('#txt-comenzar');
-      if (!menu) return;
+    window.MotorVR.registrarAccion(this.el, () => {
+      this.menu = document.querySelector('#hologramas-menu');
+      this.haz = document.querySelector('#haz-holograma');
+      this.txt = document.querySelector('#txt-comenzar');
+      if (!this.menu) return;
 
       this.abierto = !this.abierto;
       this.animando = true;
 
       window.MotorVR.reproducirSonido(this.abierto ? 'holograma' : 'teletransporte');
 
-      const opciones = menu.querySelectorAll('.holograma-opcion');
+      const opciones = this.menu.querySelectorAll('.holograma-opcion');
       if (this.abierto) {
-        menu.setAttribute('visible', true);
-        if (haz) haz.setAttribute('visible', true);
-        if (txt) txt.setAttribute('value', 'OCULTAR');
+        this.menu.setAttribute('visible', true);
+        if (this.haz) this.haz.setAttribute('visible', true);
+        if (this.txt) this.txt.setAttribute('value', 'OCULTAR');
         opciones.forEach((op) => op.classList.add('interactuable'));
       } else {
-        if (txt) txt.setAttribute('value', 'COMENZAR');
+        if (this.txt) this.txt.setAttribute('value', 'COMENZAR');
         opciones.forEach((op) => op.classList.remove('interactuable'));
       }
 
-      const inicioY = this.abierto ? 0.90 : 1.50;
-      const finY = this.abierto ? 1.50 : 0.90;
-      const inicioS = this.abierto ? 0.05 : 1.0;
-      const finS = this.abierto ? 1.0 : 0.05;
-      const duracion = 440;
-      const t0 = performance.now();
-
-      const animar = (ahora) => {
-        const p = Math.min(1, (ahora - t0) / duracion);
-        const ease = 1 - Math.pow(1 - p, 3);
-        const y = inicioY + (finY - inicioY) * ease;
-        const s = inicioS + (finS - inicioS) * ease;
-
-        menu.object3D.position.y = y;
-        menu.object3D.scale.set(s, s, s);
-        if (haz) haz.object3D.scale.set(s, s, s);
-
-        if (p < 1) {
-          requestAnimationFrame(animar);
-        } else {
-          if (!this.abierto) {
-            menu.setAttribute('visible', false);
-            if (haz) haz.setAttribute('visible', false);
-          }
-          this.animando = false;
-          window.MotorVR.refrescarRaycasters();
-        }
-      };
-
-      requestAnimationFrame(animar);
+      window.MotorVR.refrescarRaycasters();
     });
+  },
+
+  tick: function (tiempo, delta) {
+    if (!this.animando || !this.menu) return;
+
+    const paso = Math.min(delta, 50) / this.duracionMs;
+    this.progreso = this.abierto
+      ? Math.min(1, this.progreso + paso)
+      : Math.max(0, this.progreso - paso);
+
+    const ease = 1 - Math.pow(1 - this.progreso, 3);
+    const y = 0.95 + (1.54 - 0.95) * ease;
+    const s = 0.01 + (1.0 - 0.01) * ease;
+
+    this.menu.object3D.position.y = y;
+    this.menu.object3D.scale.set(s, s, s);
+    this.menu.object3D.updateMatrixWorld(true);
+
+    if (this.haz) {
+      this.haz.object3D.scale.set(s, s, s);
+      this.haz.object3D.updateMatrixWorld(true);
+    }
+
+    if ((this.abierto && this.progreso >= 1) || (!this.abierto && this.progreso <= 0)) {
+      this.animando = false;
+      if (this.abierto) {
+        this.menu.object3D.position.y = 1.54;
+        this.menu.object3D.scale.set(1, 1, 1);
+        this.menu.object3D.updateMatrixWorld(true);
+        if (this.haz) {
+          this.haz.object3D.scale.set(1, 1, 1);
+          this.haz.object3D.updateMatrixWorld(true);
+        }
+      } else {
+        this.menu.setAttribute('visible', false);
+        if (this.haz) this.haz.setAttribute('visible', false);
+      }
+      window.MotorVR.refrescarRaycasters();
+    }
   }
 });
 
-// 5. Tarjeta holografica translucida con diseno limpio (como en el render aprobado)
+// 5. Tarjeta holografica translucida con diseno limpio
 AFRAME.registerComponent('tarjeta-holograma', {
   schema: {
     numero: { type: 'string', default: '01' },
@@ -1197,38 +1237,32 @@ AFRAME.registerComponent('tarjeta-holograma', {
 
     ctx.clearRect(0, 0, W, H);
 
-    // Cuerpo translucido con degradado holografico
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.72)`);
-    grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.44)`);
-    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.62)`);
+    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.78)`);
+    grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.50)`);
+    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.68)`);
     rr(14, 14, W - 28, H - 28, 30);
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Borde luminoso exterior
     ctx.strokeStyle = `rgba(${Math.min(255, r + 60)}, ${Math.min(255, g + 60)}, ${Math.min(255, b + 60)}, 0.96)`;
     ctx.lineWidth = 10;
     ctx.stroke();
 
-    // Barra superior de ventana holografica
     rr(26, 26, W - 52, 86, 20);
-    ctx.fillStyle = 'rgba(10, 20, 35, 0.42)';
+    ctx.fillStyle = 'rgba(10, 20, 35, 0.44)';
     ctx.fill();
 
-    // Insignia numerica
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 42px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(this.data.numero, 52, 83);
 
-    // Detalles graficos minimalistas arriba a la derecha
     ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
     ctx.fillRect(365, 58, 92, 10);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.fillRect(402, 78, 55, 8);
 
-    // Lineas decorativas de interfaz holografica (como en el render)
     rr(42, 142, W - 84, 150, 18);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.fill();
@@ -1236,27 +1270,24 @@ AFRAME.registerComponent('tarjeta-holograma', {
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
     ctx.fillRect(72, 174, 165, 14);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
     ctx.fillRect(72, 204, 340, 10);
     ctx.fillRect(72, 228, 280, 10);
     ctx.fillRect(72, 252, 210, 10);
 
-    // Titulo principal grande y nitido
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 48px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(this.data.titulo, W / 2, 376);
 
-    // Subtitulo claro
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
     ctx.font = 'bold 28px sans-serif';
     ctx.fillText(this.data.subtitulo, W / 2, 428);
 
-    // Boton inferior "INGRESAR"
     rr(76, 502, W - 152, 82, 41);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
     ctx.fill();
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 4;
@@ -1274,7 +1305,7 @@ AFRAME.registerComponent('tarjeta-holograma', {
       if (!mesh) return;
       mesh.material.map = tex;
       mesh.material.transparent = true;
-      mesh.material.opacity = 0.94;
+      mesh.material.opacity = 0.95;
       mesh.material.depthWrite = false;
       mesh.material.side = THREE.DoubleSide;
       mesh.material.needsUpdate = true;
@@ -1284,11 +1315,11 @@ AFRAME.registerComponent('tarjeta-holograma', {
   }
 });
 
-// 6. Movimiento de flotacion suave para los hologramas
+// 6. Flotacion suave para los hologramas
 AFRAME.registerComponent('flotacion-suave', {
   schema: {
-    amplitud: { type: 'number', default: 0.022 },
-    velocidad: { type: 'number', default: 1.8 },
+    amplitud: { type: 'number', default: 0.018 },
+    velocidad: { type: 'number', default: 1.6 },
     fase: { type: 'number', default: 0 }
   },
   init: function () {
@@ -1300,11 +1331,11 @@ AFRAME.registerComponent('flotacion-suave', {
   }
 });
 
-// 7. Botones del reto de Software
+// 7. Botones del reto de Software (gatillo instantaneo en VR + clic en PC)
 AFRAME.registerComponent('boton-respuesta', {
   schema: { indice: { type: 'number', default: 0 } },
   init: function () {
-    this.el.addEventListener('click', () => {
+    window.MotorVR.registrarAccion(this.el, () => {
       window.RetoSoftware.evaluar(this.data.indice);
     });
   }
@@ -1312,7 +1343,7 @@ AFRAME.registerComponent('boton-respuesta', {
 
 AFRAME.registerComponent('boton-reiniciar', {
   init: function () {
-    this.el.addEventListener('click', () => {
+    window.MotorVR.registrarAccion(this.el, () => {
       window.RetoSoftware.reiniciar();
     });
   }
@@ -1594,31 +1625,25 @@ AFRAME.registerComponent('pantalla-hud', {
   }
 });
 
-// 11. Banco de laboratorio natural (madera clara + metal blanco + estante superior + silla ergonomica clara)
+// 11. Banco de laboratorio natural (madera clara + metal blanco + silla ergonomica)
 AFRAME.registerComponent('banco-lab-natural', {
   init: function () {
     const partes = [
-      // Cubierta de madera roble clara
       { tag: 'a-box', pos: '0 0.75 0', w: 1.42, h: 0.045, d: 0.66, color: '#dcc09b' },
-      // Patas metalicas blancas
       { tag: 'a-box', pos: '-0.66 0.37 -0.28', w: 0.045, h: 0.74, d: 0.045, color: '#f1f5f9' },
       { tag: 'a-box', pos: '0.66 0.37 -0.28', w: 0.045, h: 0.74, d: 0.045, color: '#f1f5f9' },
       { tag: 'a-box', pos: '-0.66 0.37 0.28', w: 0.045, h: 0.74, d: 0.045, color: '#f1f5f9' },
       { tag: 'a-box', pos: '0.66 0.37 0.28', w: 0.045, h: 0.74, d: 0.045, color: '#f1f5f9' },
-      // Travesanos laterales blancos
       { tag: 'a-box', pos: '-0.66 0.16 0', w: 0.035, h: 0.035, d: 0.56, color: '#e2e8f0' },
       { tag: 'a-box', pos: '0.66 0.16 0', w: 0.035, h: 0.035, d: 0.56, color: '#e2e8f0' },
-      // Cajonera lateral de madera clara
       { tag: 'a-box', pos: '0.43 0.38 -0.02', w: 0.40, h: 0.66, d: 0.52, color: '#cfb087' },
       { tag: 'a-box', pos: '0.43 0.56 0.245', w: 0.36, h: 0.18, d: 0.015, color: '#d8bc96' },
       { tag: 'a-box', pos: '0.43 0.35 0.245', w: 0.36, h: 0.18, d: 0.015, color: '#d8bc96' },
       { tag: 'a-box', pos: '0.43 0.14 0.245', w: 0.36, h: 0.18, d: 0.015, color: '#d8bc96' },
-      // Estructura superior con repisa y barra electrica (como en el render)
       { tag: 'a-box', pos: '-0.66 1.07 -0.28', w: 0.035, h: 0.62, d: 0.035, color: '#e2e8f0' },
       { tag: 'a-box', pos: '0.66 1.07 -0.28', w: 0.035, h: 0.62, d: 0.035, color: '#e2e8f0' },
       { tag: 'a-box', pos: '0 0.90 -0.28', w: 1.36, h: 0.11, d: 0.05, color: '#f8fafc' },
       { tag: 'a-box', pos: '0 1.36 -0.18', w: 1.40, h: 0.035, d: 0.26, color: '#f1f5f9' },
-      // Silla ergonomica moderna clara (marco blanco + asiento beige + base metalica)
       { tag: 'a-box', pos: '-0.18 0.46 0.36', w: 0.46, h: 0.06, d: 0.44, color: '#c4b5a0' },
       { tag: 'a-box', pos: '-0.18 0.78 0.56', w: 0.44, h: 0.54, d: 0.045, color: '#e2e8f0' },
       { tag: 'a-box', pos: '-0.18 0.78 0.535', w: 0.36, h: 0.44, d: 0.015, color: '#cbd5e1' },
@@ -1645,7 +1670,7 @@ AFRAME.registerComponent('banco-lab-natural', {
   }
 });
 
-// 12. Gabinete metalico gris claro (esquinas frontales)
+// 12. Gabinete metalico gris claro
 AFRAME.registerComponent('gabinete-lab', {
   init: function () {
     const piezas = [

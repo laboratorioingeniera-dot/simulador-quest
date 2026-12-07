@@ -10,7 +10,7 @@
 <a-plane position="0 3.10 0" rotation="90 0 0" width="7" height="11"
          textura-cuadricula="fondo: #f2f4f7; linea: #cfd5dd; repX: 12; repY: 18; grosor: 3"></a-plane>
 
-<!-- PANELES LED EMPOTRADOS DE LUZ NATURAL (CUADRICULA 3 x 3 COMO EN EL RENDER) -->
+<!-- PANELES LED EMPOTRADOS DE LUZ NATURAL (3 x 3) -->
 <a-box position="-2.10 3.088 -3.3" width="0.72" height="0.02" depth="0.72"
        material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
 <a-box position="0 3.088 -3.3" width="0.72" height="0.02" depth="0.72"
@@ -38,13 +38,12 @@
 <a-box position="-3.5 1.55 0" width="0.12" height="3.10" depth="11" color="#eceef1"></a-box>
 <a-box position="3.5 1.55 0" width="0.12" height="3.10" depth="11" color="#eceef1"></a-box>
 
-<!-- Zocalos grises limpios en el borde inferior -->
 <a-box position="0 0.06 -5.43" width="7" height="0.12" depth="0.02" color="#9ca3af"></a-box>
 <a-box position="0 0.06 5.43" width="7" height="0.12" depth="0.02" color="#9ca3af"></a-box>
 <a-box position="-3.43 0.06 0" width="0.02" height="0.12" depth="11" color="#9ca3af"></a-box>
 <a-box position="3.43 0.06 0" width="0.02" height="0.12" depth="11" color="#9ca3af"></a-box>
 
-<!-- ACENTOS VERTICALES DE MADERA ROBLE EN LAS ESQUINAS FRONTALES (COMO EN EL RENDER) -->
+<!-- ACENTOS VERTICALES DE MADERA ROBLE EN LAS ESQUINAS FRONTALES -->
 <a-box position="-3.02 1.55 -5.42" width="0.96" height="3.08" depth="0.03" color="#c69c6d"></a-box>
 <a-box position="-3.42 1.55 -5.02" width="0.03" height="3.08" depth="0.88" color="#bc9264"></a-box>
 <a-box position="3.02 1.55 -5.42" width="0.96" height="3.08" depth="0.03" color="#c69c6d"></a-box>
@@ -55,124 +54,113 @@
 <a-box class="solido" position="3.28 1.55 1.15" width="0.44" height="3.10" depth="0.54" color="#f5f6f8"></a-box>
 
 <!-- ================= ELEMENTOS DE LA PARED FRONTAL ================= -->
-<!-- Pizarron blanco grande (izquierda-centro) -->
 <a-box position="-0.58 1.66 -5.42" width="3.06" height="1.14" depth="0.03" color="#ffffff"></a-box>
 <a-box position="-0.58 2.24 -5.41" width="3.10" height="0.03" depth="0.04" color="#cbd5e1"></a-box>
 <a-box position="-0.58 1.08 -5.39" width="3.10" height="0.035" depth="0.08" color="#cbd5e1"></a-box>
 <a-box position="-2.12 1.66 -5.41" width="0.03" height="1.18" depth="0.04" color="#cbd5e1"></a-box>
 <a-box position="0.96 1.66 -5.41" width="0.03" height="1.18" depth="0.04" color="#cbd5e1"></a-box>
 
-<!-- Pantalla / TV de pared a la derecha del pizarron -->
 <a-box position="1.78 1.78 -5.42" width="1.26" height="0.76" depth="0.04" color="#1f2937"></a-box>
 <a-box position="1.78 1.78 -5.395" width="1.18" height="0.68" depth="0.01" color="#334155"></a-box>
 <a-box position="1.78 1.385 -5.40" width="1.26" height="0.03" depth="0.045" color="#e5e7eb"></a-box>
 
-<!-- Dos gabinetes metalicos grises claros en las esquinas de madera (con colision) -->
 <a-entity class="solido" gabinete-lab position="-2.96 0 -5.12"></a-entity>
 <a-entity class="solido" gabinete-lab position="2.96 0 -5.12"></a-entity>
 
-<!-- ================= BANCOS DE LABORATORIO NATURALES EN LATERALES (CON COLISION) ================= -->
-<!-- Lado Izquierdo -->
+<!-- ================= BANCOS DE LABORATORIO NATURALES EN LATERALES ================= -->
 <a-entity class="solido" banco-lab-natural position="-3.08 0 -3.45" rotation="0 90 0"></a-entity>
 <a-entity class="solido" banco-lab-natural position="-3.08 0 -1.95" rotation="0 90 0"></a-entity>
 <a-entity class="solido" banco-lab-natural position="-3.08 0 -0.45" rotation="0 90 0"></a-entity>
 <a-entity class="solido" banco-lab-natural position="-3.08 0 2.55" rotation="0 90 0"></a-entity>
 <a-entity class="solido" banco-lab-natural position="-3.08 0 4.05" rotation="0 90 0"></a-entity>
 
-<!-- Lado Derecho -->
 <a-entity class="solido" banco-lab-natural position="3.08 0 -3.45" rotation="0 -90 0"></a-entity>
 <a-entity class="solido" banco-lab-natural position="3.08 0 -1.95" rotation="0 -90 0"></a-entity>
 <a-entity class="solido" banco-lab-natural position="3.08 0 -0.45" rotation="0 -90 0"></a-entity>
 <a-entity class="solido" banco-lab-natural position="3.08 0 2.55" rotation="0 -90 0"></a-entity>
 <a-entity class="solido" banco-lab-natural position="3.08 0 4.05" rotation="0 -90 0"></a-entity>
 
-<!-- Puerta limpia en la pared trasera -->
+<!-- Puerta trasera -->
 <a-box position="0 1.08 5.42" width="1.10" height="2.16" depth="0.04" color="#cbd5e1"></a-box>
 <a-box position="0 1.08 5.39" width="0.98" height="2.04" depth="0.02" color="#e2e8f0"></a-box>
 <a-box position="0.38 1.04 5.36" width="0.14" height="0.035" depth="0.04" color="#64748b"></a-box>
 
-<!-- ================= MESA CENTRAL DESPEJADA (MADERA CLARA + METAL BLANCO, CON COLISION) ================= -->
+<!-- ================= MESA CENTRAL DESPEJADA ================= -->
 <a-entity id="mesa-central" class="solido" position="0 0 -0.85">
-    <!-- Cubierta de madera natural -->
     <a-box position="0 0.80 0" width="1.88" height="0.055" depth="0.94" color="#dcc09b"></a-box>
-    <!-- Marco blanco debajo de la cubierta -->
     <a-box position="0 0.755 0" width="1.80" height="0.04" depth="0.86" color="#f1f5f9"></a-box>
-    <!-- 4 Patas metalicas blancas -->
     <a-box position="-0.86 0.38 -0.40" width="0.06" height="0.76" depth="0.06" color="#f8fafc"></a-box>
     <a-box position="0.86 0.38 -0.40" width="0.06" height="0.76" depth="0.06" color="#f8fafc"></a-box>
     <a-box position="-0.86 0.38 0.40" width="0.06" height="0.76" depth="0.06" color="#f8fafc"></a-box>
     <a-box position="0.86 0.38 0.40" width="0.06" height="0.76" depth="0.06" color="#f8fafc"></a-box>
-    <!-- Travesanos inferiores en H -->
     <a-box position="-0.86 0.18 0" width="0.045" height="0.045" depth="0.80" color="#e2e8f0"></a-box>
     <a-box position="0.86 0.18 0" width="0.045" height="0.045" depth="0.80" color="#e2e8f0"></a-box>
     <a-box position="0 0.18 0" width="1.72" height="0.045" depth="0.045" color="#e2e8f0"></a-box>
 </a-entity>
 
-<!-- ================= PANEL TACTIL "COMENZAR" SOBRE LA MESA CENTRAL ================= -->
-<a-entity position="0 0.84 -0.82" rotation="-14 0 0">
-    <!-- Base oscura del proyector tactil -->
-    <a-box position="0 -0.008 0" width="0.62" height="0.022" depth="0.28" color="#1e293b"></a-box>
-    <!-- Superficie tactil luminosa interactuable -->
+<!-- ================= PANEL TACTIL "COMENZAR" (INCLINADO Y CON HITBOX COMODO PARA VR) ================= -->
+<a-entity position="0 0.88 -0.78" rotation="-22 0 0">
+    <a-box position="0 -0.02 0" width="0.74" height="0.03" depth="0.34" color="#1e293b"></a-box>
     <a-box id="btn-comenzar" class="interactuable" boton-hover activar-hologramas
-           position="0 0.008 0" width="0.56" height="0.016" depth="0.23"
+           position="0 0.012 0" width="0.68" height="0.04" depth="0.28"
            material="color: #06b6d4; emissive: #22d3ee; emissiveIntensity: 0.95">
         <a-text id="txt-comenzar" value="COMENZAR" align="center" rotation="-90 0 0"
-                position="0 0.012 0" color="#ffffff" width="1.85"></a-text>
+                position="0 0.024 0" color="#ffffff" width="2.1"></a-text>
     </a-box>
 </a-entity>
 
-<!-- ================= HAZ DE PROYECCION LUMINOSO (OCULTO HASTA PULSAR COMENZAR) ================= -->
-<a-entity id="haz-holograma" position="0 1.18 -0.84" visible="false" scale="0.05 0.05 0.05">
-    <a-cylinder open-ended="true" radius-bottom="0.26" radius-top="1.12" height="0.64"
+<!-- ================= HAZ DE PROYECCION LUMINOSO ================= -->
+<a-entity id="haz-holograma" position="0 1.22 -0.84" visible="false" scale="0.01 0.01 0.01">
+    <a-cylinder open-ended="true" radius-bottom="0.28" radius-top="1.25" height="0.66"
                 material="color: #a5f3fc; emissive: #22d3ee; emissiveIntensity: 0.9; opacity: 0.14; transparent: true; side: double; depthWrite: false"></a-cylinder>
-    <a-plane position="0 -0.02 0" width="2.15" height="0.58"
+    <a-plane position="0 -0.02 0" width="2.45" height="0.62"
              material="color: #67e8f9; emissive: #22d3ee; emissiveIntensity: 0.8; opacity: 0.10; transparent: true; side: double; depthWrite: false"></a-plane>
 </a-entity>
 
-<!-- ================= 5 HOLOGRAMAS FLOTANTES EN ARCO (APARECEN AL PULSAR COMENZAR) ================= -->
-<a-entity id="hologramas-menu" position="0 0.90 -0.86" visible="false" scale="0.05 0.05 0.05">
+<!-- ================= 5 HOLOGRAMAS FLOTANTES EN ARCO (TAMANO COMODO PARA VR) ================= -->
+<a-entity id="hologramas-menu" position="0 0.95 -0.86" visible="false" scale="0.01 0.01 0.01">
 
     <!-- 1. SOFTWARE (Azul) -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 0"
+             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 0"
              tarjeta-holograma="numero: 01; titulo: SOFTWARE; subtitulo: Logica y Codigo; color: #3b82f6"
-             position="-1.16 -0.06 0.12" rotation="0 15 0" width="0.48" height="0.60"
+             position="-1.32 -0.05 0.16" rotation="0 16 0" width="0.56" height="0.70"
              material="shader: flat; transparent: true"
              ir-a-escena="archivo: escenas/software.html; colorLuz: #bae6fd; intensidadLuz: 0.62; intensidadDir: 0.25; spawnX: 0; spawnZ: 1.15">
     </a-plane>
 
     <!-- 2. ELECTRONICA (Verde Esmeralda) -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 1.1"
+             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 1.1"
              tarjeta-holograma="numero: 02; titulo: ELECTRONICA; subtitulo: Circuitos y Chips; color: #10b981"
-             position="-0.58 0.02 0.03" rotation="0 7 0" width="0.48" height="0.60"
+             position="-0.66 0.02 0.04" rotation="0 8 0" width="0.56" height="0.70"
              material="shader: flat; transparent: true"
              ir-a-escena="archivo: escenas/electronica.html; titulo: AREA 2: ELECTRONICA; colorTema: #065f46; colorLuz: #d1fae5">
     </a-plane>
 
     <!-- 3. ELECTRICIDAD (Ambar) -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 2.2"
+             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 2.2"
              tarjeta-holograma="numero: 03; titulo: ELECTRICIDAD; subtitulo: Energia y Redes; color: #f59e0b"
-             position="0 0.08 0" rotation="0 0 0" width="0.48" height="0.60"
+             position="0 0.07 0" rotation="0 0 0" width="0.56" height="0.70"
              material="shader: flat; transparent: true"
              ir-a-escena="archivo: escenas/electricidad.html; titulo: AREA 3: ELECTRICIDAD; colorTema: #92400e; colorLuz: #fef3c7">
     </a-plane>
 
     <!-- 4. ROBOTICA (Celeste) -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 3.3"
+             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 3.3"
              tarjeta-holograma="numero: 04; titulo: ROBOTICA; subtitulo: Sensores y Control; color: #06b6d4"
-             position="0.58 0.02 0.03" rotation="0 -7 0" width="0.48" height="0.60"
+             position="0.66 0.02 0.04" rotation="0 -8 0" width="0.56" height="0.70"
              material="shader: flat; transparent: true"
              ir-a-escena="archivo: escenas/robotica.html; titulo: AREA 4: ROBOTICA; colorTema: #155e75; colorLuz: #cffafe">
     </a-plane>
 
     <!-- 5. EXTRA (Morado) -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 4.4"
+             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 4.4"
              tarjeta-holograma="numero: 05; titulo: EXTRA; subtitulo: Espacio Libre; color: #8b5cf6"
-             position="1.16 -0.06 0.12" rotation="0 -15 0" width="0.48" height="0.60"
+             position="1.32 -0.05 0.16" rotation="0 -16 0" width="0.56" height="0.70"
              material="shader: flat; transparent: true"
              ir-a-escena="archivo: escenas/extra.html; titulo: AREA 5: ESPACIO EXTRA; colorTema: #5b21b6; colorLuz: #ede9fe">
     </a-plane>
