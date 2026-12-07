@@ -1,169 +1,142 @@
-<!-- FONDO CERRADO NATURAL (SIN VENTANAS) -->
-<a-sky color="#e5e7eb"></a-sky>
+<!-- LOBBY PRINCIPAL: LABORATORIO TECNOLOGICO CON MARCADOR GLOBAL Y HOLOGRAMAS -->
+<a-sky color="#dbeafe"></a-sky>
 
-<!-- PISO CERAMICO BEIGE CLARO (7m x 11m) -->
+<!-- PISO Y TECHO -->
 <a-plane position="0 0 0" rotation="-90 0 0" width="7" height="11"
-         material="roughness: 0.30; metalness: 0.04"
-         textura-cuadricula="fondo: #e8e0d4; linea: #d0c6b6; repX: 10; repY: 16; grosor: 3"></a-plane>
-
-<!-- CIELO RASO ACUSTICO BLANCO CON CUADRICULA -->
+         material="roughness: 0.35; metalness: 0.08"
+         textura-cuadricula="fondo: #e2e8f0; linea: #cbd5e1; repX: 14; repY: 22; grosor: 3"></a-plane>
 <a-plane position="0 3.10 0" rotation="90 0 0" width="7" height="11"
-         textura-cuadricula="fondo: #f2f4f7; linea: #cfd5dd; repX: 12; repY: 18; grosor: 3"></a-plane>
+         textura-cuadricula="fondo: #f8fafc; linea: #e2e8f0; repX: 7; repY: 11; grosor: 2"></a-plane>
 
-<!-- PANELES LED EMPOTRADOS DE LUZ NATURAL (3 x 3) -->
-<a-box position="-2.10 3.088 -3.3" width="0.72" height="0.02" depth="0.72"
-       material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
-<a-box position="0 3.088 -3.3" width="0.72" height="0.02" depth="0.72"
-       material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
-<a-box position="2.10 3.088 -3.3" width="0.72" height="0.02" depth="0.72"
-       material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
+<!-- PANELES DE ILUMINACION EN EL TECHO -->
+<a-plane position="-1.55 3.08 -2.8" rotation="90 0 0" width="1.35" height="0.55"
+         material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.9"></a-plane>
+<a-plane position="1.55 3.08 -2.8" rotation="90 0 0" width="1.35" height="0.55"
+         material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.9"></a-plane>
+<a-plane position="-1.55 3.08 1.2" rotation="90 0 0" width="1.35" height="0.55"
+         material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.9"></a-plane>
+<a-plane position="1.55 3.08 1.2" rotation="90 0 0" width="1.35" height="0.55"
+         material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.9"></a-plane>
 
-<a-box position="-2.10 3.088 -0.4" width="0.72" height="0.02" depth="0.72"
-       material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
-<a-box position="0 3.088 -0.4" width="0.72" height="0.02" depth="0.72"
-       material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
-<a-box position="2.10 3.088 -0.4" width="0.72" height="0.02" depth="0.72"
-       material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
+<!-- PAREDES Y ZOCALOS -->
+<a-box position="0 1.55 -5.5" width="7" height="3.10" depth="0.12" color="#f1f5f9"></a-box>
+<a-box position="0 1.55 5.5" width="7" height="3.10" depth="0.12" color="#f1f5f9"></a-box>
+<a-box position="-3.5 1.55 0" width="0.12" height="3.10" depth="11" color="#e8eef5"></a-box>
+<a-box position="3.5 1.55 0" width="0.12" height="3.10" depth="11" color="#e8eef5"></a-box>
 
-<a-box position="-2.10 3.088 2.6" width="0.72" height="0.02" depth="0.72"
-       material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
-<a-box position="0 3.088 2.6" width="0.72" height="0.02" depth="0.72"
-       material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
-<a-box position="2.10 3.088 2.6" width="0.72" height="0.02" depth="0.72"
-       material="color: #ffffff; emissive: #ffffff; emissiveIntensity: 0.95"></a-box>
+<a-box position="0 0.08 -5.43" width="7" height="0.16" depth="0.03" color="#94a3b8"></a-box>
+<a-box position="0 0.08 5.43" width="7" height="0.16" depth="0.03" color="#94a3b8"></a-box>
+<a-box position="-3.43 0.08 0" width="0.03" height="0.16" depth="11" color="#94a3b8"></a-box>
+<a-box position="3.43 0.08 0" width="0.03" height="0.16" depth="11" color="#94a3b8"></a-box>
 
-<!-- ================= PAREDES BLANCAS MATE + ZOCALO GRIS CLARO ================= -->
-<a-box position="0 1.55 -5.5" width="7" height="3.10" depth="0.12" color="#f3f4f6"></a-box>
-<a-box position="0 1.55 5.5" width="7" height="3.10" depth="0.12" color="#f3f4f6"></a-box>
-<a-box position="-3.5 1.55 0" width="0.12" height="3.10" depth="11" color="#eceef1"></a-box>
-<a-box position="3.5 1.55 0" width="0.12" height="3.10" depth="11" color="#eceef1"></a-box>
+<!-- ================= PARED FRONTAL: PIZARRON + TV MARCADOR GLOBAL ================= -->
+<!-- Pizarron blanco izquierdo -->
+<a-box position="-1.12 1.78 -5.42" width="3.10" height="1.28" depth="0.04" color="#cbd5e1"></a-box>
+<a-box position="-1.12 1.78 -5.39" width="2.98" height="1.16" depth="0.02" color="#ffffff"></a-box>
+<a-box position="-1.12 1.18 -5.35" width="2.98" height="0.04" depth="0.08" color="#94a3b8"></a-box>
+<a-text value="LABORATORIO VIRTUAL DE INGENIERIA" align="center" color="#0f172a"
+        position="-1.12 2.06 -5.37" width="3.5"></a-text>
+<a-text value="Pulsa COMENZAR en el pedestal central para abrir las 5 areas interactivas." align="center" color="#334155"
+        position="-1.12 1.76 -5.37" width="2.5"></a-text>
+<a-text value="Completa los retos con la menor cantidad de errores para ganar medalla de ORO." align="center" color="#0284c7"
+        position="-1.12 1.48 -5.37" width="2.4"></a-text>
 
-<a-box position="0 0.06 -5.43" width="7" height="0.12" depth="0.02" color="#9ca3af"></a-box>
-<a-box position="0 0.06 5.43" width="7" height="0.12" depth="0.02" color="#9ca3af"></a-box>
-<a-box position="-3.43 0.06 0" width="0.02" height="0.12" depth="11" color="#9ca3af"></a-box>
-<a-box position="3.43 0.06 0" width="0.02" height="0.12" depth="11" color="#9ca3af"></a-box>
+<!-- Pantalla / TV de pared: MARCADOR GLOBAL DE PUNTAJES Y MEDALLAS -->
+<a-box position="1.78 1.78 -5.42" width="1.66" height="1.02" depth="0.04" color="#1f2937"></a-box>
+<a-plane position="1.78 1.78 -5.39" width="1.56" height="0.94" marcador-lobby material="shader: flat"></a-plane>
+<a-box position="1.78 1.25 -5.40" width="1.66" height="0.03" depth="0.045" color="#e5e7eb"></a-box>
 
-<!-- ACENTOS VERTICALES DE MADERA ROBLE EN LAS ESQUINAS FRONTALES -->
-<a-box position="-3.02 1.55 -5.42" width="0.96" height="3.08" depth="0.03" color="#c69c6d"></a-box>
-<a-box position="-3.42 1.55 -5.02" width="0.03" height="3.08" depth="0.88" color="#bc9264"></a-box>
-<a-box position="3.02 1.55 -5.42" width="0.96" height="3.08" depth="0.03" color="#c69c6d"></a-box>
-<a-box position="3.42 1.55 -5.02" width="0.03" height="3.08" depth="0.88" color="#bc9264"></a-box>
+<!-- ================= MOBILIARIO DE LABORATORIO (CON COLISION) ================= -->
+<!-- Lado izquierdo -->
+<a-entity class="solido" gabinete-lab position="-3.16 0 -4.50" rotation="0 90 0"></a-entity>
+<a-entity class="solido" banco-lab-natural position="-3.04 0 -2.15" rotation="0 90 0"></a-entity>
+<a-entity class="solido" banco-lab-natural position="-3.04 0 1.45" rotation="0 90 0"></a-entity>
 
-<!-- COLUMNAS ARQUITECTONICAS BLANCAS LATERALES (CON COLISION) -->
-<a-box class="solido" position="-3.28 1.55 1.15" width="0.44" height="3.10" depth="0.54" color="#f5f6f8"></a-box>
-<a-box class="solido" position="3.28 1.55 1.15" width="0.44" height="3.10" depth="0.54" color="#f5f6f8"></a-box>
+<!-- Lado derecho -->
+<a-entity class="solido" gabinete-lab position="3.16 0 -4.50" rotation="0 -90 0"></a-entity>
+<a-entity class="solido" banco-lab-natural position="3.04 0 -2.15" rotation="0 -90 0"></a-entity>
+<a-entity class="solido" banco-lab-natural position="3.04 0 1.45" rotation="0 -90 0"></a-entity>
 
-<!-- ================= ELEMENTOS DE LA PARED FRONTAL ================= -->
-<a-box position="-0.58 1.66 -5.42" width="3.06" height="1.14" depth="0.03" color="#ffffff"></a-box>
-<a-box position="-0.58 2.24 -5.41" width="3.10" height="0.03" depth="0.04" color="#cbd5e1"></a-box>
-<a-box position="-0.58 1.08 -5.39" width="3.10" height="0.035" depth="0.08" color="#cbd5e1"></a-box>
-<a-box position="-2.12 1.66 -5.41" width="0.03" height="1.18" depth="0.04" color="#cbd5e1"></a-box>
-<a-box position="0.96 1.66 -5.41" width="0.03" height="1.18" depth="0.04" color="#cbd5e1"></a-box>
+<!-- Pared trasera: puerta y gabinetes -->
+<a-box position="0 1.15 5.42" width="1.38" height="2.30" depth="0.06" color="#94a3b8"></a-box>
+<a-box position="0 1.13 5.39" width="1.24" height="2.22" depth="0.04" color="#cbd5e1"></a-box>
+<a-box position="0.46 1.05 5.35" width="0.14" height="0.03" depth="0.05" color="#475569"></a-box>
+<a-entity class="solido" gabinete-lab position="-2.15 0 5.18" rotation="0 180 0"></a-entity>
+<a-entity class="solido" gabinete-lab position="2.15 0 5.18" rotation="0 180 0"></a-entity>
 
-<a-box position="1.78 1.78 -5.42" width="1.26" height="0.76" depth="0.04" color="#1f2937"></a-box>
-<a-box position="1.78 1.78 -5.395" width="1.18" height="0.68" depth="0.01" color="#334155"></a-box>
-<a-box position="1.78 1.385 -5.40" width="1.26" height="0.03" depth="0.045" color="#e5e7eb"></a-box>
+<!-- ================= PEDESTAL CENTRAL + BOTON COMENZAR ================= -->
+<a-entity id="pedestal-central" class="solido" position="0 0 -0.35">
+    <!-- Base y columna del pedestal -->
+    <a-cylinder position="0 0.04 0" radius="0.46" height="0.08" color="#1e293b"></a-cylinder>
+    <a-cylinder position="0 0.44 0" radius="0.22" height="0.76" color="#334155"></a-cylinder>
+    <a-box position="0 0.84 0" width="0.72" height="0.06" depth="0.48" color="#0f172a"></a-box>
 
-<a-entity class="solido" gabinete-lab position="-2.96 0 -5.12"></a-entity>
-<a-entity class="solido" gabinete-lab position="2.96 0 -5.12"></a-entity>
+    <!-- Anillo emisor de holograma -->
+    <a-ring position="0 0.875 -0.08" rotation="-90 0 0" radius-inner="0.11" radius-outer="0.15"
+            material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 1.2"></a-ring>
 
-<!-- ================= BANCOS DE LABORATORIO NATURALES EN LATERALES ================= -->
-<a-entity class="solido" banco-lab-natural position="-3.08 0 -3.45" rotation="0 90 0"></a-entity>
-<a-entity class="solido" banco-lab-natural position="-3.08 0 -1.95" rotation="0 90 0"></a-entity>
-<a-entity class="solido" banco-lab-natural position="-3.08 0 -0.45" rotation="0 90 0"></a-entity>
-<a-entity class="solido" banco-lab-natural position="-3.08 0 2.55" rotation="0 90 0"></a-entity>
-<a-entity class="solido" banco-lab-natural position="-3.08 0 4.05" rotation="0 90 0"></a-entity>
+    <!-- Base de apoyo (cuña oscura) debajo del panel inclinado -->
+    <a-box position="0 0.878 0.10" width="0.44" height="0.045" depth="0.20" color="#111827"></a-box>
 
-<a-entity class="solido" banco-lab-natural position="3.08 0 -3.45" rotation="0 -90 0"></a-entity>
-<a-entity class="solido" banco-lab-natural position="3.08 0 -1.95" rotation="0 -90 0"></a-entity>
-<a-entity class="solido" banco-lab-natural position="3.08 0 -0.45" rotation="0 -90 0"></a-entity>
-<a-entity class="solido" banco-lab-natural position="3.08 0 2.55" rotation="0 -90 0"></a-entity>
-<a-entity class="solido" banco-lab-natural position="3.08 0 4.05" rotation="0 -90 0"></a-entity>
-
-<!-- Puerta trasera -->
-<a-box position="0 1.08 5.42" width="1.10" height="2.16" depth="0.04" color="#cbd5e1"></a-box>
-<a-box position="0 1.08 5.39" width="0.98" height="2.04" depth="0.02" color="#e2e8f0"></a-box>
-<a-box position="0.38 1.04 5.36" width="0.14" height="0.035" depth="0.04" color="#64748b"></a-box>
-
-<!-- ================= MESA CENTRAL DESPEJADA ================= -->
-<a-entity id="mesa-central" class="solido" position="0 0 -0.85">
-    <a-box position="0 0.80 0" width="1.88" height="0.055" depth="0.94" color="#dcc09b"></a-box>
-    <a-box position="0 0.755 0" width="1.80" height="0.04" depth="0.86" color="#f1f5f9"></a-box>
-    <a-box position="-0.86 0.38 -0.40" width="0.06" height="0.76" depth="0.06" color="#f8fafc"></a-box>
-    <a-box position="0.86 0.38 -0.40" width="0.06" height="0.76" depth="0.06" color="#f8fafc"></a-box>
-    <a-box position="-0.86 0.38 0.40" width="0.06" height="0.76" depth="0.06" color="#f8fafc"></a-box>
-    <a-box position="0.86 0.38 0.40" width="0.06" height="0.76" depth="0.06" color="#f8fafc"></a-box>
-    <a-box position="-0.86 0.18 0" width="0.045" height="0.045" depth="0.80" color="#e2e8f0"></a-box>
-    <a-box position="0.86 0.18 0" width="0.045" height="0.045" depth="0.80" color="#e2e8f0"></a-box>
-    <a-box position="0 0.18 0" width="1.72" height="0.045" depth="0.045" color="#e2e8f0"></a-box>
+    <!-- Panel inclinado mirando hacia el usuario (rotation 24 0 0) -->
+    <a-entity position="0 0.905 0.11" rotation="24 0 0">
+        <a-box position="0 -0.012 0" width="0.46" height="0.028" depth="0.22" color="#0f172a"></a-box>
+        <a-box id="btn-comenzar" class="interactuable" boton-hover activar-hologramas
+               position="0 0.016 0" width="0.40" height="0.036" depth="0.16"
+               material="color: #0284c7; emissive: #0ea5e9; emissiveIntensity: 0.45">
+            <a-text id="txt-comenzar" value="COMENZAR" align="center" color="#ffffff"
+                    rotation="-90 0 0" position="0 0.022 0" width="1.45"></a-text>
+        </a-box>
+    </a-entity>
 </a-entity>
 
-<!-- ================= PANEL TACTIL "COMENZAR" (INCLINADO HACIA EL USUARIO) ================= -->
-<a-box position="0 0.865 -0.85" width="0.66" height="0.075" depth="0.16" color="#0f172a"></a-box>
-<a-entity position="0 0.905 -0.78" rotation="24 0 0">
-    <a-box position="0 -0.02 0" width="0.74" height="0.03" depth="0.34" color="#1e293b"></a-box>
-    <a-box id="btn-comenzar" class="interactuable" boton-hover activar-hologramas
-           position="0 0.012 0" width="0.68" height="0.04" depth="0.28"
-           material="color: #06b6d4; emissive: #22d3ee; emissiveIntensity: 0.95">
-        <a-text id="txt-comenzar" value="COMENZAR" align="center" rotation="-90 0 0"
-                position="0 0.024 0" color="#ffffff" width="2.1"></a-text>
-    </a-box>
-</a-entity>
+<!-- HAZ DE LUZ DEL PROYECTOR HOLOGRAFICO -->
+<a-cone id="haz-holograma" position="0 1.24 -0.43" radius-bottom="0.13" radius-top="0.95" height="0.72"
+        visible="false" scale="0.01 0.01 0.01"
+        material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.6; opacity: 0.16; transparent: true; side: double; depthWrite: false"></a-cone>
 
-<!-- ================= HAZ DE PROYECCION LUMINOSO ================= -->
-<a-entity id="haz-holograma" position="0 1.22 -0.84" visible="false" scale="0.01 0.01 0.01">
-    <a-cylinder open-ended="true" radius-bottom="0.28" radius-top="1.25" height="0.66"
-                material="color: #a5f3fc; emissive: #22d3ee; emissiveIntensity: 0.9; opacity: 0.14; transparent: true; side: double; depthWrite: false"></a-cylinder>
-    <a-plane position="0 -0.02 0" width="2.45" height="0.62"
-             material="color: #67e8f9; emissive: #22d3ee; emissiveIntensity: 0.8; opacity: 0.10; transparent: true; side: double; depthWrite: false"></a-plane>
-</a-entity>
+<!-- ================= MENU HOLOGRAFICO DE LAS 5 AREAS ================= -->
+<a-entity id="hologramas-menu" position="0 0.95 -0.43" visible="false" scale="0.01 0.01 0.01">
 
-<!-- ================= 5 HOLOGRAMAS FLOTANTES EN ARCO (TAMANO COMODO PARA VR) ================= -->
-<a-entity id="hologramas-menu" position="0 0.95 -0.86" visible="false" scale="0.01 0.01 0.01">
-
-    <!-- 1. SOFTWARE (Azul) -->
+    <!-- 01. SOFTWARE -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 0"
+             position="-1.52 0 0.34" rotation="0 34 0" width="0.62" height="0.78"
+             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 0"
              tarjeta-holograma="numero: 01; titulo: SOFTWARE; subtitulo: Logica y Codigo; color: #3b82f6"
-             position="-1.32 -0.05 0.16" rotation="0 16 0" width="0.56" height="0.70"
-             material="shader: flat; transparent: true"
-             ir-a-escena="archivo: escenas/software.html; colorLuz: #bae6fd; intensidadLuz: 0.62; intensidadDir: 0.25; spawnX: 0; spawnZ: 1.15">
+             ir-a-escena="archivo: escenas/software.html; titulo: 01. SOFTWARE; colorTema: #3b82f6; colorLuz: #bae6fd; intensidadLuz: 0.62; intensidadDir: 0.45; spawnX: 0; spawnZ: 1.15">
     </a-plane>
 
-    <!-- 2. ELECTRONICA (Verde Esmeralda) -->
+    <!-- 02. ELECTRONICA -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 1.1"
-             tarjeta-holograma="numero: 02; titulo: ELECTRONICA; subtitulo: Circuitos y Chips; color: #10b981"
-             position="-0.66 0.02 0.04" rotation="0 8 0" width="0.56" height="0.70"
-             material="shader: flat; transparent: true"
-             ir-a-escena="archivo: escenas/electronica.html; titulo: AREA 2: ELECTRONICA; colorTema: #065f46; colorLuz: #d1fae5">
+             position="-0.78 0 0.08" rotation="0 17 0" width="0.62" height="0.78"
+             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 1.1"
+             tarjeta-holograma="numero: 02; titulo: ELECTRONICA; subtitulo: Circuitos y Sensores; color: #10b981"
+             ir-a-escena="archivo: escenas/electronica.html; titulo: 02. ELECTRONICA; colorTema: #10b981; colorLuz: #d1fae5; intensidadLuz: 0.72; intensidadDir: 0.50; spawnX: 0; spawnZ: 1.45">
     </a-plane>
 
-    <!-- 3. ELECTRICIDAD (Ambar) -->
+    <!-- 03. ELECTRICIDAD -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 2.2"
-             tarjeta-holograma="numero: 03; titulo: ELECTRICIDAD; subtitulo: Energia y Redes; color: #f59e0b"
-             position="0 0.07 0" rotation="0 0 0" width="0.56" height="0.70"
-             material="shader: flat; transparent: true"
-             ir-a-escena="archivo: escenas/electricidad.html; titulo: AREA 3: ELECTRICIDAD; colorTema: #92400e; colorLuz: #fef3c7">
+             position="0 0 0" rotation="0 0 0" width="0.62" height="0.78"
+             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 2.2"
+             tarjeta-holograma="numero: 03; titulo: ELECTRICIDAD; subtitulo: Potencia y Redes; color: #f59e0b"
+             ir-a-escena="archivo: escenas/electricidad.html; titulo: 03. ELECTRICIDAD; colorTema: #f59e0b; colorLuz: #fef3c7; intensidadLuz: 0.72; intensidadDir: 0.50; spawnX: 0; spawnZ: 1.45">
     </a-plane>
 
-    <!-- 4. ROBOTICA (Celeste) -->
+    <!-- 04. ROBOTICA -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 3.3"
-             tarjeta-holograma="numero: 04; titulo: ROBOTICA; subtitulo: Sensores y Control; color: #06b6d4"
-             position="0.66 0.02 0.04" rotation="0 -8 0" width="0.56" height="0.70"
-             material="shader: flat; transparent: true"
-             ir-a-escena="archivo: escenas/robotica.html; titulo: AREA 4: ROBOTICA; colorTema: #155e75; colorLuz: #cffafe">
+             position="0.78 0 0.08" rotation="0 -17 0" width="0.62" height="0.78"
+             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 3.3"
+             tarjeta-holograma="numero: 04; titulo: ROBOTICA; subtitulo: Automatizacion; color: #06b6d4"
+             ir-a-escena="archivo: escenas/robotica.html; titulo: 04. ROBOTICA; colorTema: #06b6d4; colorLuz: #cffafe; intensidadLuz: 0.72; intensidadDir: 0.50; spawnX: 0; spawnZ: 1.45">
     </a-plane>
 
-    <!-- 5. EXTRA (Morado) -->
+    <!-- 05. EXTRA -->
     <a-plane class="holograma-opcion" boton-hover
-             flotacion-suave="amplitud: 0.016; velocidad: 1.6; fase: 4.4"
-             tarjeta-holograma="numero: 05; titulo: EXTRA; subtitulo: Espacio Libre; color: #8b5cf6"
-             position="1.32 -0.05 0.16" rotation="0 -16 0" width="0.56" height="0.70"
-             material="shader: flat; transparent: true"
-             ir-a-escena="archivo: escenas/extra.html; titulo: AREA 5: ESPACIO EXTRA; colorTema: #5b21b6; colorLuz: #ede9fe">
+             position="1.52 0 0.34" rotation="0 -34 0" width="0.62" height="0.78"
+             flotacion-suave="amplitud: 0.018; velocidad: 1.7; fase: 4.4"
+             tarjeta-holograma="numero: 05; titulo: EXTRA; subtitulo: Reto Especial; color: #8b5cf6"
+             ir-a-escena="archivo: escenas/extra.html; titulo: 05. EXTRA; colorTema: #8b5cf6; colorLuz: #ede9fe; intensidadLuz: 0.72; intensidadDir: 0.50; spawnX: 0; spawnZ: 1.45">
     </a-plane>
 
+</a-entity>
 </a-entity>
