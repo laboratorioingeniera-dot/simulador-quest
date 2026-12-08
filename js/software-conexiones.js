@@ -1,10 +1,11 @@
-// ================= FASE 3: TABLERO DE CIRCUITOS 3D (3 COLUMNAS + PULSOS DE DATOS EN VIVO) =================
+// ================= FASE 3: MURO GIGANTE DE CONEXIONES 3D (MULTI-CABLE + PARED COMPLETA) =================
 AFRAME.registerComponent('estacion-conexiones', {
   init: function () {
-    this.tableroW = 2.76;
-    this.tableroH = 1.32;
-    this.canvasW = 1600;
-    this.canvasH = 765;
+    this.canvasW = 2048;
+    this.canvasH = 840;
+    this.tableroW = 7.00;
+    this.tableroH = 2.86;
+
     this.canvas = document.createElement('canvas');
     this.canvas.width = this.canvasW;
     this.canvas.height = this.canvasH;
@@ -16,7 +17,7 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.rectNodos = {};
     this.conexiones = [];
     this.pulsosActivos = [];
-    this.coloresLineas = ['#38bdf8', '#f472b6', '#facc15'];
+    this.coloresPaleta = ['#38bdf8', '#f472b6', '#facc15', '#a78bfa', '#2dd4bf'];
 
     // Estado del cable 3D en mano
     this.cableEnMano = null;
@@ -27,25 +28,21 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.posActualPuntero = new THREE.Vector3();
     this.nodoHover = null;
     this.nodoDestinoSnap = null;
+    this.camaraBloqueada = false;
 
     this.visibleFase = false;
-    this.animando = false;
-    this.progreso = 0;
 
-    // Utiles de raycasting en el plano del tablero
+    // Utiles de raycasting sobre la pared
     this.planoMundo = new THREE.Plane();
     this.normalPlano = new THREE.Vector3();
     this.puntoPlano = new THREE.Vector3();
     this.puntoInterseccion = new THREE.Vector3();
     this.puntoLocal = new THREE.Vector3();
 
-    const estCodigo = document.querySelector('#estacion-codigo');
-    if (estCodigo) {
-      const p = estCodigo.object3D.position;
-      this.el.object3D.position.set(p.x, 0.65, p.z);
-    }
+    // Ajusta automaticamente el tamano y la posicion al muro del fondo (#pantalla-principal)
+    this.ajustarAParedFondo();
 
-    // Grupos 3D delante de la pantalla
+    // Grupos 3D montados frente a la pared
     this.grupoSockets3D = new THREE.Group();
     this.grupoCables3D = new THREE.Group();
     this.grupoPulsos3D = new THREE.Group();
@@ -72,7 +69,7 @@ AFRAME.registerComponent('estacion-conexiones', {
       else this.panelTablero.addEventListener('object3dset', aplicarTablero);
     }
 
-    // Pool de 9 zonas clicables (3 columnas x 3 filas)
+    // Pool de 9 zonas clicables sobre la pared (1 por bloque)
     this.hitboxes = [];
     for (let i = 0; i < 9; i++) {
       const hit = document.createElement('a-plane');
@@ -80,11 +77,16 @@ AFRAME.registerComponent('estacion-conexiones', {
       hit.setAttribute('material', 'shader: flat; color: #38bdf8; transparent: true; opacity: 0.001; depthWrite: false');
       hit.dataset.nodoId = '';
 
+      hit.addEventListener('loaded', () => {
+        window.MotorVR.refrescarRaycasters();
+      });
+
       hit.addEventListener('mouseenter', () => {
         if (!this.visibleFase || window.RetoSoftware.bloqueado || this.cableEnMano) return;
         this.nodoHover = hit.dataset.nodoId || null;
         this.dibujarTablero('normal');
       });
+
       hit.addEventListener('mouseleave', () => {
         if (this.nodoHover === hit.dataset.nodoId) {
           this.nodoHover = null;
@@ -109,11 +111,6 @@ AFRAME.registerComponent('estacion-conexiones', {
 
     const btnVerificar = this.el.querySelector('#btn-verificar-conexiones');
     if (btnVerificar) {
-      const txtVer = btnVerificar.querySelector('a-text');
-      if (txtVer) {
-        txtVer.setAttribute('value', 'PROBAR CIRCUITO');
-        txtVer.setAttribute('width', '1.65');
-      }
       window.MotorVR.registrarAccion(btnVerificar, () => {
         if (!this.visibleFase || window.RetoSoftware.faseActual !== 3 || window.RetoSoftware.bloqueado) return;
         this.cancelarCableEnMano();
@@ -129,7 +126,7 @@ AFRAME.registerComponent('estacion-conexiones', {
         this.conexiones = [];
         this.construirSockets3D();
         this.reconstruirCables3D();
-        window.RetoSoftware.mensajeConsola = 'Tablero limpio. Arrastra los cables de izquierda → centro → derecha.';
+        window.RetoSoftware.mensajeConsola = 'Muro limpio. Arrastra cables 3D entre bloques para reconstruir la red.';
         window.MotorVR.reproducirSonido('encaje');
         this.dibujarTablero('normal');
       });
@@ -139,8 +136,9 @@ AFRAME.registerComponent('estacion-conexiones', {
       if (!this.cableEnMano) return;
       const dt = performance.now() - this.tiempoAgarre;
       const dist = this.posActualPuntero.distanceTo(this.posInicialPuntero);
-      if (!this.modoToqueRapido && dt < 230 && dist < 0.08 && !this.nodoDestinoSnap) {
+      if (!this.modoToqueRapido && dt < 240 && dist < 0.16 && !this.nodoDestinoSnap) {
         this.modoToqueRapido = true;
+        this.liberarCamaraPC();
         return;
       }
       this.soltarCableEnDestino();
@@ -165,6 +163,7 @@ AFRAME.registerComponent('estacion-conexiones', {
   },
 
   remove: function () {
+    this.liberarCamaraPC();
     window.removeEventListener('mouseup', this.onSoltarGlobal);
     window.removeEventListener('mousedown', this.onToqueColocar);
     if (this.controlesLaser) {
@@ -179,10 +178,91 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.limpiarTuboActivo();
   },
 
+  ajustarAParedFondo: function () {
+    const pan1 = document.querySelector('#pantalla-principal');
+    let px = 0;
+    let py = 2.04;
+    let pz = -4.8;
+
+    if (pan1) {
+      const posAttr = pan1.getAttribute('position');
+      if (posAttr) {
+        px = Number(posAttr.x) || 0;
+        py = Math.max(Number(posAttr.y) || 2.04, 1.98);
+        pz = (Number(posAttr.z) || -4.8) + 0.04;
+      }
+      const wPan = parseFloat(pan1.getAttribute('width')) || 6.8;
+      this.tableroW = Math.min(7.6, Math.max(wPan * 1.06, 6.8));
+      this.tableroH = Math.min(2.86, this.tableroW * (this.canvasH / this.canvasW));
+    }
+
+    this.el.setAttribute('position', `${px} ${py} ${pz}`);
+    this.el.setAttribute('scale', '1 1 1');
+
+    const tablero = this.el.querySelector('#tablero-conexiones');
+    const marco = this.el.querySelector('#marco-conexiones');
+    const guia = this.el.querySelector('#txt-guia-conexiones');
+    const btnV = this.el.querySelector('#btn-verificar-conexiones');
+    const btnL = this.el.querySelector('#btn-limpiar-conexiones');
+
+    if (tablero) {
+      tablero.setAttribute('width', this.tableroW.toFixed(3));
+      tablero.setAttribute('height', this.tableroH.toFixed(3));
+      tablero.setAttribute('position', '0 0 0');
+    }
+    if (marco) {
+      marco.setAttribute('width', (this.tableroW + 0.26).toFixed(3));
+      marco.setAttribute('height', (this.tableroH + 0.24).toFixed(3));
+      marco.setAttribute('position', '0 0 -0.06');
+    }
+    if (guia) {
+      guia.setAttribute('position', `0 ${(this.tableroH / 2 + 0.20).toFixed(3)} 0.04`);
+      guia.setAttribute('width', (this.tableroW * 0.94).toFixed(3));
+    }
+
+    const btnY = (-this.tableroH / 2 - 0.26).toFixed(3);
+    if (btnV) btnV.setAttribute('position', `-1.25 ${btnY} 0.08`);
+    if (btnL) btnL.setAttribute('position', `1.25 ${btnY} 0.08`);
+  },
+
+  bloquearCamaraPC: function () {
+    const cam = document.querySelector('[look-controls]');
+    if (cam && cam.getAttribute('look-controls') && cam.getAttribute('look-controls').enabled !== false) {
+      cam.setAttribute('look-controls', 'enabled', false);
+      this.camaraBloqueada = true;
+    }
+  },
+
+  liberarCamaraPC: function () {
+    if (!this.camaraBloqueada) return;
+    const cam = document.querySelector('[look-controls]');
+    if (cam) cam.setAttribute('look-controls', 'enabled', true);
+    this.camaraBloqueada = false;
+  },
+
+  obtenerRaycasterActivo: function () {
+    if (this.controlActivo && this.controlActivo.components && this.controlActivo.components.raycaster) {
+      return this.controlActivo.components.raycaster.raycaster;
+    }
+    const candidatos = [
+      document.querySelector('#cursor-mouse'),
+      document.querySelector('[cursor]'),
+      document.querySelector('a-scene')
+    ].concat(this.controlesLaser || []);
+
+    for (let i = 0; i < candidatos.length; i++) {
+      const el = candidatos[i];
+      if (el && el.components && el.components.raycaster && el.components.raycaster.raycaster) {
+        return el.components.raycaster.raycaster;
+      }
+    }
+    return null;
+  },
+
   pxALocal: function (px, py) {
     return {
       x: (px / this.canvasW - 0.5) * this.tableroW,
-      y: (0.5 - py / this.canvasH) * this.tableroH + 0.14
+      y: (0.5 - py / this.canvasH) * this.tableroH
     };
   },
 
@@ -209,56 +289,37 @@ AFRAME.registerComponent('estacion-conexiones', {
     }
   },
 
-  obtenerColorDeNodo: function (id) {
-    const r = this.rectNodos[id];
-    if (!r) return '#94a3b8';
-    if (r.nodo.col === 'izq') return r.colorLinea;
-    if (r.nodo.col === 'cen') {
-      const entrada = this.conexiones.find((c) => c.hasta === id);
-      if (entrada && this.rectNodos[entrada.desde]) {
-        return this.rectNodos[entrada.desde].colorLinea;
-      }
-      return '#94a3b8';
-    }
-    if (r.nodo.col === 'der') {
-      const entradaDer = this.conexiones.find((c) => c.hasta === id);
-      if (entradaDer) return this.obtenerColorDeNodo(entradaDer.desde);
-      return '#94a3b8';
-    }
-    return '#94a3b8';
-  },
-
   crearEnchufe3D: function (colorHex, conAro) {
     const grupo = new THREE.Group();
 
-    const cuerpoGeo = new THREE.CylinderGeometry(0.020, 0.024, 0.075, 12);
+    const cuerpoGeo = new THREE.CylinderGeometry(0.044, 0.052, 0.16, 12);
     cuerpoGeo.rotateZ(-Math.PI / 2);
     const cuerpoMat = new THREE.MeshStandardMaterial({
       color: colorHex,
       emissive: colorHex,
-      emissiveIntensity: 0.6,
-      roughness: 0.28,
-      metalness: 0.25
+      emissiveIntensity: 0.65,
+      roughness: 0.25,
+      metalness: 0.3
     });
     const cuerpo = new THREE.Mesh(cuerpoGeo, cuerpoMat);
     cuerpo.name = 'cuerpo';
     grupo.add(cuerpo);
 
-    const puntaGeo = new THREE.CylinderGeometry(0.010, 0.010, 0.036, 10);
+    const puntaGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.08, 10);
     puntaGeo.rotateZ(-Math.PI / 2);
     const puntaMat = new THREE.MeshStandardMaterial({
       color: '#e2e8f0',
       emissive: '#94a3b8',
-      emissiveIntensity: 0.25,
+      emissiveIntensity: 0.3,
       roughness: 0.2,
       metalness: 0.85
     });
     const punta = new THREE.Mesh(puntaGeo, puntaMat);
-    punta.position.x = 0.048;
+    punta.position.x = 0.105;
     grupo.add(punta);
 
     if (conAro) {
-      const aroGeo = new THREE.RingGeometry(0.034, 0.048, 20);
+      const aroGeo = new THREE.RingGeometry(0.075, 0.105, 22);
       const aroMat = new THREE.MeshBasicMaterial({
         color: '#4ade80',
         side: THREE.DoubleSide,
@@ -267,7 +328,7 @@ AFRAME.registerComponent('estacion-conexiones', {
       });
       const aro = new THREE.Mesh(aroGeo, aroMat);
       aro.name = 'aroSnap';
-      aro.position.set(0.048, 0, 0.01);
+      aro.position.set(0.105, 0, 0.02);
       aro.visible = false;
       grupo.add(aro);
     }
@@ -288,12 +349,12 @@ AFRAME.registerComponent('estacion-conexiones', {
   crearEsferaPulso3D: function (colorHex) {
     const g = new THREE.Group();
     const nucleo = new THREE.Mesh(
-      new THREE.SphereGeometry(0.022, 10, 10),
+      new THREE.SphereGeometry(0.044, 10, 10),
       new THREE.MeshBasicMaterial({ color: '#ffffff' })
     );
     const halo = new THREE.Mesh(
-      new THREE.SphereGeometry(0.038, 12, 12),
-      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.55 })
+      new THREE.SphereGeometry(0.076, 12, 12),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.5 })
     );
     g.add(halo);
     g.add(nucleo);
@@ -302,20 +363,20 @@ AFRAME.registerComponent('estacion-conexiones', {
 
   agregarSocket3D: function (px, py, colorHex) {
     const loc = this.pxALocal(px, py);
-    const baseGeo = new THREE.CylinderGeometry(0.028, 0.032, 0.024, 14);
+    const baseGeo = new THREE.CylinderGeometry(0.056, 0.064, 0.045, 16);
     baseGeo.rotateX(Math.PI / 2);
     const baseMat = new THREE.MeshStandardMaterial({
       color: '#1e293b',
       emissive: colorHex,
-      emissiveIntensity: 0.4,
-      roughness: 0.35,
+      emissiveIntensity: 0.45,
+      roughness: 0.3,
       metalness: 0.55
     });
     const base = new THREE.Mesh(baseGeo, baseMat);
-    base.position.set(loc.x, loc.y, 0.014);
+    base.position.set(loc.x, loc.y, 0.024);
     this.grupoSockets3D.add(base);
 
-    const centroGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.028, 12);
+    const centroGeo = new THREE.CylinderGeometry(0.028, 0.028, 0.052, 12);
     centroGeo.rotateX(Math.PI / 2);
     const centroMat = new THREE.MeshStandardMaterial({
       color: colorHex,
@@ -323,7 +384,7 @@ AFRAME.registerComponent('estacion-conexiones', {
       emissiveIntensity: 0.9
     });
     const centro = new THREE.Mesh(centroGeo, centroMat);
-    centro.position.set(loc.x, loc.y, 0.017);
+    centro.position.set(loc.x, loc.y, 0.03);
     this.grupoSockets3D.add(centro);
   },
 
@@ -334,31 +395,16 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.nivel.nodos.forEach((nodo) => {
       const r = this.rectNodos[nodo.id];
       if (!r) return;
-      const colorHeredado = this.obtenerColorDeNodo(nodo.id);
 
       if (nodo.col === 'izq') {
-        this.agregarSocket3D(r.outPinX, r.pinY, r.colorLinea);
+        this.agregarSocket3D(r.outPinX, r.pinY, r.colorBase);
       } else if (nodo.col === 'cen') {
-        this.agregarSocket3D(r.inPinX, r.pinY, colorHeredado);
-        this.agregarSocket3D(r.outPinX, r.pinY, colorHeredado);
+        this.agregarSocket3D(r.inPinX, r.pinY, '#a78bfa');
+        this.agregarSocket3D(r.outPinX, r.pinY, r.colorBase);
       } else {
-        this.agregarSocket3D(r.inPinX, r.pinY, colorHeredado);
+        this.agregarSocket3D(r.inPinX, r.pinY, '#34d399');
       }
     });
-  },
-
-  crearCurvaCable: function (desdeId, hastaId) {
-    const a = this.rectNodos[desdeId];
-    const b = this.rectNodos[hastaId];
-    const p1 = this.pxALocal(a.outPinX, a.pinY);
-    const p2 = this.pxALocal(b.inPinX, b.pinY);
-    const dx = (p2.x - p1.x) * 0.45;
-    return new THREE.CubicBezierCurve3(
-      new THREE.Vector3(p1.x, p1.y, 0.03),
-      new THREE.Vector3(p1.x + dx, p1.y, 0.088),
-      new THREE.Vector3(p2.x - dx, p2.y, 0.088),
-      new THREE.Vector3(p2.x, p2.y, 0.03)
-    );
   },
 
   reconstruirCables3D: function () {
@@ -367,20 +413,53 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.pulsosActivos = [];
     if (!this.nivel) return;
 
-    const mapaCurvas = {};
-
+    // Agrupa salidas y entradas por nodo para separar verticalmente varios cables en un mismo bloque
+    const salidasPorNodo = {};
+    const entradasPorNodo = {};
     this.conexiones.forEach((c) => {
+      if (!salidasPorNodo[c.desde]) salidasPorNodo[c.desde] = [];
+      if (!entradasPorNodo[c.hasta]) entradasPorNodo[c.hasta] = [];
+      salidasPorNodo[c.desde].push(c);
+      entradasPorNodo[c.hasta].push(c);
+    });
+
+    // Ordena por altura del extremo opuesto para reducir cruces innecesarios
+    Object.keys(salidasPorNodo).forEach((id) => {
+      salidasPorNodo[id].sort((a, b) => this.rectNodos[a.hasta].cy - this.rectNodos[b.hasta].cy);
+    });
+    Object.keys(entradasPorNodo).forEach((id) => {
+      entradasPorNodo[id].sort((a, b) => this.rectNodos[a.desde].cy - this.rectNodos[b.desde].cy);
+    });
+
+    this.conexiones.forEach((c, idx) => {
       const a = this.rectNodos[c.desde];
       const b = this.rectNodos[c.hasta];
       if (!a || !b) return;
 
-      const colorLinea = this.obtenerColorDeNodo(c.desde);
-      const color = c.estado === 'ok' ? '#4ade80' : (c.estado === 'error' ? '#f87171' : colorLinea);
-      const curva = this.crearCurvaCable(c.desde, c.hasta);
-      mapaCurvas[c.desde + '->' + c.hasta] = { curva, conn: c, color };
+      const listaOut = salidasPorNodo[c.desde];
+      const listaIn = entradasPorNodo[c.hasta];
+      const idxOut = listaOut.indexOf(c);
+      const idxIn = listaIn.indexOf(c);
 
-      // Tubo 3D del cable
-      const tuboGeo = new THREE.TubeGeometry(curva, 22, 0.014, 8, false);
+      const offOutPx = (idxOut - (listaOut.length - 1) / 2) * 32;
+      const offInPx = (idxIn - (listaIn.length - 1) / 2) * 32;
+
+      const p1 = this.pxALocal(a.outPinX, a.pinY + offOutPx);
+      const p2 = this.pxALocal(b.inPinX, b.pinY + offInPx);
+      const dx = (p2.x - p1.x) * 0.44;
+      const zArco = 0.17 + (idx % 3) * 0.035;
+
+      const curva = new THREE.CubicBezierCurve3(
+        new THREE.Vector3(p1.x, p1.y, 0.055),
+        new THREE.Vector3(p1.x + dx, p1.y, zArco),
+        new THREE.Vector3(p2.x - dx, p2.y, zArco),
+        new THREE.Vector3(p2.x, p2.y, 0.055)
+      );
+
+      const color = c.estado === 'ok' ? '#4ade80' : (c.estado === 'error' ? '#f87171' : a.colorBase);
+
+      // Tubo 3D grueso y luminoso visible en toda la sala
+      const tuboGeo = new THREE.TubeGeometry(curva, 24, 0.030, 8, false);
       const tuboMat = new THREE.MeshStandardMaterial({
         color: color,
         emissive: color,
@@ -390,7 +469,7 @@ AFRAME.registerComponent('estacion-conexiones', {
       });
       this.grupoCables3D.add(new THREE.Mesh(tuboGeo, tuboMat));
 
-      // Enchufe en origen y en destino
+      // Enchufes 3D en ambos extremos
       const pIni = curva.getPoint(0);
       const tIni = curva.getTangent(0);
       const plugIni = this.crearEnchufe3D(color, false);
@@ -402,36 +481,19 @@ AFRAME.registerComponent('estacion-conexiones', {
       const tFin = curva.getTangent(1);
       const angFin = Math.atan2(tFin.y, tFin.x);
       const plugFin = this.crearEnchufe3D(color, false);
-      plugFin.position.set(pFin.x - Math.cos(angFin) * 0.035, pFin.y - Math.sin(angFin) * 0.035, 0.03);
+      plugFin.position.set(pFin.x - Math.cos(angFin) * 0.075, pFin.y - Math.sin(angFin) * 0.075, 0.055);
       plugFin.rotation.z = angFin;
       this.grupoCables3D.add(plugFin);
-    });
 
-    // Crear pulsos de luz 3D que viajan por cada linea completa (Izq -> Centro -> Der)
-    const nodosIzq = this.nivel.nodos.filter((n) => n.col === 'izq');
-    nodosIzq.forEach((nIzq) => {
-      const c1 = this.conexiones.find((c) => c.desde === nIzq.id);
-      if (!c1 || c1.estado === 'error') return;
-      const c2 = this.conexiones.find((c) => c.desde === c1.hasta);
-      if (!c2 || c2.estado === 'error') return;
-
-      const info1 = mapaCurvas[c1.desde + '->' + c1.hasta];
-      const info2 = mapaCurvas[c2.desde + '->' + c2.hasta];
-      if (!info1 || !info2) return;
-
-      const todoOk = c1.estado === 'ok' && c2.estado === 'ok';
-      const colorPulso = todoOk ? '#4ade80' : this.rectNodos[nIzq.id].colorLinea;
-      const velocidad = todoOk ? 1.45 : 0.92;
-
-      for (let k = 0; k < 2; k++) {
-        const mesh = this.crearEsferaPulso3D(colorPulso);
-        this.grupoPulsos3D.add(mesh);
+      // Pulso de datos 3D viajando por el cable (si no esta en corto)
+      if (c.estado !== 'error') {
+        const meshPulso = this.crearEsferaPulso3D(color);
+        this.grupoPulsos3D.add(meshPulso);
         this.pulsosActivos.push({
-          mesh,
-          curva1: info1.curva,
-          curva2: info2.curva,
-          fase: k * 1.0,
-          velocidad
+          mesh: meshPulso,
+          curva: curva,
+          fase: (idx * 0.27) % 1,
+          velocidad: c.estado === 'ok' ? 0.95 : 0.55
         });
       }
     });
@@ -447,24 +509,24 @@ AFRAME.registerComponent('estacion-conexiones', {
     const dy = p2.y - p1.y;
     const dist = Math.hypot(dx, dy);
 
-    const caida = this.nodoDestinoSnap ? 0 : Math.min(0.085, dist * 0.14);
-    const cp1 = new THREE.Vector3(p1.x + dx * 0.35, p1.y + dy * 0.25 - caida, 0.105);
-    const cp2 = new THREE.Vector3(p1.x + dx * 0.72, p1.y + dy * 0.80 - caida * 0.65, 0.115);
+    const caida = this.nodoDestinoSnap ? 0 : Math.min(0.24, dist * 0.14);
+    const cp1 = new THREE.Vector3(p1.x + dx * 0.35, p1.y + dy * 0.25 - caida, 0.22);
+    const cp2 = new THREE.Vector3(p1.x + dx * 0.72, p1.y + dy * 0.80 - caida * 0.65, 0.24);
 
     const curva = new THREE.CubicBezierCurve3(p1, cp1, cp2, p2);
     const color = this.nodoDestinoSnap ? '#4ade80' : this.cableEnMano.color;
 
-    const geo = new THREE.TubeGeometry(curva, 18, 0.015, 8, false);
+    const geo = new THREE.TubeGeometry(curva, 18, 0.032, 8, false);
     const mat = new THREE.MeshStandardMaterial({
       color: color,
       emissive: color,
-      emissiveIntensity: 0.9,
+      emissiveIntensity: 0.92,
       roughness: 0.2
     });
     this.tuboActivoMesh = new THREE.Mesh(geo, mat);
     this.grupoCableActivo3D.add(this.tuboActivoMesh);
 
-    const ang = dist > 0.02 ? Math.atan2(p2.y - cp2.y, p2.x - cp2.x) : 0;
+    const ang = dist > 0.04 ? Math.atan2(p2.y - cp2.y, p2.x - cp2.x) : 0;
     this.enchufeActivo3D.position.copy(p2);
     this.enchufeActivo3D.rotation.z = ang;
     this.actualizarColorEnchufe(this.enchufeActivo3D, color, !!this.nodoDestinoSnap);
@@ -475,61 +537,50 @@ AFRAME.registerComponent('estacion-conexiones', {
     const info = this.rectNodos[id];
     if (!info) return;
 
-    // Limpia marcas rojas/verdes de un intento anterior
-    this.conexiones.forEach((c) => { c.estado = 'pendiente'; });
+    // Limpia marcas de error anteriores cuando el jugador empieza a corregir
+    let huboError = false;
+    this.conexiones.forEach((c) => {
+      if (c.estado === 'error') huboError = true;
+      c.estado = 'pendiente';
+    });
+    if (huboError) this.reconstruirCables3D();
 
     const col = info.nodo.col;
-    let pinX = info.outPinX;
-    let ladoAnclaje = 'der';
-
-    if (col === 'izq') {
-      this.conexiones = this.conexiones.filter((c) => c.desde !== id);
-      pinX = info.outPinX;
-      ladoAnclaje = 'der';
-    } else if (col === 'cen') {
-      // Mantiene el cable que entra desde la izquierda y libera la salida derecha para conectarla
-      this.conexiones = this.conexiones.filter((c) => c.desde !== id);
-      pinX = info.outPinX;
-      ladoAnclaje = 'der';
-    } else {
-      this.conexiones = this.conexiones.filter((c) => c.hasta !== id);
-      pinX = info.inPinX;
-      ladoAnclaje = 'izq';
-    }
-
-    const color = this.obtenerColorDeNodo(id);
-    const colorFinal = color === '#94a3b8' ? '#38bdf8' : color;
-
-    this.construirSockets3D();
-    this.reconstruirCables3D();
-
+    const ladoAnclaje = col === 'der' ? 'izq' : 'der';
+    const pinX = ladoAnclaje === 'izq' ? info.inPinX : info.outPinX;
     const loc = this.pxALocal(pinX, info.pinY);
+
     this.cableEnMano = {
       origenId: id,
       colOrigen: col,
       ladoAnclaje: ladoAnclaje,
-      color: colorFinal,
-      posInicioLocal: new THREE.Vector3(loc.x, loc.y, 0.03)
+      color: info.colorBase,
+      posInicioLocal: new THREE.Vector3(loc.x, loc.y, 0.055)
     };
     this.modoToqueRapido = false;
     this.tiempoAgarre = performance.now();
     this.nodoDestinoSnap = null;
     this.nodoHover = null;
-    this.controlActivo = cursorEl || document.querySelector('#cursor-mouse') || document.querySelector('a-scene');
+    this.controlActivo = cursorEl || null;
 
-    this.posInicialPuntero.set(loc.x, loc.y, 0.10);
-    this.posActualPuntero.set(loc.x, loc.y, 0.10);
+    // Si es PC mouse, evita que girar la camara estorbe el arrastre del cable
+    const esLaser = cursorEl && cursorEl.hasAttribute && cursorEl.hasAttribute('laser-controls');
+    if (!esLaser) this.bloquearCamaraPC();
 
-    const offsetX = ladoAnclaje === 'izq' ? -0.025 : 0.025;
-    this.actualizarCableActivo3D(loc.x + offsetX, loc.y, 0.10);
+    this.posInicialPuntero.set(loc.x, loc.y, 0.20);
+    this.posActualPuntero.set(loc.x, loc.y, 0.20);
 
-    const destinoTexto = col === 'izq' ? 'la columna del CENTRO' : (col === 'cen' ? 'la columna de la DERECHA' : 'la columna del CENTRO');
-    window.RetoSoftware.mensajeConsola = 'Llevando cable desde "' + info.nodo.titulo + '" → Conéctalo en ' + destinoTexto + '.';
+    const offsetX = ladoAnclaje === 'izq' ? -0.08 : 0.08;
+    this.actualizarCableActivo3D(loc.x + offsetX, loc.y, 0.20);
+
+    window.RetoSoftware.mensajeConsola =
+      'Llevando cable desde "' + info.nodo.titulo + '" → Suéltalo en el módulo destino (repite un par para desconectarlo).';
     window.MotorVR.reproducirSonido('encaje');
     this.dibujarTablero('normal');
   },
 
   cancelarCableEnMano: function () {
+    this.liberarCamaraPC();
     this.cableEnMano = null;
     this.modoToqueRapido = false;
     this.nodoDestinoSnap = null;
@@ -543,7 +594,7 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.cancelarCableEnMano();
 
     if (!cable || !destinoId || destinoId === cable.origenId) {
-      window.RetoSoftware.mensajeConsola = 'Cable soltado. Arrastra desde un conector hacia la columna siguiente.';
+      window.RetoSoftware.mensajeConsola = 'Cable soltado. Arrastra desde un bloque hasta otro de la columna vecina.';
       this.dibujarTablero('normal');
       return;
     }
@@ -553,26 +604,32 @@ AFRAME.registerComponent('estacion-conexiones', {
     if (!orig || !dest) return;
 
     const ordenCol = { izq: 0, cen: 1, der: 2 };
+    if (Math.abs(ordenCol[orig.nodo.col] - ordenCol[dest.nodo.col]) !== 1) {
+      window.RetoSoftware.mensajeConsola = 'AVISO: Conecta siempre con la columna vecina (Izquierda ↔ Centro ↔ Derecha).';
+      this.dibujarTablero('normal');
+      return;
+    }
+
     const desdeId = ordenCol[orig.nodo.col] < ordenCol[dest.nodo.col] ? orig.nodo.id : dest.nodo.id;
     const hastaId = ordenCol[orig.nodo.col] < ordenCol[dest.nodo.col] ? dest.nodo.id : orig.nodo.id;
 
-    // 1 salida y 1 entrada limpias por tramo
-    this.conexiones = this.conexiones.filter((c) => c.desde !== desdeId && c.hasta !== hastaId);
-    this.conexiones.push({ desde: desdeId, hasta: hastaId, estado: 'pendiente' });
+    // Multi-conexion: si ya existia ese par exacto, se desconecta; si no, se agrega sin borrar otros cables
+    const idxExistente = this.conexiones.findIndex((c) => c.desde === desdeId && c.hasta === hastaId);
+    if (idxExistente !== -1) {
+      this.conexiones.splice(idxExistente, 1);
+      window.RetoSoftware.mensajeConsola =
+        'Cable desconectado (' + this.conexiones.length + '/' + this.nivel.conexionesEsperadas.length + ' cables en la red).';
+    } else {
+      this.conexiones.push({ desde: desdeId, hasta: hastaId, estado: 'pendiente' });
+      const total = this.conexiones.length;
+      const meta = this.nivel.conexionesEsperadas.length;
+      window.RetoSoftware.mensajeConsola = total === meta
+        ? '¡Tienes los ' + meta + ' cables conectados! Pulsa PROBAR RED abajo para verificar.'
+        : '¡Cable enchufado! (' + total + '/' + meta + ' cables) — Puedes sacar más cables del mismo bloque.';
+    }
 
-    this.construirSockets3D();
     this.reconstruirCables3D();
     window.MotorVR.reproducirSonido('encaje');
-
-    const total = this.conexiones.length;
-    const esperadas = this.nivel.conexionesEsperadas.length;
-    const completas = this.pulsosActivos.length / 2;
-    if (total >= esperadas) {
-      window.RetoSoftware.mensajeConsola = '¡Las 3 líneas están armadas! Pulsa PROBAR CIRCUITO para verificar el flujo.';
-    } else {
-      window.RetoSoftware.mensajeConsola =
-        'Cable conectado (' + total + '/' + esperadas + ' cables  •  ' + completas + '/3 circuitos completos).';
-    }
     this.dibujarTablero('normal');
   },
 
@@ -598,13 +655,13 @@ AFRAME.registerComponent('estacion-conexiones', {
         : r.inPinX;
       const pin = this.pxALocal(pinPx, r.pinY);
 
-      const halfW = (r.w / this.canvasW) * this.tableroW * 0.5 + 0.06;
-      const halfH = (r.h / this.canvasH) * this.tableroH * 0.5 + 0.04;
+      const halfW = (r.w / this.canvasW) * this.tableroW * 0.5 + 0.14;
+      const halfH = (r.h / this.canvasH) * this.tableroH * 0.5 + 0.08;
 
       const dentroCaja = Math.abs(lx - centro.x) <= halfW && Math.abs(ly - centro.y) <= halfH;
       const distPin = Math.hypot(lx - pin.x, ly - pin.y);
 
-      if (dentroCaja || distPin < 0.16) {
+      if (dentroCaja || distPin < 0.36) {
         const d = Math.min(distPin, Math.hypot(lx - centro.x, ly - centro.y));
         if (d < mejorDist) {
           mejorDist = d;
@@ -618,8 +675,11 @@ AFRAME.registerComponent('estacion-conexiones', {
   mostrar: function (activo, inmediato) {
     this.visibleFase = !!activo;
     const controles = this.el.querySelectorAll('.ctrl-fase3');
+    const pan1 = document.querySelector('#pantalla-principal');
 
     if (activo) {
+      if (pan1) pan1.setAttribute('visible', false);
+      this.ajustarAParedFondo();
       this.el.setAttribute('visible', true);
       controles.forEach((c) => c.classList.add('interactuable'));
       this.grupoSockets3D.visible = true;
@@ -631,20 +691,11 @@ AFRAME.registerComponent('estacion-conexiones', {
       this.cancelarCableEnMano();
       controles.forEach((c) => c.classList.remove('interactuable'));
       this.ocultarHitboxes(true);
+      this.el.setAttribute('visible', false);
     }
 
-    if (inmediato) {
-      this.animando = false;
-      this.progreso = activo ? 1 : 0;
-      const s = activo ? 1 : 0.01;
-      this.el.object3D.position.y = activo ? 1.48 : 0.65;
-      this.el.object3D.scale.set(s, s, s);
-      this.el.object3D.updateMatrixWorld(true);
-      this.el.setAttribute('visible', activo);
-      window.MotorVR.refrescarRaycasters();
-    } else {
-      this.animando = true;
-    }
+    window.MotorVR.refrescarRaycasters();
+    setTimeout(() => window.MotorVR.refrescarRaycasters(), 120);
   },
 
   ocultarHitboxes: function (ocultar) {
@@ -677,7 +728,7 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.posicionarHitboxes();
     this.ocultarHitboxes(false);
     window.RetoSoftware.mensajeConsola =
-      'Arrastra los 3 cables de color desde la izquierda → centro → derecha y pulsa PROBAR CIRCUITO';
+      'Arrastra cables 3D entre bloques (0/' + nivel.conexionesEsperadas.length + ' cables). Un mismo bloque puede tener varias conexiones.';
     this.dibujarTablero('normal');
     window.MotorVR.refrescarRaycasters();
   },
@@ -686,24 +737,38 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.rectNodos = {};
     if (!this.nivel) return;
 
-    const izq = this.nivel.nodos.filter((n) => n.col === 'izq');
-    const cen = this.nivel.nodos.filter((n) => n.col === 'cen');
-    const der = this.nivel.nodos.filter((n) => n.col === 'der');
+    const grupos = {
+      izq: this.nivel.nodos.filter((n) => n.col === 'izq'),
+      cen: this.nivel.nodos.filter((n) => n.col === 'cen'),
+      der: this.nivel.nodos.filter((n) => n.col === 'der')
+    };
 
-    // 3 columnas con 2 pasillos de 210px libres para que los cables 3D crucen sin tapar texto
-    const boxW = 344;
-    const boxH = 114;
-    const gap = 32;
-    const startY = 219;
-    const colX = { izq: 74, cen: 628, der: 1182 };
+    const colX = { izq: 84, cen: 799, der: 1514 };
+    const boxW = 450;
+    const areaTop = 212;
+    const areaH = 514;
+    let colorIdx = 0;
 
-    const registrarCol = (lista, colKey) => {
+    ['izq', 'cen', 'der'].forEach((colKey) => {
+      const lista = grupos[colKey];
+      const n = lista.length;
+      if (n === 0) return;
+
+      const boxH = n === 1 ? 164 : (n === 2 ? 156 : 138);
+      const gap = n === 1 ? 0 : (n === 2 ? 64 : 34);
+      const totalH = n * boxH + (n - 1) * gap;
+      const startY = areaTop + (areaH - totalH) / 2;
+
       lista.forEach((nodo, i) => {
         const x = colX[colKey];
         const y = startY + i * (boxH + gap);
         const cx = x + boxW / 2;
         const cy = y + boxH / 2;
         const locCentro = this.pxALocal(cx, cy);
+        const colorBase = colKey === 'der'
+          ? '#34d399'
+          : this.coloresPaleta[colorIdx++ % this.coloresPaleta.length];
+
         this.rectNodos[nodo.id] = {
           nodo,
           x, y, w: boxW, h: boxH,
@@ -712,14 +777,10 @@ AFRAME.registerComponent('estacion-conexiones', {
           inPinX: x,
           outPinX: x + boxW,
           pinY: cy,
-          colorLinea: colKey === 'izq' ? this.coloresLineas[i % this.coloresLineas.length] : '#94a3b8'
+          colorBase: colorBase
         };
       });
-    };
-
-    registrarCol(izq, 'izq');
-    registrarCol(cen, 'cen');
-    registrarCol(der, 'der');
+    });
   },
 
   posicionarHitboxes: function () {
@@ -731,13 +792,13 @@ AFRAME.registerComponent('estacion-conexiones', {
       if (idx < nodos.length) {
         const r = this.rectNodos[nodos[idx].id];
         const loc = this.pxALocal(r.cx, r.cy);
-        const lw = (r.w / W) * this.tableroW + 0.06;
-        const lh = (r.h / H) * this.tableroH + 0.03;
+        const lw = (r.w / W) * this.tableroW + 0.12;
+        const lh = (r.h / H) * this.tableroH + 0.06;
 
         hit.dataset.nodoId = nodos[idx].id;
         hit.setAttribute('width', lw.toFixed(4));
         hit.setAttribute('height', lh.toFixed(4));
-        hit.object3D.position.set(loc.x, loc.y, 0.032);
+        hit.setAttribute('position', `${loc.x.toFixed(4)} ${loc.y.toFixed(4)} 0.065`);
         hit.setAttribute('visible', true);
         hit.classList.add('interactuable');
       } else {
@@ -752,30 +813,36 @@ AFRAME.registerComponent('estacion-conexiones', {
     if (!this.nivel) return;
     const esperadas = this.nivel.conexionesEsperadas;
 
-    if (this.conexiones.length < esperadas.length) {
-      window.RetoSoftware.mensajeConsola =
-        'AVISO: Te faltan cables (' + this.conexiones.length + ' de ' + esperadas.length + '). Completa las 3 líneas de punta a punta.';
+    if (this.conexiones.length === 0) {
+      window.RetoSoftware.mensajeConsola = 'AVISO: Todavía no has conectado ningún cable en la pared.';
       this.dibujarTablero('normal');
       return;
     }
 
     let aciertos = 0;
+    let sobrantes = 0;
     this.conexiones.forEach((c) => {
       const ok = esperadas.some((par) => par[0] === c.desde && par[1] === c.hasta);
       c.estado = ok ? 'ok' : 'error';
       if (ok) aciertos++;
+      else sobrantes++;
     });
 
-    this.construirSockets3D();
     this.reconstruirCables3D();
 
-    if (aciertos === esperadas.length && this.conexiones.length === esperadas.length) {
+    if (aciertos === esperadas.length && sobrantes === 0) {
       window.RetoSoftware.registrarAcierto(this.nivel.ok);
     } else {
-      const fallos = esperadas.length - aciertos;
-      const colapso = window.RetoSoftware.registrarFallo(
-        'CORTOCIRCUITO (' + fallos + (fallos === 1 ? ' tramo mal' : ' tramos mal') + '): Corrige los cables rojos y revisa la PISTA.'
-      );
+      const faltan = esperadas.length - aciertos;
+      let msg = 'RED INCOMPLETA: ';
+      if (sobrantes > 0 && faltan > 0) {
+        msg = 'ERROR EN LA RED: Quita ' + sobrantes + ' cable(s) rojo(s) y te faltan ' + faltan + ' conexión(es). Mira la PISTA.';
+      } else if (sobrantes > 0) {
+        msg = 'CABLE INCORRECTO: Desconecta ' + sobrantes + ' cable(s) en rojo (repite ese par para quitarlo).';
+      } else {
+        msg = 'FALTAN CONEXIONES: Tus cables verdes están bien, pero faltan ' + faltan + ' más. Revisa la PISTA.';
+      }
+      const colapso = window.RetoSoftware.registrarFallo(msg);
       if (!colapso) {
         this.dibujarTablero('errorOn');
       }
@@ -804,34 +871,34 @@ AFRAME.registerComponent('estacion-conexiones', {
     ctx.lineWidth = 10;
     ctx.strokeRect(8, 8, W - 16, H - 16);
 
-    // Barra superior sin sobreposiciones
+    // Barra superior espaciosa en 2048px (cero superposiciones)
     ctx.fillStyle = p.head;
     ctx.fillRect(14, 14, W - 28, 72);
     ctx.fillStyle = '#7dd3fc';
-    ctx.font = 'bold 22px sans-serif';
+    ctx.font = 'bold 26px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(this.nivel.titulo, 28, 58, 760);
+    ctx.fillText(this.nivel.titulo, 32, 59, 1020);
 
     for (let v = 0; v < rs.vidasMaxSeccion; v++) {
-      window.HudPuntajeVR.dibujarCorazon(ctx, 820 + v * 32, 51, 13, v < rs.vidasSeccion);
+      window.HudPuntajeVR.dibujarCorazon(ctx, 1110 + v * 38, 51, 15, v < rs.vidasSeccion);
     }
 
-    rr(ctx, 982, 24, 226, 50, 12);
+    rr(ctx, 1310, 24, 248, 52, 12);
     ctx.fillStyle = '#0f172a';
     ctx.fill();
     ctx.strokeStyle = '#facc15';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 22px monospace';
+    ctx.font = 'bold 24px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('PTS: ' + rs.puntaje + ' / 1000', 1095, 57, 210);
+    ctx.fillText('PTS: ' + rs.puntaje + ' / 1000', 1434, 58, 228);
 
     const totalNiv = rs.niveles.length || 10;
     for (let i = 0; i < totalNiv; i++) {
-      const cx = 1236 + i * 36;
+      const cx = 1602 + i * 42;
       ctx.beginPath();
-      ctx.arc(cx, 50, 13, 0, Math.PI * 2);
+      ctx.arc(cx, 50, 14, 0, Math.PI * 2);
       if (i < rs.nivelActual || rs.completado || (i === rs.nivelActual && rs.mostrandoFelicidades)) {
         ctx.fillStyle = '#22c55e';
         ctx.fill();
@@ -846,28 +913,28 @@ AFRAME.registerComponent('estacion-conexiones', {
         ctx.stroke();
       }
       ctx.fillStyle = (i === rs.nivelActual && !rs.mostrandoFelicidades) ? '#000000' : '#ffffff';
-      ctx.font = 'bold 15px sans-serif';
+      ctx.font = 'bold 16px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(String(i + 1), cx, 55);
+      ctx.fillText(String(i + 1), cx, 56);
     }
 
     // Consigna
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 27px sans-serif';
+    ctx.font = 'bold 31px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(this.nivel.consigna, W / 2, 128, W - 90);
+    ctx.fillText(this.nivel.consigna, W / 2, 130, W - 90);
 
-    // Panel central
-    rr(ctx, 44, 152, W - 88, 502, 18);
+    // Panel central gigante
+    rr(ctx, 40, 154, W - 80, 592, 18);
     ctx.fillStyle = p.area;
     ctx.fill();
     ctx.strokeStyle = p.borde;
     ctx.lineWidth = 4;
     ctx.stroke();
 
-    // Dos pasillos oscuros de cableado para dar aspecto de tablero tecnico
-    [432, 986].forEach((px) => {
-      rr(ctx, px, 206, 182, 430, 14);
+    // Dos bahias oscuras de cableado (265px de pasillo limpio)
+    [554, 1269].forEach((px) => {
+      rr(ctx, px, 208, 225, 518, 16);
       ctx.fillStyle = 'rgba(2, 6, 23, 0.48)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
@@ -875,44 +942,47 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.stroke();
     });
 
-    // Encabezados de las 3 columnas
-    const etiquetas = this.nivel.etiquetas || ['1. ENTRADA', '2. PROCESO', '3. RESULTADO'];
-    const centrosCol = [246, 800, 1354];
+    // Encabezados de las 3 columnas + contador global de cables
+    const etiquetas = this.nivel.etiquetas || ['1. ORIGEN', '2. PUENTE', '3. DESTINO'];
+    const centrosCol = [309, 1024, 1739];
     const coloresHead = ['#7dd3fc', '#c4b5fd', '#86efac'];
-    ctx.font = 'bold 21px sans-serif';
+    ctx.font = 'bold 24px sans-serif';
     ctx.textAlign = 'center';
     for (let c = 0; c < 3; c++) {
       ctx.fillStyle = coloresHead[c];
-      ctx.fillText(etiquetas[c], centrosCol[c], 188, 330);
+      ctx.fillText(etiquetas[c], centrosCol[c], 193, 430);
     }
 
-    // Flechas guia sutiles entre encabezados
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.fillText('➔', 523, 189);
-    ctx.fillText('➔', 1077, 189);
+    // Pill con contador de cables conectados
+    const totalAct = this.conexiones.length;
+    const totalEsp = this.nivel.conexionesEsperadas.length;
+    rr(ctx, 592, 166, 150, 34, 17);
+    ctx.fillStyle = totalAct === totalEsp ? '#15803d' : '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = totalAct === totalEsp ? '#4ade80' : '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 19px monospace';
+    ctx.fillText('CABLES: ' + totalAct + '/' + totalEsp, 667, 190, 136);
 
-    // Tarjetas de los 9 nodos
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('➔', 1381, 193);
+
+    // Tarjetas de los nodos
     this.nivel.nodos.forEach((nodo) => {
       const r = this.rectNodos[nodo.id];
       const esOrigen = this.cableEnMano && this.cableEnMano.origenId === nodo.id;
       const esSnap = this.nodoDestinoSnap === nodo.id;
       const esHov = this.nodoHover === nodo.id;
-      const colorLinea = this.obtenerColorDeNodo(nodo.id);
-      const tieneColor = colorLinea !== '#94a3b8';
+      const cantCables = this.conexiones.filter((c) => c.desde === nodo.id || c.hasta === nodo.id).length;
 
       let bg = '#1e293b';
-      let br = '#64748b';
-      if (nodo.col === 'izq') {
-        bg = '#132a46';
-        br = r.colorLinea;
-      } else if (nodo.col === 'cen') {
-        bg = '#241748';
-        br = tieneColor ? colorLinea : '#a78bfa';
-      } else {
-        bg = '#11302a';
-        br = tieneColor ? colorLinea : '#34d399';
-      }
+      let br = r.colorBase;
+      if (nodo.col === 'izq') bg = '#132a46';
+      else if (nodo.col === 'cen') bg = '#241748';
+      else bg = '#11302a';
 
       if (esHov && !esOrigen && !esSnap) {
         bg = '#0c4a6e';
@@ -927,41 +997,53 @@ AFRAME.registerComponent('estacion-conexiones', {
         br = '#4ade80';
       }
 
-      rr(ctx, r.x, r.y, r.w, r.h, 16);
+      rr(ctx, r.x, r.y, r.w, r.h, 18);
       ctx.fillStyle = bg;
       ctx.fill();
       ctx.strokeStyle = br;
-      ctx.lineWidth = (esOrigen || esSnap) ? 6 : 4;
+      ctx.lineWidth = (esOrigen || esSnap) ? 7 : 4;
       ctx.stroke();
 
-      // Franja de color lateral en las 3 entradas para identificar cada circuito
-      if (nodo.col === 'izq') {
-        rr(ctx, r.x + 6, r.y + 14, 10, r.h - 28, 5);
-        ctx.fillStyle = r.colorLinea;
+      // Franja de color identificadora
+      rr(ctx, r.x + 8, r.y + 16, 10, r.h - 32, 5);
+      ctx.fillStyle = br;
+      ctx.fill();
+
+      // Insignia pequeña con cantidad de cables enchufados a este nodo
+      if (cantCables > 0) {
+        rr(ctx, r.x + r.w - 118, r.y + 10, 104, 26, 13);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
         ctx.fill();
+        ctx.strokeStyle = br;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(cantCables + (cantCables === 1 ? ' cable' : ' cables'), r.x + r.w - 66, r.y + 28, 94);
       }
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 24px sans-serif';
+      ctx.font = 'bold 30px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(nodo.titulo, r.cx, r.y + 48, r.w - 42);
+      ctx.fillText(nodo.titulo, r.cx, r.y + r.h * 0.48, r.w - 58);
 
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = '19px sans-serif';
-      ctx.fillText(nodo.sub || '', r.cx, r.y + 86, r.w - 42);
+      ctx.font = '22px sans-serif';
+      ctx.fillText(nodo.sub || '', r.cx, r.y + r.h * 0.78, r.w - 58);
     });
 
     // Barra inferior de estado
-    rr(ctx, 44, 670, W - 88, 68, 12);
+    rr(ctx, 40, 758, W - 80, 62, 12);
     ctx.fillStyle = p.barra;
     ctx.fill();
     ctx.strokeStyle = p.borde;
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = p.txtBarra;
-    ctx.font = 'bold 22px sans-serif';
+    ctx.font = 'bold 24px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(rs.mensajeConsola, W / 2, 712, W - 120);
+    ctx.fillText(rs.mensajeConsola, W / 2, 798, W - 120);
 
     if (rs.mostrandoColapso) {
       rs.dibujarCartelColapso(ctx, W, H);
@@ -975,62 +1057,43 @@ AFRAME.registerComponent('estacion-conexiones', {
   tick: function (tiempo, delta) {
     const dtSec = Math.min(delta, 50) / 1000;
 
-    if (this.animando) {
-      const paso = dtSec / 0.52;
-      this.progreso = this.visibleFase
-        ? Math.min(1, this.progreso + paso)
-        : Math.max(0, this.progreso - paso);
-
-      const ease = 1 - Math.pow(1 - this.progreso, 3);
-      const s = Math.max(0.01, ease);
-      this.el.object3D.position.y = 0.65 + (1.48 - 0.65) * ease;
-      this.el.object3D.scale.set(s, s, s);
-      this.el.object3D.updateMatrixWorld(true);
-
-      if ((this.visibleFase && this.progreso >= 1) || (!this.visibleFase && this.progreso <= 0)) {
-        this.animando = false;
-        this.el.setAttribute('visible', this.visibleFase);
-        window.MotorVR.refrescarRaycasters();
-      }
-    }
-
-    // Animar esferas de luz 3D viajando por los circuitos completos
+    // Animar pulsos de datos 3D viajando por cada cable de la pared
     if (this.visibleFase && this.grupoPulsos3D.visible && this.pulsosActivos.length > 0) {
       for (let i = 0; i < this.pulsosActivos.length; i++) {
         const p = this.pulsosActivos[i];
-        p.fase = (p.fase + dtSec * p.velocidad) % 2;
-        const pos = p.fase < 1 ? p.curva1.getPoint(p.fase) : p.curva2.getPoint(p.fase - 1);
-        p.mesh.position.copy(pos);
+        p.fase = (p.fase + dtSec * p.velocidad) % 1;
+        p.mesh.position.copy(p.curva.getPoint(p.fase));
       }
     }
 
-    if (!this.cableEnMano || !this.controlActivo) return;
-    const rcComp = this.controlActivo.components && this.controlActivo.components.raycaster;
-    if (!rcComp || !rcComp.raycaster) return;
+    if (!this.cableEnMano) return;
+    const rc = this.obtenerRaycasterActivo();
+    if (!rc || !rc.ray) return;
 
-    const ray = rcComp.raycaster.ray;
     this.el.object3D.updateMatrixWorld(true);
     this.puntoPlano.setFromMatrixPosition(this.el.object3D.matrixWorld);
     this.normalPlano.set(0, 0, 1).transformDirection(this.el.object3D.matrixWorld).normalize();
     this.planoMundo.setFromNormalAndCoplanarPoint(this.normalPlano, this.puntoPlano);
 
-    if (ray.intersectPlane(this.planoMundo, this.puntoInterseccion)) {
+    if (rc.ray.intersectPlane(this.planoMundo, this.puntoInterseccion)) {
       this.puntoLocal.copy(this.puntoInterseccion);
       this.el.object3D.worldToLocal(this.puntoLocal);
 
-      const lx = Math.max(-1.32, Math.min(1.32, this.puntoLocal.x));
-      const ly = Math.max(-0.56, Math.min(0.76, this.puntoLocal.y));
-      this.posActualPuntero.set(lx, ly, 0.10);
+      const limX = this.tableroW * 0.49;
+      const limY = this.tableroH * 0.49;
+      const lx = Math.max(-limX, Math.min(limX, this.puntoLocal.x));
+      const ly = Math.max(-limY, Math.min(limY, this.puntoLocal.y));
+      this.posActualPuntero.set(lx, ly, 0.20);
 
-      // Si agarras una tarjeta del centro, detecta automaticamente si jalas a la izquierda o a la derecha
+      // Si agarras un bloque del centro, el cable sale hacia la izquierda o derecha segun hacia donde jales
       if (this.cableEnMano.colOrigen === 'cen') {
         const rOrig = this.rectNodos[this.cableEnMano.origenId];
-        const nuevoLado = lx < rOrig.cxLocal - 0.14 ? 'izq' : 'der';
+        const nuevoLado = lx < rOrig.cxLocal - 0.25 ? 'izq' : 'der';
         if (nuevoLado !== this.cableEnMano.ladoAnclaje) {
           this.cableEnMano.ladoAnclaje = nuevoLado;
           const pinPx = nuevoLado === 'izq' ? rOrig.inPinX : rOrig.outPinX;
           const loc = this.pxALocal(pinPx, rOrig.pinY);
-          this.cableEnMano.posInicioLocal.set(loc.x, loc.y, 0.03);
+          this.cableEnMano.posInicioLocal.set(loc.x, loc.y, 0.055);
         }
       }
 
@@ -1046,9 +1109,9 @@ AFRAME.registerComponent('estacion-conexiones', {
           ? rDest.outPinX
           : rDest.inPinX;
         const pinLoc = this.pxALocal(pinPx, rDest.pinY);
-        this.actualizarCableActivo3D(pinLoc.x, pinLoc.y, 0.052);
+        this.actualizarCableActivo3D(pinLoc.x, pinLoc.y, 0.11);
       } else {
-        this.actualizarCableActivo3D(lx, ly, 0.105);
+        this.actualizarCableActivo3D(lx, ly, 0.22);
       }
     }
   }

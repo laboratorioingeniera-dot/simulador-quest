@@ -2,113 +2,118 @@
   {
     "fase": 3,
     "tipo": "conexiones",
-    "modo": "circuito3",
-    "titulo": "NIVEL 7 / 10  —  FASE 3: CENTRAL DE DELIVERY (API)",
-    "consigna": "Arma los 3 circuitos: une lo que pide el usuario → la acción API → el resultado real",
-    "pista": "Pedir pizza usa POST (enviar nuevo), ver la moto usa GET (consultar) y quitar bebida usa DELETE (borrar).",
-    "etiquetas": ["1. EN LA APP", "2. ACCIÓN API", "3. RESULTADO"],
+    "modo": "red-muro",
+    "titulo": "NIVEL 7 / 10  —  FASE 3: RED DE APP DE DELIVERY (API)",
+    "consigna": "Conecta la red completa (6 cables): un mismo bloque puede conectarse a varios destinos",
+    "pista": "Cliente va a Pedidos y Mapa GPS. Repartidor va a Mapa GPS. Pedidos va a Cocina y Alertas. Mapa GPS va a Satélite.",
+    "etiquetas": ["1. USUARIOS (APPS)", "2. PUENTES API", "3. SERVICIOS REALES"],
     "nodos": [
-      { "id": "i1", "col": "izq", "titulo": "Pedir una pizza", "sub": "Nueva orden en app" },
-      { "id": "i2", "col": "izq", "titulo": "Ver dónde viene", "sub": "Seguir al repartidor" },
-      { "id": "i3", "col": "izq", "titulo": "Quitar bebida", "sub": "Cancelar un producto" },
+      { "id": "u1", "col": "izq", "titulo": "App del Cliente", "sub": "Pide y sigue su comida" },
+      { "id": "u2", "col": "izq", "titulo": "App Repartidor", "sub": "Comparte su ruta" },
 
-      { "id": "c1", "col": "cen", "titulo": "PEDIR mapa (GET)", "sub": "Consultar ubicación" },
-      { "id": "c2", "col": "cen", "titulo": "BORRAR ítem (DELETE)", "sub": "Quitar de la orden" },
-      { "id": "c3", "col": "cen", "titulo": "ENVIAR orden (POST)", "sub": "Crear pedido nuevo" },
+      { "id": "m1", "col": "cen", "titulo": "API de Pedidos", "sub": "Crea orden y avisa" },
+      { "id": "m2", "col": "cen", "titulo": "API de Mapa GPS", "sub": "Ubicación en vivo" },
 
-      { "id": "d1", "col": "der", "titulo": "Se resta del total", "sub": "Cuenta actualizada" },
-      { "id": "d2", "col": "der", "titulo": "Cocina recibe orden", "sub": "Empieza a hornear" },
-      { "id": "d3", "col": "der", "titulo": "Muestra moto en vivo", "sub": "Ruta en el mapa" }
+      { "id": "s1", "col": "der", "titulo": "Cocina y Pagos", "sub": "Prepara y cobra" },
+      { "id": "s2", "col": "der", "titulo": "Satélite GPS", "sub": "Calcula posición real" },
+      { "id": "s3", "col": "der", "titulo": "Alertas al Celular", "sub": "Mensaje 'En camino'" }
     ],
     "conexionesEsperadas": [
-      ["i1", "c3"], ["c3", "d2"],
-      ["i2", "c1"], ["c1", "d3"],
-      ["i3", "c2"], ["c2", "d1"]
+      ["u1", "m1"],
+      ["u1", "m2"],
+      ["u2", "m2"],
+      ["m1", "s1"],
+      ["m1", "s3"],
+      ["m2", "s2"]
     ],
-    "ok": "¡Central reparada! Ya sabes cómo una app usa POST para crear, GET para consultar y DELETE para borrar."
+    "ok": "¡Red de Delivery activa! Así trabajan las APIs reales: varias apps comparten servicios y una API dispara varias acciones."
   },
   {
     "fase": 3,
     "tipo": "conexiones",
-    "modo": "circuito3",
-    "titulo": "NIVEL 8 / 10  —  FASE 3: RESCATE DEL SERVIDOR (API)",
-    "consigna": "Conecta cada caso del servidor con su código HTTP y cómo reacciona la pantalla",
-    "pista": "200 es Todo OK (carga normal), 404 es No Existe (avisa error) y 500 es Fallo Interno (activa respaldo).",
-    "etiquetas": ["1. QUÉ PASÓ", "2. CÓDIGO HTTP", "3. RESPUESTA"],
+    "modo": "red-muro",
+    "titulo": "NIVEL 8 / 10  —  FASE 3: TIENDA ONLINE SEGURA (API)",
+    "consigna": "Arma la red de seguridad y ventas (6 cables): comprar requiere validar cuenta, cobrar y enviar",
+    "pista": "Iniciar Sesión va a Seguridad. Comprar va a Seguridad y a Compras. Seguridad va a Usuarios. Compras va a Banco y Bodega.",
+    "etiquetas": ["1. EN LA TIENDA", "2. SERVIDOR API", "3. SISTEMAS INTERNOS"],
     "nodos": [
-      { "id": "i1", "col": "izq", "titulo": "Perfil abrió bien", "sub": "Datos encontrados" },
-      { "id": "i2", "col": "izq", "titulo": "Enlace viejo o roto", "sub": "La ruta ya no existe" },
-      { "id": "i3", "col": "izq", "titulo": "Servidor saturado", "sub": "Fallo interno grave" },
+      { "id": "u1", "col": "izq", "titulo": "Iniciar Sesión", "sub": "Entrar con contraseña" },
+      { "id": "u2", "col": "izq", "titulo": "Comprar Carrito", "sub": "Pagar productos" },
 
-      { "id": "c1", "col": "cen", "titulo": "FALLO INTERNO (500)", "sub": "Error del servidor" },
-      { "id": "c2", "col": "cen", "titulo": "TODO OK (200)", "sub": "Respuesta exitosa" },
-      { "id": "c3", "col": "cen", "titulo": "NO EXISTE (404)", "sub": "Ruta no encontrada" },
+      { "id": "m1", "col": "cen", "titulo": "API Seguridad", "sub": "Confirma quién eres" },
+      { "id": "m2", "col": "cen", "titulo": "API de Compras", "sub": "Procesa la venta" },
 
-      { "id": "d1", "col": "der", "titulo": "Avisar 'No existe'", "sub": "Botón volver al inicio" },
-      { "id": "d2", "col": "der", "titulo": "Activar respaldo", "sub": "Cambiar a otro servidor" },
-      { "id": "d3", "col": "der", "titulo": "Cargar perfil normal", "sub": "Mostrar fotos y muro" }
+      { "id": "s1", "col": "der", "titulo": "Lista de Usuarios", "sub": "Claves y perfiles" },
+      { "id": "s2", "col": "der", "titulo": "Banco / Tarjeta", "sub": "Realiza el cobro" },
+      { "id": "s3", "col": "der", "titulo": "Bodega / Envío", "sub": "Empaca el paquete" }
     ],
     "conexionesEsperadas": [
-      ["i1", "c2"], ["c2", "d3"],
-      ["i2", "c3"], ["c3", "d1"],
-      ["i3", "c1"], ["c1", "d2"]
+      ["u1", "m1"],
+      ["u2", "m1"],
+      ["u2", "m2"],
+      ["m1", "s1"],
+      ["m2", "s2"],
+      ["m2", "s3"]
     ],
-    "ok": "¡Servidor rescatado! Los códigos 200, 404 y 500 le dicen a tu navegador exactamente qué hacer."
+    "ok": "¡Tienda protegida! Comprar pasa tanto por Seguridad como por Compras, que luego conecta con el Banco y la Bodega."
   },
   {
     "fase": 3,
     "tipo": "conexiones",
-    "modo": "circuito3",
-    "titulo": "NIVEL 9 / 10  —  FASE 3: FÁBRICA DE CHAT (PIPELINE)",
-    "consigna": "Conecta las 3 tuberías de datos: entrada del usuario → transformación → entrega final",
-    "pista": "La clave se cifra con candado, la foto pesada se comprime para ir rápido y el audio se filtra del ruido.",
-    "etiquetas": ["1. ENTRADA", "2. PROCESO", "3. ENTREGA"],
+    "modo": "red-muro",
+    "titulo": "NIVEL 9 / 10  —  FASE 3: PIPELINE DE VIDEO (PARALELO)",
+    "consigna": "Arma el pipeline (7 cables): un video pasa por los 3 procesos, todo se publica y el video comprimido se respalda",
+    "pista": "Conecta Video a los 3 bloques del centro. Luego conecta los 3 a Publicar, y además Comprimir hacia Guardar Respaldo.",
+    "etiquetas": ["1. ARCHIVO ORIGINAL", "2. PROCESOS EN PARALELO", "3. DESTINO FINAL"],
     "nodos": [
-      { "id": "i1", "col": "izq", "titulo": "Escribes tu clave", "sub": "Dato confidencial" },
-      { "id": "i2", "col": "izq", "titulo": "Envías foto pesada", "sub": "Archivo de 12 MB" },
-      { "id": "i3", "col": "izq", "titulo": "Grabas nota de voz", "sub": "Con ruido de calle" },
+      { "id": "u1", "col": "izq", "titulo": "Video Grabado", "sub": "Subido desde celular" },
 
-      { "id": "c1", "col": "cen", "titulo": "Comprimir tamaño", "sub": "Reducir peso rápido" },
-      { "id": "c2", "col": "cen", "titulo": "Filtrar ruido", "sub": "Aislar solo la voz" },
-      { "id": "c3", "col": "cen", "titulo": "Poner candado", "sub": "Cifrar el mensaje" },
+      { "id": "m1", "col": "cen", "titulo": "Comprimir Video", "sub": "Reduce peso rápido" },
+      { "id": "m2", "col": "cen", "titulo": "Revisar Reglas", "sub": "Filtro de seguridad" },
+      { "id": "m3", "col": "cen", "titulo": "Crear Subtítulos", "sub": "Voz a texto automático" },
 
-      { "id": "d1", "col": "der", "titulo": "Se escucha clara", "sub": "Sin sonido de fondo" },
-      { "id": "d2", "col": "der", "titulo": "Viaja protegida", "sub": "Nadie puede leerla" },
-      { "id": "d3", "col": "der", "titulo": "Llega en 1 segundo", "sub": "Ahorra tus datos" }
+      { "id": "s1", "col": "der", "titulo": "Publicar en App", "sub": "Visible para todos" },
+      { "id": "s2", "col": "der", "titulo": "Guardar Respaldo", "sub": "Copia ligera en nube" }
     ],
     "conexionesEsperadas": [
-      ["i1", "c3"], ["c3", "d2"],
-      ["i2", "c1"], ["c1", "d3"],
-      ["i3", "c2"], ["c2", "d1"]
+      ["u1", "m1"],
+      ["u1", "m2"],
+      ["u1", "m3"],
+      ["m1", "s1"],
+      ["m1", "s2"],
+      ["m2", "s1"],
+      ["m3", "s1"]
     ],
-    "ok": "¡Fábrica en marcha! Así funcionan los pipelines: transforman datos paso a paso antes de entregarlos."
+    "ok": "¡Pipeline a toda marcha! Un solo dato puede ramificarse en varios procesos simultáneos antes de publicarse."
   },
   {
     "fase": 3,
     "tipo": "conexiones",
-    "modo": "circuito3",
-    "titulo": "NIVEL 10 / 10  —  FASE 3: CASA INTELIGENTE (PIPELINE)",
-    "consigna": "Conecta cada sensor de la casa con el análisis del cerebro y la acción automática",
-    "pista": "Humo dispara emergencia y alarma; cuarto oscuro mide luz y prende focos; 28°C evalúa clima y enciende el aire.",
-    "etiquetas": ["1. SENSOR", "2. CEREBRO", "3. ACCIÓN"],
+    "modo": "red-muro",
+    "titulo": "NIVEL 10 / 10  —  FASE 3: CEREBRO DE CASA INTELIGENTE",
+    "consigna": "Conecta la casa inteligente (7 cables): ambos sensores activan emergencia y luces; conecta cada salida correcta",
+    "pista": "Humo y Puerta van ambos a Emergencia y a Luces. Emergencia activa Sirena y Aviso Celular. Luces activa Encender Focos.",
+    "etiquetas": ["1. SENSORES", "2. CEREBRO CENTRAL", "3. ACCIONES EN CASA"],
     "nodos": [
-      { "id": "i1", "col": "izq", "titulo": "Sensor ve humo", "sub": "Alerta en la cocina" },
-      { "id": "i2", "col": "izq", "titulo": "Cuarto sin luz", "sub": "Anochece en la sala" },
-      { "id": "i3", "col": "izq", "titulo": "Calor sobre 28°C", "sub": "Tarde muy calurosa" },
+      { "id": "u1", "col": "izq", "titulo": "Sensor de Humo", "sub": "Detecta fuego" },
+      { "id": "u2", "col": "izq", "titulo": "Sensor de Puerta", "sub": "Se abre de noche" },
 
-      { "id": "c1", "col": "cen", "titulo": "Medir poca luz", "sub": "Confirmar oscuridad" },
-      { "id": "c2", "col": "cen", "titulo": "Evaluar clima", "sub": "Supera límite ideal" },
-      { "id": "c3", "col": "cen", "titulo": "Confirmar alerta", "sub": "Protocolo incendio" },
+      { "id": "m1", "col": "cen", "titulo": "Modo Emergencia", "sub": "Evalúa alerta grave" },
+      { "id": "m2", "col": "cen", "titulo": "Control de Luces", "sub": "Ilumina habitaciones" },
 
-      { "id": "d1", "col": "der", "titulo": "Prender aire frío", "sub": "Bajar sala a 22°C" },
-      { "id": "d2", "col": "der", "titulo": "Alarma y rociador", "sub": "Proteger la casa" },
-      { "id": "d3", "col": "der", "titulo": "Encender los focos", "sub": "Iluminar el cuarto" }
+      { "id": "s1", "col": "der", "titulo": "Sirena y Agua", "sub": "Alarma y rociadores" },
+      { "id": "s2", "col": "der", "titulo": "Aviso al Celular", "sub": "Llama al dueño" },
+      { "id": "s3", "col": "der", "titulo": "Encender Focos", "sub": "Ilumina salidas" }
     ],
     "conexionesEsperadas": [
-      ["i1", "c3"], ["c3", "d2"],
-      ["i2", "c1"], ["c1", "d3"],
-      ["i3", "c2"], ["c2", "d1"]
+      ["u1", "m1"],
+      ["u1", "m2"],
+      ["u2", "m1"],
+      ["u2", "m2"],
+      ["m1", "s1"],
+      ["m1", "s2"],
+      ["m2", "s3"]
     ],
-    "ok": "¡Misión cumplida! Programaste el cerebro completo de la casa y superaste los 10 niveles de Software."
+    "ok": "¡Misión cumplida! Dominaste las redes multi-conexión y completaste los 10 niveles del Laboratorio de Software."
   }
 ]
