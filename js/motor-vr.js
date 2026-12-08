@@ -1,3 +1,148 @@
+// ================= ICONOS DE MEDALLAS (PNG EN /img O VECTOR INTEGRADO) =================
+window.MedallasVR = {
+  imagenes: { ORO: null, PLATA: null, BRONCE: null },
+  iniciado: false,
+
+  cargarPNGs: function () {
+    if (this.iniciado) return;
+    this.iniciado = true;
+    const rutas = {
+      ORO: './img/medalla-oro.png',
+      PLATA: './img/medalla-plata.png',
+      BRONCE: './img/medalla-bronce.png'
+    };
+
+    Object.keys(rutas).forEach((tipo) => {
+      const img = new Image();
+      img.onload = () => {
+        this.imagenes[tipo] = img;
+        if (window.HudPuntajeVR) window.HudPuntajeVR.actualizar();
+        if (window.MarcadorLobbyComp) window.MarcadorLobbyComp.redibujar();
+      };
+      img.onerror = () => {
+        this.imagenes[tipo] = null;
+      };
+      img.src = rutas[tipo];
+    });
+  },
+
+  dibujarEstrella: function (ctx, cx, cy, rExt, rInt) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 === 0 ? rExt : rInt;
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  },
+
+  dibujar: function (ctx, tipo, cx, cy, radio) {
+    this.cargarPNGs();
+    const clave = String(tipo || '').toUpperCase();
+
+    // Si existe la imagen PNG cargada, usarla
+    const img = this.imagenes[clave];
+    if (img && img.complete && img.naturalWidth > 0) {
+      const tam = radio * 2.35;
+      ctx.drawImage(img, cx - tam / 2, cy - tam / 2, tam, tam);
+      return;
+    }
+
+    // Si no hay medalla ganada todavia, mostrar silueta minimalista
+    if (clave !== 'ORO' && clave !== 'PLATA' && clave !== 'BRONCE') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radio * 0.82, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = Math.max(2, radio * 0.12);
+      ctx.stroke();
+      this.dibujarEstrella(ctx, cx, cy, radio * 0.44, radio * 0.20);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    const paletas = {
+      ORO: {
+        cinta: '#dc2626', cintaOsc: '#991b1b',
+        claro: '#fef08a', medio: '#eab308', oscuro: '#a16207',
+        borde: '#fde047', estrella: '#fef9c3'
+      },
+      PLATA: {
+        cinta: '#2563eb', cintaOsc: '#1e40af',
+        claro: '#f8fafc', medio: '#cbd5e1', oscuro: '#64748b',
+        borde: '#ffffff', estrella: '#f1f5f9'
+      },
+      BRONCE: {
+        cinta: '#0f766e', cintaOsc: '#115e59',
+        claro: '#fdba74', medio: '#d97706', oscuro: '#7c2d12',
+        borde: '#fed7aa', estrella: '#ffedd5'
+      }
+    };
+    const pal = paletas[clave];
+
+    ctx.save();
+    const my = cy + radio * 0.14;
+    const mr = radio * 0.74;
+
+    // Cinta superior en V
+    ctx.beginPath();
+    ctx.moveTo(cx - mr * 0.65, my - mr * 1.48);
+    ctx.lineTo(cx - mr * 0.12, my - mr * 1.48);
+    ctx.lineTo(cx + mr * 0.10, my - mr * 0.72);
+    ctx.lineTo(cx - mr * 0.32, my - mr * 0.72);
+    ctx.closePath();
+    ctx.fillStyle = pal.cintaOsc;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + mr * 0.65, my - mr * 1.48);
+    ctx.lineTo(cx + mr * 0.12, my - mr * 1.48);
+    ctx.lineTo(cx - mr * 0.10, my - mr * 0.72);
+    ctx.lineTo(cx + mr * 0.32, my - mr * 0.72);
+    ctx.closePath();
+    ctx.fillStyle = pal.cinta;
+    ctx.fill();
+
+    // Disco metalico principal
+    const grad = ctx.createRadialGradient(cx - mr * 0.3, my - mr * 0.3, mr * 0.1, cx, my, mr);
+    grad.addColorStop(0, pal.claro);
+    grad.addColorStop(0.55, pal.medio);
+    grad.addColorStop(1, pal.oscuro);
+
+    ctx.beginPath();
+    ctx.arc(cx, my, mr, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = pal.borde;
+    ctx.lineWidth = Math.max(2, radio * 0.10);
+    ctx.stroke();
+
+    // Anillo interior sutil
+    ctx.beginPath();
+    ctx.arc(cx, my, mr * 0.76, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = Math.max(1.5, radio * 0.06);
+    ctx.stroke();
+
+    // Estrella central
+    this.dibujarEstrella(ctx, cx, my, mr * 0.50, mr * 0.23);
+    ctx.fillStyle = pal.estrella;
+    ctx.fill();
+    ctx.strokeStyle = pal.oscuro;
+    ctx.lineWidth = Math.max(1, radio * 0.045);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+};
+
 // ================= SISTEMA GLOBAL DE PUNTUACION Y MEDALLAS =================
 window.SistemaPuntaje = {
   clave: 'lab_vr_puntajes_v1',
@@ -30,7 +175,7 @@ window.SistemaPuntaje = {
   },
 
   calcularMedalla: function (puntos, maximo, completado) {
-    if (!completado) return 'EN CURSO';
+    if (!completado) return '-';
     const pct = puntos / maximo;
     if (pct >= 0.85) return 'ORO';
     if (pct >= 0.60) return 'PLATA';
@@ -59,6 +204,42 @@ window.SistemaPuntaje = {
     return datos[salaId];
   },
 
+  reiniciarTodo: function () {
+    try {
+      localStorage.removeItem(this.clave);
+    } catch (e) {
+      console.warn('No se pudo limpiar localStorage:', e);
+    }
+
+    if (window.MarcadorLobbyComp) {
+      window.MarcadorLobbyComp.redibujar();
+    }
+    if (window.RetoSoftware && (window.RetoSoftware.pantallaComp || window.RetoSoftware.estacionComp)) {
+      window.RetoSoftware.reiniciar();
+    }
+    if (window.HudPuntajeVR) {
+      window.HudPuntajeVR.actualizar('normal');
+    }
+    if (window.MotorVR) {
+      window.MotorVR.reproducirSonido('teletransporte');
+    }
+  },
+
+  mejorMedallaGlobal: function () {
+    const datos = this.leer();
+    const orden = { ORO: 3, PLATA: 2, BRONCE: 1 };
+    let mejor = '-';
+    let peso = 0;
+    this.areas.forEach((a) => {
+      const m = datos[a.id] ? datos[a.id].medalla : '-';
+      if ((orden[m] || 0) > peso) {
+        peso = orden[m];
+        mejor = m;
+      }
+    });
+    return mejor;
+  },
+
   totalGlobal: function () {
     const datos = this.leer();
     let suma = 0;
@@ -71,7 +252,7 @@ window.SistemaPuntaje = {
   }
 };
 
-// ================= HUD PERMANENTE EN CAMARA (ARRIBA A LA DERECHA EN VR Y PC) =================
+// ================= HUD MINIMALISTA ABAJO A LA DERECHA (VR Y PC) =================
 window.HudPuntajeVR = {
   el: null,
   canvas: null,
@@ -85,8 +266,8 @@ window.HudPuntajeVR = {
 
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
-      this.canvas.width = 560;
-      this.canvas.height = 240;
+      this.canvas.width = 520;
+      this.canvas.height = 126;
       this.ctx = this.canvas.getContext('2d');
       this.tex = new THREE.CanvasTexture(this.canvas);
       this.tex.colorSpace = THREE.SRGBColorSpace;
@@ -96,12 +277,12 @@ window.HudPuntajeVR = {
     if (!hud) {
       hud = document.createElement('a-plane');
       hud.setAttribute('id', 'hud-puntaje-vr');
-      // Arriba a la derecha dentro del campo visual comodo de Meta Quest y PC
-      hud.setAttribute('position', '0.41 0.25 -1.08');
-      hud.setAttribute('rotation', '5 -14 0');
-      hud.setAttribute('width', '0.35');
-      hud.setAttribute('height', '0.15');
-      hud.setAttribute('material', 'shader: flat; transparent: true; depthTest: false; opacity: 0.96');
+      // Abajo a la derecha, compacto y comodo para la vista en VR y PC
+      hud.setAttribute('position', '0.33 -0.25 -1.18');
+      hud.setAttribute('rotation', '-8 -14 0');
+      hud.setAttribute('width', '0.28');
+      hud.setAttribute('height', '0.068');
+      hud.setAttribute('material', 'shader: flat; transparent: true; depthTest: false; opacity: 0.90');
       cam.appendChild(hud);
     }
     this.el = hud;
@@ -136,10 +317,10 @@ window.HudPuntajeVR = {
     ctx.bezierCurveTo(0, -s * 0.42, s * 0.10, -s * 0.65, s * 0.35, -s * 0.65);
     ctx.bezierCurveTo(s * 0.86, -s * 0.65, s * 0.92, s * 0.10, 0, s * 0.65);
     ctx.closePath();
-    ctx.fillStyle = activo ? '#ef4444' : '#1e293b';
+    ctx.fillStyle = activo ? '#ef4444' : 'rgba(51, 65, 85, 0.75)';
     ctx.fill();
-    ctx.strokeStyle = activo ? '#fecaca' : '#64748b';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = activo ? '#fecaca' : 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.restore();
   },
@@ -151,8 +332,8 @@ window.HudPuntajeVR = {
     }
 
     const ctx = this.ctx;
-    const W = 560;
-    const H = 240;
+    const W = 520;
+    const H = 126;
     const rr = window.RetoSoftware.rectRedondeado;
 
     ctx.clearRect(0, 0, W, H);
@@ -161,101 +342,62 @@ window.HudPuntajeVR = {
     const alerta = estadoSala === 'errorOn' || (enSoftware && window.RetoSoftware.mostrandoColapso);
     const exito = estadoSala === 'exito';
 
-    const borde = alerta ? '#ef4444' : (exito ? '#4ade80' : '#38bdf8');
-    const fondo = alerta ? 'rgba(69, 10, 10, 0.92)' : 'rgba(6, 19, 34, 0.88)';
+    const borde = alerta ? 'rgba(248, 113, 113, 0.95)' : (exito ? 'rgba(74, 222, 128, 0.9)' : 'rgba(56, 189, 248, 0.65)');
+    const fondo = alerta ? 'rgba(69, 10, 10, 0.82)' : 'rgba(8, 15, 28, 0.74)';
 
-    rr(ctx, 8, 8, W - 16, H - 16, 24);
+    // Capsula minimalista con bordes redondeados
+    rr(ctx, 8, 8, W - 16, H - 16, 55);
     ctx.fillStyle = fondo;
     ctx.fill();
     ctx.strokeStyle = borde;
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 4;
     ctx.stroke();
 
     if (enSoftware) {
       const rs = window.RetoSoftware;
-      // Encabezado
-      ctx.fillStyle = alerta ? 'rgba(185, 28, 28, 0.7)' : 'rgba(12, 53, 84, 0.85)';
-      rr(ctx, 14, 14, W - 28, 52, 16);
-      ctx.fill();
+      // Medalla segun ritmo/puntaje actual
+      const medActual = rs.completado
+        ? window.SistemaPuntaje.calcularMedalla(rs.puntaje, 1000, true)
+        : (rs.puntaje >= 850 ? 'ORO' : (rs.puntaje >= 600 ? 'PLATA' : (rs.puntaje > 0 ? 'BRONCE' : '-')));
 
-      ctx.fillStyle = '#7dd3fc';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('SOFTWARE  •  FASE ' + rs.faseActual, 32, 48);
+      window.MedallasVR.dibujar(ctx, medActual, 64, H / 2, 34);
 
-      ctx.fillStyle = '#fde047';
-      ctx.font = 'bold 24px monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText('NIV ' + (rs.nivelActual + 1) + '/10', W - 32, 48);
-
-      // Puntaje principal
+      // Puntos y nivel en limpio
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 46px monospace';
+      ctx.font = 'bold 42px monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(rs.puntaje + ' PTS', 34, 128);
+      ctx.fillText(rs.puntaje + ' pts', 114, 70);
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = 'bold 24px monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText('/ 1000', W - 34, 126);
+      ctx.font = 'bold 21px sans-serif';
+      ctx.fillText('NIV ' + (rs.nivelActual + 1) + '/10', 116, 100);
 
-      // Linea divisoria
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      // Separador sutil
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(28, 148);
-      ctx.lineTo(W - 28, 148);
+      ctx.moveTo(318, 30);
+      ctx.lineTo(318, H - 30);
       ctx.stroke();
 
-      // Vidas de la seccion (3 corazones)
-      ctx.fillStyle = rs.vidasSeccion <= 1 ? '#fca5a5' : '#e2e8f0';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('VIDAS SECCIÓN:', 34, 198);
-
+      // 3 corazones minimalistas
       for (let i = 0; i < rs.vidasMaxSeccion; i++) {
-        this.dibujarCorazon(ctx, 322 + i * 68, 190, 26, i < rs.vidasSeccion);
+        this.dibujarCorazon(ctx, 358 + i * 52, H / 2 + 2, 20, i < rs.vidasSeccion);
       }
     } else {
       const total = window.SistemaPuntaje.totalGlobal();
-      const datos = window.SistemaPuntaje.leer();
-      const sw = datos.software || { mejor: 0, medalla: '-' };
+      const medallaGlobal = window.SistemaPuntaje.mejorMedallaGlobal();
 
-      ctx.fillStyle = 'rgba(12, 53, 84, 0.85)';
-      rr(ctx, 14, 14, W - 28, 52, 16);
-      ctx.fill();
+      window.MedallasVR.dibujar(ctx, medallaGlobal, 68, H / 2, 36);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 44px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(total.suma + ' pts', 124, 72);
 
       ctx.fillStyle = '#7dd3fc';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('MARCADOR LABORATORIO VR', W / 2, 48);
-
-      ctx.fillStyle = '#fde047';
-      ctx.font = 'bold 44px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(total.suma + ' / ' + total.max + ' PTS', W / 2, 126);
-
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(28, 148);
-      ctx.lineTo(W - 28, 148);
-      ctx.stroke();
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('SOFTWARE: ' + sw.mejor + ' pts', 34, 198);
-
-      const med = sw.medalla || '-';
-      const colorMed = med === 'ORO' ? '#eab308' : (med === 'PLATA' ? '#94a3b8' : (med === 'BRONCE' ? '#d97706' : '#334155'));
-      rr(ctx, 382, 166, 148, 44, 22);
-      ctx.fillStyle = colorMed;
-      ctx.fill();
-      ctx.fillStyle = med === 'ORO' ? '#0f172a' : '#ffffff';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(med, 456, 196);
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(medallaGlobal !== '-' ? 'MEDALLA ' + medallaGlobal : 'SIN MEDALLA', 126, 101);
     }
 
     this.tex.needsUpdate = true;
@@ -594,6 +736,7 @@ window.MotorVR = {
       if (window.RetoSoftware) {
         window.RetoSoftware.limpiar();
       }
+      window.MarcadorLobbyComp = null;
 
       let html = '';
       try {
@@ -977,7 +1120,6 @@ window.RetoSoftware = {
     const cambioFase = this.faseActual !== nivel.fase;
     this.faseActual = nivel.fase;
 
-    // Al entrar a la Fase 2, guardamos punto de control y recargamos las 3 vidas
     if (cambioFase && nivel.fase === 2) {
       this.puntajeInicioSeccion = this.puntaje;
       this.vidasSeccion = this.vidasMaxSeccion;
@@ -1039,10 +1181,8 @@ window.RetoSoftware = {
     this.bloqueado = true;
     this.mostrandoFelicidades = false;
     this.mostrandoColapso = true;
-    // Regresar el puntaje al que tenia al iniciar esta seccion para evitar sumar puntos infinitos
     this.puntaje = this.puntajeInicioSeccion;
 
-    // Si estabamos en Fase 2, ocultar de inmediato los bloques flotantes para que no tapen el cartel
     if (this.faseActual === 2 && this.estacionComp) {
       this.estacionComp.ocultarBloquesFlotantes(true);
     }
@@ -1073,7 +1213,7 @@ window.RetoSoftware = {
 
     if (this.vidasSeccion <= 0) {
       this.dispararColapsoSeccion();
-      return true; // Indica que colapso la seccion
+      return true;
     }
 
     const avisoVidas = this.vidasSeccion === 1
@@ -1091,7 +1231,6 @@ window.RetoSoftware = {
       window.MotorVR.timerAlerta = null;
     }
 
-    // FIX: Apenas se responda bien en Fase 2, ocultar de inmediato los bloques flotantes
     if (this.faseActual === 2 && this.estacionComp) {
       this.estacionComp.ocultarBloquesFlotantes(true);
     }
@@ -1129,7 +1268,6 @@ window.RetoSoftware = {
     }
   },
 
-  // Evaluacion Fase 1 (A, B, C)
   evaluar: function (indiceOpcion) {
     if (this.faseActual !== 1 || this.bloqueado || this.completado) return;
 
@@ -1155,7 +1293,6 @@ window.RetoSoftware = {
     }
   },
 
-  // Evaluacion Fase 2 (boton COMPILAR)
   compilarCodigo: function (valoresEnSlots) {
     if (this.faseActual !== 2 || this.bloqueado || this.completado) return { ok: false, incompleto: true };
 
@@ -1259,12 +1396,10 @@ window.RetoSoftware = {
     ctx.textAlign = 'left';
     ctx.fillText(nivel.titulo, 32, 56);
 
-    // Vidas en encabezado
     for (let v = 0; v < this.vidasMaxSeccion; v++) {
       window.HudPuntajeVR.dibujarCorazon(ctx, 1005 + v * 42, 49, 17, v < this.vidasSeccion);
     }
 
-    // Marcador de puntaje en vivo en el encabezado
     this.rectRedondeado(ctx, 1140, 22, 270, 50, 12);
     ctx.fillStyle = '#0f172a';
     ctx.fill();
@@ -1276,7 +1411,6 @@ window.RetoSoftware = {
     ctx.textAlign = 'center';
     ctx.fillText('PTS: ' + this.puntaje + ' / 1000', 1275, 56);
 
-    // 10 indicadores de progreso (1 al 10)
     for (let i = 0; i < 10; i++) {
       const cx = 1455 + i * 46;
       ctx.beginPath();
@@ -1477,15 +1611,29 @@ window.RetoSoftware = {
       cardY + 61
     );
 
+    const medalla = window.SistemaPuntaje.calcularMedalla(this.puntaje, 1000, this.completado);
+
+    if (this.completado) {
+      // Dibujar la medalla grande obtenida junto al titulo final
+      window.MedallasVR.dibujar(ctx, medalla, cardX + 165, cardY + 218, 86);
+      window.MedallasVR.dibujar(ctx, medalla, cardX + cardW - 165, cardY + 218, 86);
+    }
+
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 84px sans-serif';
+    ctx.font = 'bold 80px sans-serif';
     ctx.fillText('¡FELICIDADES!', W / 2, cardY + 172);
 
     ctx.fillStyle = '#dcfce7';
-    ctx.font = 'bold 29px sans-serif';
-    window.MotorVR.dibujarTextoMultilinea(ctx, this.mensajeFelicidades, W / 2, cardY + 232, cardW - 120, 38);
+    ctx.font = 'bold 28px sans-serif';
+    window.MotorVR.dibujarTextoMultilinea(
+      ctx,
+      this.mensajeFelicidades,
+      W / 2,
+      cardY + 232,
+      this.completado ? (cardW - 400) : (cardW - 120),
+      38
+    );
 
-    const medalla = window.SistemaPuntaje.calcularMedalla(this.puntaje, 1000, this.completado);
     const pieW = Math.min(920, cardW - 100);
     this.rectRedondeado(ctx, (W - pieW) / 2, cardY + cardH - 100, pieW, 72, 36);
     ctx.fillStyle = this.completado ? '#ca8a04' : '#16a34a';
@@ -1498,7 +1646,7 @@ window.RetoSoftware = {
     ctx.font = 'bold 30px sans-serif';
     const siguiente = this.nivelActual + 2;
     const textoPie = this.completado
-      ? '🏆  PUNTAJE FINAL: ' + this.puntaje + ' / 1000  •  MEDALLA DE ' + medalla
+      ? 'PUNTAJE FINAL: ' + this.puntaje + ' / 1000  •  MEDALLA DE ' + medalla
       : (siguiente === 6
         ? '▶  DESPLEGANDO FASE 2: CÓDIGO INTERACTIVO (3 VIDAS NUEVAS)...'
         : '▶  Pasando al Nivel ' + siguiente + ' de 10  •  Total: ' + this.puntaje + ' pts');
@@ -2048,16 +2196,32 @@ AFRAME.registerComponent('tarjeta-holograma', {
   }
 });
 
-// 6. Marcador global en la TV de pared del Lobby (puntajes y medallas de las 5 areas)
+// 6. Marcador global en la TV de pared del Lobby (con medallas y redibujo en vivo)
 AFRAME.registerComponent('marcador-lobby', {
   init: function () {
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = 1024;
+    this.canvas.height = 640;
+    this.ctx = this.canvas.getContext('2d');
+    this.tex = new THREE.CanvasTexture(this.canvas);
+    this.tex.colorSpace = THREE.SRGBColorSpace;
+    window.MarcadorLobbyComp = this;
+
+    const aplicar = () => {
+      const mesh = this.el.getObject3D('mesh');
+      if (!mesh) return;
+      mesh.material.map = this.tex;
+      mesh.material.needsUpdate = true;
+      this.redibujar();
+    };
+    if (this.el.getObject3D('mesh')) aplicar();
+    else this.el.addEventListener('object3dset', aplicar);
+  },
+
+  redibujar: function () {
+    const ctx = this.ctx;
     const W = 1024;
     const H = 640;
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-
     const datos = window.SistemaPuntaje.leer();
     const total = window.SistemaPuntaje.totalGlobal();
     const rr = window.RetoSoftware.rectRedondeado;
@@ -2102,12 +2266,12 @@ AFRAME.registerComponent('marcador-lobby', {
       ctx.textAlign = 'left';
       ctx.fillText(area.nombre, 70, y + 49);
 
-      rr(ctx, 410, y + 26, 240, 26, 13);
+      rr(ctx, 400, y + 26, 230, 26, 13);
       ctx.fillStyle = '#0f172a';
       ctx.fill();
       const pct = Math.min(1, (reg.mejor || 0) / area.maximo);
       if (pct > 0) {
-        rr(ctx, 410, y + 26, Math.max(26, 240 * pct), 26, 13);
+        rr(ctx, 400, y + 26, Math.max(26, 230 * pct), 26, 13);
         ctx.fillStyle = area.color;
         ctx.fill();
       }
@@ -2115,29 +2279,19 @@ AFRAME.registerComponent('marcador-lobby', {
       ctx.fillStyle = '#e2e8f0';
       ctx.font = 'bold 26px monospace';
       ctx.textAlign = 'right';
-      ctx.fillText((reg.mejor || 0) + ' / ' + area.maximo, 810, y + 49);
+      ctx.fillText((reg.mejor || 0) + ' / ' + area.maximo, 818, y + 49);
 
+      // Medalla grafica (Oro / Plata / Bronce o silueta)
       const med = reg.medalla || '-';
-      const colorMed = med === 'ORO' ? '#eab308' : (med === 'PLATA' ? '#94a3b8' : (med === 'BRONCE' ? '#d97706' : '#334155'));
-      rr(ctx, 830, y + 17, 142, 44, 22);
-      ctx.fillStyle = colorMed;
-      ctx.fill();
-      ctx.fillStyle = med === 'ORO' ? '#0f172a' : '#ffffff';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(med, 901, y + 47);
+      window.MedallasVR.dibujar(ctx, med, 868, y + 39, 26);
+
+      ctx.fillStyle = med === 'ORO' ? '#fde047' : (med === 'PLATA' ? '#e2e8f0' : (med === 'BRONCE' ? '#fdba74' : '#64748b'));
+      ctx.font = 'bold 19px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(med, 902, y + 46);
     });
 
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const aplicar = () => {
-      const mesh = this.el.getObject3D('mesh');
-      if (!mesh) return;
-      mesh.material.map = tex;
-      mesh.material.needsUpdate = true;
-    };
-    if (this.el.getObject3D('mesh')) aplicar();
-    else this.el.addEventListener('object3dset', aplicar);
+    this.tex.needsUpdate = true;
   }
 });
 
@@ -2157,7 +2311,7 @@ AFRAME.registerComponent('flotacion-suave', {
   }
 });
 
-// 8. Botones Fase 1 y Reiniciar
+// 8. Botones Fase 1, Reiniciar Reto y Reiniciar Puntaje Global
 AFRAME.registerComponent('boton-respuesta', {
   schema: { indice: { type: 'number', default: 0 } },
   init: function () {
@@ -2171,6 +2325,25 @@ AFRAME.registerComponent('boton-reiniciar', {
   init: function () {
     window.MotorVR.registrarAccion(this.el, () => {
       window.RetoSoftware.reiniciar();
+    });
+  }
+});
+
+AFRAME.registerComponent('boton-reset-puntaje', {
+  init: function () {
+    window.MotorVR.registrarAccion(this.el, () => {
+      window.SistemaPuntaje.reiniciarTodo();
+      const txt = this.el.querySelector('a-text');
+      const colorOriginal = this.el.getAttribute('color') || '#d97706';
+      this.el.setAttribute('color', '#16a34a');
+      if (txt) {
+        const textoOriginal = txt.getAttribute('value');
+        txt.setAttribute('value', 'Puntaje Reiniciado!');
+        setTimeout(() => {
+          this.el.setAttribute('color', colorOriginal);
+          txt.setAttribute('value', textoOriginal);
+        }, 1400);
+      }
     });
   }
 });
@@ -2219,7 +2392,6 @@ AFRAME.registerComponent('estacion-codigo', {
     this.resultadosSlots = [null, null];
     this.bloques = [];
 
-    // Estado de arrastre VR/PC
     this.bloqueEnMano = null;
     this.modoToqueRapido = false;
     this.controlActivo = null;
@@ -2227,12 +2399,10 @@ AFRAME.registerComponent('estacion-codigo', {
     this.posInicialAgarre = new THREE.Vector3();
     this.slotCercano = -1;
 
-    // Estado de transicion animada Fase 1 <-> Fase 2 (90Hz nativo)
     this.animandoFase = false;
     this.faseDestino = 1;
     this.progresoFase = 0;
 
-    // Vectores temporales reutilizables
     this.planoMundo = new THREE.Plane();
     this.normalPlano = new THREE.Vector3();
     this.puntoPlano = new THREE.Vector3();
@@ -2256,7 +2426,6 @@ AFRAME.registerComponent('estacion-codigo', {
       else this.panelTablero.addEventListener('object3dset', aplicarTablero);
     }
 
-    // Configurar los 4 bloques arrastrables de palabras clave
     const posCasaX = [-0.88, -0.30, 0.30, 0.88];
     for (let i = 0; i < 4; i++) {
       const el = this.el.querySelector('#bloque-codigo-' + i);
@@ -2279,7 +2448,6 @@ AFRAME.registerComponent('estacion-codigo', {
       });
     }
 
-    // Boton COMPILAR
     const btnCompilar = this.el.querySelector('#btn-compilar');
     if (btnCompilar) {
       window.MotorVR.registrarAccion(btnCompilar, () => {
@@ -2295,7 +2463,6 @@ AFRAME.registerComponent('estacion-codigo', {
       });
     }
 
-    // Boton LIMPIAR BLOQUES
     const btnLimpiar = this.el.querySelector('#btn-limpiar-codigo');
     if (btnLimpiar) {
       window.MotorVR.registrarAccion(btnLimpiar, () => {
@@ -2304,7 +2471,6 @@ AFRAME.registerComponent('estacion-codigo', {
       });
     }
 
-    // Listeners globales para soltar con gatillo (Quest) o raton (PC)
     this.onSoltarGlobal = () => {
       if (!this.bloqueEnMano) return;
       const dt = performance.now() - this.tiempoAgarre;
@@ -2346,7 +2512,6 @@ AFRAME.registerComponent('estacion-codigo', {
     }
   },
 
-  // Oculta o muestra de inmediato los bloques flotantes y los espacios [ ? ]
   ocultarBloquesFlotantes: function (ocultar) {
     if (ocultar) {
       this.cancelarAgarre();
@@ -2545,7 +2710,6 @@ AFRAME.registerComponent('estacion-codigo', {
     this.resultadosSlots = [null, null];
     this.slotCercano = -1;
 
-    // Mostrar nuevamente los bloques limpios en la bandeja inferior para el nuevo nivel
     this.bloques.forEach((b, idx) => {
       b.palabra = nivel.bloques[idx] || '';
       b.slotActual = -1;
@@ -2579,7 +2743,6 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.lineWidth = 10;
     ctx.strokeRect(8, 8, W - 16, H - 16);
 
-    // Encabezado
     ctx.fillStyle = p.head;
     ctx.fillRect(14, 14, W - 28, 72);
     ctx.fillStyle = '#7dd3fc';
@@ -2587,12 +2750,10 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.textAlign = 'left';
     ctx.fillText(this.nivel.titulo, 28, 59);
 
-    // Vidas en encabezado
     for (let v = 0; v < window.RetoSoftware.vidasMaxSeccion; v++) {
       window.HudPuntajeVR.dibujarCorazon(ctx, 738 + v * 36, 51, 15, v < window.RetoSoftware.vidasSeccion);
     }
 
-    // Puntaje en vivo
     rr(ctx, 845, 24, 260, 50, 12);
     ctx.fillStyle = '#0f172a';
     ctx.fill();
@@ -2604,7 +2765,6 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.textAlign = 'center';
     ctx.fillText('PTS: ' + window.RetoSoftware.puntaje + ' / 1000', 975, 58);
 
-    // 10 indicadores de progreso
     for (let i = 0; i < 10; i++) {
       const cx = 1148 + i * 44;
       ctx.beginPath();
@@ -2628,13 +2788,11 @@ AFRAME.registerComponent('estacion-codigo', {
       ctx.fillText(String(i + 1), cx, 56);
     }
 
-    // Consigna
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(this.nivel.consigna, W / 2, 132);
 
-    // Panel editor de codigo
     rr(ctx, 44, 156, W - 88, 492, 18);
     ctx.fillStyle = p.editor;
     ctx.fill();
@@ -2642,7 +2800,6 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.lineWidth = 4;
     ctx.stroke();
 
-    // Barra decorativa del editor
     ctx.fillStyle = 'rgba(255,255,255,0.08)';
     ctx.fillRect(46, 158, W - 92, 42);
     ['#ef4444', '#facc15', '#22c55e'].forEach((c, idx) => {
@@ -2656,7 +2813,6 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.textAlign = 'left';
     ctx.fillText('main.js  —  EDITOR INTERACTIVO VR', 170, 187);
 
-    // Renderizar lineas de codigo y calcular coordenadas exactas 3D de cada hueco [ ? ]
     const lineas = this.nivel.lineas;
     const slotW = 248;
     const slotH = 74;
@@ -2715,7 +2871,6 @@ AFRAME.registerComponent('estacion-codigo', {
       });
     });
 
-    // Barra inferior de mensajes
     rr(ctx, 44, 666, W - 88, 66, 12);
     ctx.fillStyle = p.barra;
     ctx.fill();
@@ -2728,7 +2883,6 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.textAlign = 'center';
     ctx.fillText(window.RetoSoftware.mensajeConsola, W / 2, 708);
 
-    // Cartel de COLAPSO o de ¡FELICIDADES!
     if (window.RetoSoftware.mostrandoColapso) {
       window.RetoSoftware.dibujarCartelColapso(ctx, W, H);
     } else if (window.RetoSoftware.mostrandoFelicidades || window.RetoSoftware.completado) {
@@ -2739,7 +2893,6 @@ AFRAME.registerComponent('estacion-codigo', {
   },
 
   tick: function (tiempo, delta) {
-    // 1. Animacion suave de transicion Fase 1 -> Fase 2 (90Hz WebXR)
     if (this.animandoFase) {
       const paso = Math.min(delta, 50) / 550;
       this.progresoFase = this.faseDestino === 2
@@ -2772,7 +2925,6 @@ AFRAME.registerComponent('estacion-codigo', {
       }
     }
 
-    // 2. Arrastre en tiempo real siguiendo el rayo del control VR o raton PC
     if (!this.bloqueEnMano || !this.controlActivo) return;
     const rcComp = this.controlActivo.components && this.controlActivo.components.raycaster;
     if (!rcComp || !rcComp.raycaster) return;
@@ -2850,7 +3002,7 @@ AFRAME.registerComponent('textura-cuadricula', {
   }
 });
 
-// 12. Pantallas perimetrales HUD (ERROR 404/500/403 parpadeante + Pantalla dedicada de PISTA/RECOMENDACION)
+// 12. Pantallas perimetrales HUD (ERROR 404/500/403 parpadeante + Pantalla dedicada de PISTA)
 AFRAME.registerComponent('pantalla-hud', {
   schema: { tipo: { type: 'string', default: 'codigo' } },
 
@@ -3172,7 +3324,7 @@ AFRAME.registerComponent('pantalla-hud', {
         '[00:01.48] NET   >> Handshake port 8080 TLS 1.3 established',
         '[00:02.02] GPU   >> WebXR render target 90Hz locked',
         '[00:02.39] CORE  >> Loading 10-level programming challenge',
-        '[00:03.11] SCORE >> Persistent HUD + 3 section lives ready',
+        '[00:03.11] SCORE >> Minimalist HUD + Medals active',
         '[00:03.85] SEC   >> Alert & recommendation HUD online',
         '[00:04.90] SYS   >> Ready for user input...'
       ];
@@ -3247,9 +3399,9 @@ AFRAME.registerComponent('gabinete-lab', {
   }
 });
 
-// Inicializar HUD permanente apenas cargue la escena principal
 window.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
+    if (window.MedallasVR) window.MedallasVR.cargarPNGs();
     if (window.HudPuntajeVR) window.HudPuntajeVR.inicializar();
   }, 300);
 });

@@ -126,16 +126,21 @@
 
 <!-- ================= CONTROLES FIJOS DE SALA (SIEMPRE VISIBLES EN FASE 1 Y FASE 2) ================= -->
 <a-entity position="-1.92 1.15 -0.85" rotation="0 34 0">
-    <a-box position="0 0 -0.03" width="0.96" height="0.62" depth="0.04" color="#0f172a"></a-box>
-    <a-text value="CONTROL DE SALA" align="center" position="0 0.23 0.01" color="#94a3b8" width="1.5"></a-text>
+    <a-box position="0 0 -0.03" width="0.96" height="0.82" depth="0.04" color="#0f172a"></a-box>
+    <a-text value="CONTROL DE SALA" align="center" position="0 0.33 0.01" color="#94a3b8" width="1.5"></a-text>
 
     <a-box class="interactuable" boton-hover boton-reiniciar
-           position="0 0.07 0.02" width="0.82" height="0.16" depth="0.05" color="#0284c7">
+           position="0 0.16 0.02" width="0.82" height="0.15" depth="0.05" color="#0284c7">
         <a-text value="Reiniciar Reto" align="center" position="0 0 0.03" color="#ffffff" width="1.7"></a-text>
     </a-box>
 
+    <a-box class="interactuable" boton-hover boton-reset-puntaje
+           position="0 -0.04 0.02" width="0.82" height="0.15" depth="0.05" color="#d97706">
+        <a-text value="Reiniciar Puntaje" align="center" position="0 0 0.03" color="#ffffff" width="1.7"></a-text>
+    </a-box>
+
     <a-box class="interactuable" boton-hover
-           position="0 -0.15 0.02" width="0.82" height="0.16" depth="0.05" color="#dc2626"
+           position="0 -0.24 0.02" width="0.82" height="0.15" depth="0.05" color="#dc2626"
            ir-a-escena="archivo: escenas/lobby.html; colorLuz: #ffffff; intensidadLuz: 0.82; intensidadDir: 0.52; spawnX: 0; spawnZ: 1.45">
         <a-text value="Volver al Lobby" align="center" position="0 0 0.03" color="#ffffff" width="1.7"></a-text>
     </a-box>
