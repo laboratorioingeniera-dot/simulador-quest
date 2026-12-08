@@ -144,3 +144,22 @@
         <a-text value="Volver al Lobby" align="center" position="0 0 0.03" color="#ffffff" width="1.7"></a-text>
     </a-box>
 </a-entity>
+
+<!-- ================= FASE 3: PANTALLA GIGANTE DE CONEXIONES (NIVELES 7 AL 10) ================= -->
+<a-entity id="estacion-conexiones" estacion-conexiones position="0 0.65 -2.1" scale="0.01 0.01 0.01" visible="false">
+  <a-box position="0 0.14 -0.04" width="2.84" height="1.40" depth="0.06" color="#0f172a"></a-box>
+  <a-plane id="tablero-conexiones" position="0 0.14 0" width="2.76" height="1.32" material="shader: flat"></a-plane>
+
+  <a-text value="TOCA UN NODO DE ORIGEN Y LUEGO EL DESTINO PARA TRAZAR EL CABLE"
+          align="center" color="#7dd3fc" position="0 0.93 0.03" width="2.60"></a-text>
+
+  <a-box id="btn-verificar-conexiones" class="ctrl-fase3" boton-hover
+         position="-0.45 -0.71 0.03" width="0.78" height="0.18" depth="0.05" color="#16a34a">
+    <a-text value="VERIFICAR" align="center" color="#ffffff" position="0 0 0.035" width="1.9"></a-text>
+  </a-box>
+
+  <a-box id="btn-limpiar-conexiones" class="ctrl-fase3" boton-hover
+         position="0.45 -0.71 0.03" width="0.78" height="0.18" depth="0.05" color="#dc2626">
+    <a-text value="BORRAR CABLES" align="center" color="#ffffff" position="0 0 0.035" width="1.75"></a-text>
+  </a-box>
+</a-entity>

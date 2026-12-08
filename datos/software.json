@@ -2,233 +2,138 @@
   {
     "fase": 1,
     "tipo": "diagrama",
-    "titulo": "NIVEL 1 DE 10  •  DIAGRAMA DE FLUJO (LUZ AUTOMÁTICA)",
-    "consigna": "El sensor detecta que el cuarto ESTÁ OSCURO. ¿Qué debe ir en el cuadro AMARILLO?",
-    "pista": "Sigue la flecha verde del \"SÍ\": si el cuarto está oscuro, necesitamos iluminarlo encendiendo la luz.",
+    "titulo": "NIVEL 1 / 10  —  FASE 1: DIAGRAMA DE FLUJO",
+    "consigna": "Si la habitación está oscura, ¿qué acción debe ir en el cuadro amarillo?",
+    "pista": "Sigue la flecha verde del SÍ: cuando está oscuro, el sistema debe iluminar el lugar.",
     "opciones": [
       {
+        "textoBoton": "A: Encender la luz",
         "textoPantalla": "Encender la luz",
-        "textoBoton": "A) Encender la luz",
         "valor": "Encender la luz",
         "correcto": true,
-        "ok": "Si el cuarto está oscuro, el sistema enciende la luz automáticamente."
+        "ok": "¡Correcto! Si está oscuro (SÍ), el flujo debe encender la luz automáticamente."
       },
       {
-        "textoPantalla": "Apagar el Wi-Fi",
-        "textoBoton": "B) Apagar el Wi-Fi",
-        "valor": "Apagar el Wi-Fi",
+        "textoBoton": "B: Apagar el interruptor",
+        "textoPantalla": "Apagar el interruptor",
+        "valor": "Apagar el interruptor",
         "correcto": false,
-        "error": "ERROR 404: Apagar el Wi-Fi no ilumina el cuarto. Mira la pantalla de PISTA a tu derecha."
+        "error": "ERROR: Si ya está oscuro, apagar el interruptor no resuelve el problema."
       },
       {
-        "textoPantalla": "Cerrar la ventana",
-        "textoBoton": "C) Cerrar la ventana",
-        "valor": "Cerrar la ventana",
+        "textoBoton": "C: Dejar todo igual",
+        "textoPantalla": "Dejar todo igual",
+        "valor": "Dejar todo igual",
         "correcto": false,
-        "error": "ERROR 404: Cerrar la ventana no enciende la luz. Mira la pantalla de PISTA a tu derecha."
+        "error": "ERROR: Si se cumple la condición SÍ, debe ejecutarse una acción diferente al NO."
       }
     ]
   },
   {
     "fase": 1,
     "tipo": "bloques-if",
-    "titulo": "NIVEL 2 DE 10  •  REGLA \"SI\" (IF)  —  BATERÍA DEL CELULAR",
-    "consigna": "Completa la acción: SI la batería baja de 20%, ¿qué debe hacer el celular?",
-    "pista": "Cuando queda poca batería (< 20%), el sistema debe alertar al usuario para que conecte el cargador.",
+    "titulo": "NIVEL 2 / 10  —  FASE 1: CONDICIONAL (IF)",
+    "consigna": "Completa la acción que debe ejecutarse cuando la batería baja del 20%",
+    "pista": "Cuando queda poca batería (< 20%), el programa debe avisar al usuario para que conecte el cargador.",
     "opciones": [
       {
+        "textoBoton": "A: Subir brillo al 100%",
         "textoPantalla": "Subir brillo al 100%",
-        "textoBoton": "A) Subir brillo 100%",
         "valor": "Subir brillo al 100%",
         "correcto": false,
-        "error": "ERROR 500: Subir el brillo gastaría la batería aún más rápido. Revisa la PISTA."
+        "error": "ERROR: Subir el brillo gastaría todavía más batería."
       },
       {
-        "textoPantalla": "Avisar \"Batería baja\"",
-        "textoBoton": "B) Avisar Bateria baja",
-        "valor": "Avisar \"Batería baja\"",
+        "textoBoton": "B: Avisar 'Batería baja'",
+        "textoPantalla": "Avisar 'Batería baja'",
+        "valor": "Avisar 'Batería baja'",
         "correcto": true,
-        "ok": "Así funciona un \"SI (if)\": cuando la condición se cumple, ejecuta la acción."
+        "ok": "¡Excelente! El bloque SI (if) dispara la alerta justo cuando la batería baja del 20%."
       },
       {
-        "textoPantalla": "Borrar las fotos",
-        "textoBoton": "C) Borrar las fotos",
-        "valor": "Borrar las fotos",
+        "textoBoton": "C: Borrar archivos",
+        "textoPantalla": "Borrar archivos",
+        "valor": "Borrar archivos",
         "correcto": false,
-        "error": "ERROR 403: No debemos borrar archivos del usuario por batería baja. Revisa la PISTA."
-      }
-    ]
-  },
-  {
-    "fase": 1,
-    "tipo": "bloques-ifelse",
-    "titulo": "NIVEL 3 DE 10  •  REGLA \"SI / SINO\" (IF / ELSE)  —  PUERTA CON CLAVE",
-    "consigna": "Si la clave NO es correcta, debe pasar lo de abajo. ¿Qué palabra falta en el cuadro AMARILLO?",
-    "pista": "En programación, la palabra clave que define el camino alternativo cuando el \"SI\" falla es \"SINO (else)\".",
-    "opciones": [
-      {
-        "textoPantalla": "SINO (else)",
-        "textoBoton": "A) SINO (else)",
-        "valor": "SINO (else)",
-        "correcto": true,
-        "ok": "\"SINO (else)\" indica exactamente qué hacer cuando la condición NO se cumple."
-      },
-      {
-        "textoPantalla": "INICIO",
-        "textoBoton": "B) INICIO",
-        "valor": "INICIO",
-        "correcto": false,
-        "error": "ERROR 404: \"INICIO\" solo va al principio del programa. Mira la pantalla de PISTA."
-      },
-      {
-        "textoPantalla": "APAGAR",
-        "textoBoton": "C) APAGAR",
-        "valor": "APAGAR",
-        "correcto": false,
-        "error": "ERROR 500: \"APAGAR\" no sirve para elegir el camino alternativo. Mira la PISTA."
+        "error": "ERROR: Quedarse sin batería nunca debe eliminar los archivos del usuario."
       }
     ]
   },
   {
     "fase": 1,
     "tipo": "bloques-bucle",
-    "titulo": "NIVEL 4 DE 10  •  BUCLE \"REPETIR\" (FOR)  —  RIEGO AUTOMÁTICO",
-    "consigna": "El robot debe regar 5 plantas seguidas sin copiar el código 5 veces. ¿Qué bloque va arriba?",
-    "pista": "Busca la instrucción que permite repetir la misma acción exactamente 5 veces en un ciclo.",
+    "titulo": "NIVEL 3 / 10  —  FASE 1: BUCLES (REPETIR)",
+    "consigna": "El robot debe regar 5 plantas seguidas. ¿Qué bloque debe ir arriba?",
+    "pista": "Necesitas un ciclo que repita la misma instrucción exactamente 5 veces.",
     "opciones": [
       {
-        "textoPantalla": "DETENER (stop)",
-        "textoBoton": "A) DETENER (stop)",
-        "valor": "DETENER (stop)",
-        "correcto": false,
-        "error": "ERROR 403: \"DETENER\" frenaría al robot antes de regar. Mira la pantalla de PISTA."
-      },
-      {
-        "textoPantalla": "REPETIR 5 veces",
-        "textoBoton": "B) REPETIR 5 veces",
-        "valor": "REPETIR 5 veces",
+        "textoBoton": "A: REPETIR 5 VECES",
+        "textoPantalla": "REPETIR 5 VECES",
+        "valor": "REPETIR 5 VECES",
         "correcto": true,
-        "ok": "Un bucle REPETIR (for) ejecuta la misma acción varias veces automáticamente."
+        "ok": "¡Muy bien! Con un bucle evitas escribir 5 veces la misma instrucción."
       },
       {
-        "textoPantalla": "BORRAR planta",
-        "textoBoton": "C) BORRAR planta",
-        "valor": "BORRAR planta",
+        "textoBoton": "B: DETENER ROBOT",
+        "textoPantalla": "DETENER ROBOT",
+        "valor": "DETENER ROBOT",
         "correcto": false,
-        "error": "ERROR 404: No queremos borrar nada, sino repetir el riego. Revisa la PISTA."
-      }
-    ]
-  },
-  {
-    "fase": 1,
-    "tipo": "bloques-variable",
-    "titulo": "NIVEL 5 DE 10  •  VARIABLES  —  PUNTAJE DEL VIDEOJUEGO",
-    "consigna": "El jugador tiene 10 puntos y atrapa una moneda de +5. ¿Cuánto vale la variable \"puntos\" ahora?",
-    "pista": "La instrucción \"puntos = puntos + 5\" suma 5 al valor anterior (10). Calcula 10 + 5.",
-    "opciones": [
-      {
-        "textoPantalla": "puntos = 5",
-        "textoBoton": "A) puntos = 5",
-        "valor": "puntos = 5",
-        "correcto": false,
-        "error": "ERROR 500: 5 es solo la moneda; súmala a los 10 puntos iniciales. Mira la PISTA."
+        "error": "ERROR: Detener el robot impediría regar las plantas."
       },
       {
-        "textoPantalla": "puntos = 10",
-        "textoBoton": "B) puntos = 10",
-        "valor": "puntos = 10",
+        "textoBoton": "C: ESPERAR 1 HORA",
+        "textoPantalla": "ESPERAR 1 HORA",
+        "valor": "ESPERAR 1 HORA",
         "correcto": false,
-        "error": "ERROR 404: Si sigue en 10, no se sumó la moneda nueva. Mira la PISTA."
-      },
-      {
-        "textoPantalla": "puntos = 15",
-        "textoBoton": "C) puntos = 15",
-        "valor": "puntos = 15",
-        "correcto": true,
-        "ok": "¡FASE 1 COMPLETADA! Ahora la mesa desaparecerá para programar con bloques de código."
+        "error": "ERROR: Esperar no repite la acción sobre las 5 plantas."
       }
     ]
   },
   {
     "fase": 2,
     "tipo": "codigo",
-    "titulo": "NIVEL 6 DE 10  •  CÓDIGO CONDICIONAL (SEMÁFORO)",
-    "consigna": "Mueve las palabras clave a los espacios [ ? ] y pulsa COMPILAR para validar.",
-    "pista": "Coloca \"if\" al inicio para evaluar si la luz es verde, y \"else\" para el camino contrario (detener el auto).",
-    "bloques": ["if", "else", "while", "print"],
-    "esperado": ["if", "else"],
+    "titulo": "NIVEL 4 / 10  —  FASE 2: CÓDIGO (IF / ELSE)",
+    "consigna": "Arrastra las palabras clave para validar si el usuario es mayor de edad",
+    "pista": "Usa 'if' para evaluar la condición principal y 'else' para el camino contrario.",
     "lineas": [
-      [{ "slot": 0 }, { "txt": " (luz == \"verde\") {" }],
-      [{ "txt": "    avanzarAuto();" }],
+      [{ "slot": 0 }, { "txt": " (edad >= 18) {" }],
+      [{ "txt": "  console.log('Acceso permitido');" }],
       [{ "txt": "} " }, { "slot": 1 }, { "txt": " {" }],
-      [{ "txt": "    detenerAuto();" }],
-      [{ "txt": "}" }]
+      [{ "txt": "  console.log('Acceso denegado');" }]
     ],
-    "ok": "¡Excelente! \"if\" evalúa la condición y \"else\" ejecuta la alternativa cuando no se cumple."
+    "bloques": ["if", "else", "for", "while"],
+    "esperado": ["if", "else"],
+    "ok": "¡Perfecto! 'if' comprueba la edad y 'else' maneja el caso contrario."
   },
   {
     "fase": 2,
     "tipo": "codigo",
-    "titulo": "NIVEL 7 DE 10  •  BUCLE FOR Y SALIDA EN PANTALLA",
-    "consigna": "Completa el ciclo que cuenta del 1 al 5 e imprime cada número. Luego pulsa COMPILAR.",
-    "pista": "Un ciclo con contador (i = 1; i <= 5; i++) comienza con \"for\", y \"print\" muestra el valor en pantalla.",
-    "bloques": ["for", "print", "else", "return"],
-    "esperado": ["for", "print"],
+    "titulo": "NIVEL 5 / 10  —  FASE 2: CÓDIGO (VARIABLE Y BUCLE)",
+    "consigna": "Declara la variable total y completa el ciclo para sumar del 1 al 5",
+    "pista": "Primero crea la variable con 'let' y luego abre el bucle con 'for'.",
     "lineas": [
-      [{ "slot": 0 }, { "txt": " (int i = 1; i <= 5; i++) {" }],
-      [{ "txt": "    " }, { "slot": 1 }, { "txt": "(i);" }],
+      [{ "slot": 0 }, { "txt": " total = 0;" }],
+      [{ "slot": 1 }, { "txt": " (i = 1; i <= 5; i++) {" }],
+      [{ "txt": "  total = total + i;" }],
       [{ "txt": "}" }]
     ],
-    "ok": "¡Compilación exitosa! El bucle \"for\" repite 5 veces e imprime cada número con \"print\"."
+    "bloques": ["let", "for", "if", "return"],
+    "esperado": ["let", "for"],
+    "ok": "¡Genial! Declaraste la variable con 'let' y repetiste la suma con 'for'."
   },
   {
     "fase": 2,
     "tipo": "codigo",
-    "titulo": "NIVEL 8 DE 10  •  BUCLE WHILE Y DETENCIÓN DE ALARMA",
-    "consigna": "Repite mientras la alarma esté activa y sal del bucle al pulsar el botón. Luego pulsa COMPILAR.",
-    "pista": "Usa \"while\" (mientras) arriba para mantener el ciclo activo, y \"break\" adentro para romperlo al apagar.",
-    "bloques": ["while", "break", "int", "else"],
-    "esperado": ["while", "break"],
-    "lineas": [
-      [{ "slot": 0 }, { "txt": " (alarmaActiva == true) {" }],
-      [{ "txt": "    if (botonApagar) {" }],
-      [{ "txt": "        " }, { "slot": 1 }, { "txt": ";" }],
-      [{ "txt": "    }" }],
-      [{ "txt": "}" }]
-    ],
-    "ok": "¡Muy bien! \"while\" mantiene el ciclo corriendo y \"break\" lo detiene de inmediato."
-  },
-  {
-    "fase": 2,
-    "tipo": "codigo",
-    "titulo": "NIVEL 9 DE 10  •  FUNCIONES Y RETORNO DE RESULTADOS",
-    "consigna": "Declara la función sumar(a, b) y devuelve el total calculado. Luego pulsa COMPILAR.",
-    "pista": "Para crear una función usa \"function\" en la primera línea, y usa \"return\" al final para devolver el total.",
-    "bloques": ["function", "return", "for", "if"],
-    "esperado": ["function", "return"],
+    "titulo": "NIVEL 6 / 10  —  FASE 2: CÓDIGO (FUNCIONES)",
+    "consigna": "Completa la función para que sume dos números y devuelva el resultado",
+    "pista": "Una función inicia con 'function' y entrega su salida con 'return'.",
     "lineas": [
       [{ "slot": 0 }, { "txt": " sumar(a, b) {" }],
-      [{ "txt": "    let total = a + b;" }],
-      [{ "txt": "    " }, { "slot": 1 }, { "txt": " total;" }],
+      [{ "txt": "  " }, { "slot": 1 }, { "txt": " a + b;" }],
       [{ "txt": "}" }]
     ],
-    "ok": "¡Perfecto! \"function\" crea un bloque reutilizable y \"return\" entrega el resultado."
-  },
-  {
-    "fase": 2,
-    "tipo": "codigo",
-    "titulo": "NIVEL 10 DE 10  •  CLIMATIZADOR INTELIGENTE (FINAL)",
-    "consigna": "Evalúa si hace calor (> 30°C) y, si no, evalúa si hace frío (< 15°C). Luego pulsa COMPILAR.",
-    "pista": "La primera condición siempre usa \"if\", y para evaluar una segunda condición distinta se usa \"else if\".",
-    "bloques": ["if", "else if", "break", "return"],
-    "esperado": ["if", "else if"],
-    "lineas": [
-      [{ "slot": 0 }, { "txt": " (temp > 30) {" }],
-      [{ "txt": "    encenderAire();" }],
-      [{ "txt": "} " }, { "slot": 1 }, { "txt": " (temp < 15) {" }],
-      [{ "txt": "    encenderCalefaccion();" }],
-      [{ "txt": "}" }]
-    ],
-    "ok": "¡COMPILACIÓN FINAL PERFECTA! Dominaste lógica visual y palabras clave de programación."
+    "bloques": ["function", "return", "const", "else"],
+    "esperado": ["function", "return"],
+    "ok": "¡Excelente! Dominas cómo definir una función y devolver su resultado."
   }
 ]

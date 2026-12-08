@@ -1,7 +1,8 @@
-// ================= CONTROLADOR DE SOFTWARE: 10 NIVELES (2 FASES) + VIDAS POR SECCION =================
+// ================= CONTROLADOR DE SOFTWARE: 10 NIVELES (3 FASES) + 5 VIDAS POR SECCION =================
 window.RetoSoftware = {
   pantallaComp: null,
   estacionComp: null,
+  conexionesComp: null,
   nivelActual: 0,
   faseActual: 1,
   puntaje: 0,
@@ -31,6 +32,11 @@ window.RetoSoftware = {
     return nivel ? nivel.pista : 'Revisa la pregunta con calma y vuelve a intentarlo.';
   },
 
+  obtenerInicioFase: function (fase) {
+    const idx = this.niveles.findIndex((n) => n.fase === fase);
+    return idx >= 0 ? idx : 0;
+  },
+
   limpiar: function () {
     if (this.timerSiguiente) {
       clearTimeout(this.timerSiguiente);
@@ -38,18 +44,24 @@ window.RetoSoftware = {
     }
     this.pantallaComp = null;
     this.estacionComp = null;
+    this.conexionesComp = null;
   },
 
   iniciar: async function (componentePantalla) {
     this.pantallaComp = componentePantalla;
     if (!this.niveles || this.niveles.length === 0) {
       try {
-        const datos = await window.MotorVR.cargarDatosArea('software');
+        const [datosBase, datosConexiones] = await Promise.all([
+          window.MotorVR.cargarDatosArea('software'),
+          window.MotorVR.cargarDatosArea('software-conexiones')
+        ]);
         if (this.pantallaComp !== componentePantalla) return;
-        this.niveles = Array.isArray(datos) ? datos : [];
+        const parte1 = Array.isArray(datosBase) ? datosBase : [];
+        const parte2 = Array.isArray(datosConexiones) ? datosConexiones : [];
+        this.niveles = parte1.concat(parte2);
       } catch (err) {
-        console.error('Error cargando datos/software.json:', err);
-        this.mensajeConsola = 'ERROR: No se pudo cargar datos/software.json';
+        console.error('Error cargando JSON de software:', err);
+        this.mensajeConsola = 'ERROR: No se pudieron cargar los archivos JSON de Software';
         return;
       }
     }
@@ -60,6 +72,16 @@ window.RetoSoftware = {
     this.estacionComp = componenteEstacion;
     if (this.faseActual === 2 && this.niveles[this.nivelActual]) {
       this.estacionComp.cargarNivelCodigo(this.niveles[this.nivelActual]);
+    }
+  },
+
+  registrarConexiones: function (componenteConexiones) {
+    this.conexionesComp = componenteConexiones;
+    if (this.faseActual === 3 && this.niveles[this.nivelActual]) {
+      this.conexionesComp.mostrar(true, true);
+      this.conexionesComp.cargarNivel(this.niveles[this.nivelActual]);
+    } else {
+      this.conexionesComp.mostrar(false, true);
     }
   },
 
@@ -85,6 +107,9 @@ window.RetoSoftware = {
     this.mostrandoColapso = false;
     this.mensajeFelicidades = '';
 
+    if (this.conexionesComp) {
+      this.conexionesComp.mostrar(false, true);
+    }
     if (this.estacionComp) {
       this.estacionComp.mostrarFase(1, true);
     }
@@ -99,7 +124,7 @@ window.RetoSoftware = {
     const cambioFase = this.faseActual !== nivel.fase;
     this.faseActual = nivel.fase;
 
-    if (cambioFase && nivel.fase === 2) {
+    if (cambioFase) {
       this.puntajeInicioSeccion = this.puntaje;
       this.vidasSeccion = this.vidasMaxSeccion;
     }
@@ -115,6 +140,9 @@ window.RetoSoftware = {
 
     if (nivel.fase === 1) {
       this.mensajeConsola = 'PASO 1: Mira el cuadro AMARILLO [ ? ]   |   PASO 2: Pulsa A, B o C en la consola';
+      if (this.conexionesComp) this.conexionesComp.mostrar(false, true);
+      if (this.estacionComp && cambioFase) this.estacionComp.mostrarFase(1, true);
+
       const aplicarBotones = () => {
         nivel.opciones.forEach((op, idx) => {
           const lbl = document.querySelector('#lbl-opt-' + idx);
@@ -125,13 +153,29 @@ window.RetoSoftware = {
       };
       aplicarBotones();
       setTimeout(aplicarBotones, 150);
-    } else {
+    } else if (nivel.fase === 2) {
       this.mensajeConsola = 'Arrastra las palabras clave a los espacios [ ? ] y pulsa COMPILAR';
+      if (this.conexionesComp) this.conexionesComp.mostrar(false, true);
       if (this.estacionComp) {
         if (cambioFase) {
           this.estacionComp.mostrarFase(2, false);
         }
         this.estacionComp.cargarNivelCodigo(nivel);
+      }
+    } else if (nivel.fase === 3) {
+      this.mensajeConsola = nivel.modo === 'emparejar'
+        ? 'Toca una tarjeta de la izquierda y conéctala con su pareja a la derecha'
+        : 'Toca el bloque INICIO y conecta la ruta paso a paso hasta el final';
+      if (this.estacionComp) {
+        this.estacionComp.ocultarParaFase3();
+      }
+      if (this.conexionesComp) {
+        if (cambioFase) {
+          this.conexionesComp.mostrar(true, false);
+        } else {
+          this.conexionesComp.mostrar(true, true);
+        }
+        this.conexionesComp.cargarNivel(nivel);
       }
     }
 
@@ -164,8 +208,11 @@ window.RetoSoftware = {
     if (this.faseActual === 2 && this.estacionComp) {
       this.estacionComp.ocultarBloquesFlotantes(true);
     }
+    if (this.faseActual === 3 && this.conexionesComp) {
+      this.conexionesComp.ocultarHitboxes(true);
+    }
 
-    const nivelReinicio = this.faseActual === 1 ? 0 : 5;
+    const nivelReinicio = this.obtenerInicioFase(this.faseActual);
     this.mensajeConsola = '⚠  SIN VIDAS EN LA FASE ' + this.faseActual + ': Reiniciando sección desde el Nivel ' + (nivelReinicio + 1) + '...';
     window.MotorVR.reproducirSonido('colapso');
     this.activarAlarmaError();
@@ -177,7 +224,7 @@ window.RetoSoftware = {
       }
       this.vidasSeccion = this.vidasMaxSeccion;
       this.mostrandoColapso = false;
-      if (this.pantallaComp || this.estacionComp) {
+      if (this.pantallaComp || this.estacionComp || this.conexionesComp) {
         this.cargarNivel(nivelReinicio);
       }
     }, 3400);
@@ -210,6 +257,9 @@ window.RetoSoftware = {
     if (this.faseActual === 2 && this.estacionComp) {
       this.estacionComp.ocultarBloquesFlotantes(true);
     }
+    if (this.faseActual === 3 && this.conexionesComp) {
+      this.conexionesComp.ocultarHitboxes(true);
+    }
 
     const pts = this.intentosNivel === 0 ? 100 : (this.intentosNivel === 1 ? 50 : 20);
     this.puntaje += pts;
@@ -225,17 +275,24 @@ window.RetoSoftware = {
 
     if (!esUltimo) {
       const siguiente = this.nivelActual + 1;
-      const cambiaAFase2 = this.niveles[siguiente].fase === 2 && this.faseActual === 1;
-      this.mensajeConsola = cambiaAFase2
-        ? '★ ¡FELICIDADES! (+' + pts + ' pts)  Ocultando mesa central y abriendo Módulo de Código...'
-        : '★ ¡FELICIDADES! (+' + pts + ' pts)  Cargando Nivel ' + (siguiente + 1) + ' de 10...';
+      const sigFase = this.niveles[siguiente].fase;
+      const cambiaFase = sigFase !== this.faseActual;
+
+      if (cambiaFase && sigFase === 2) {
+        this.mensajeConsola = '★ ¡FELICIDADES! (+' + pts + ' pts)  Ocultando mesa y abriendo Módulo de Código...';
+      } else if (cambiaFase && sigFase === 3) {
+        this.mensajeConsola = '★ ¡FELICIDADES! (+' + pts + ' pts)  Abriendo Pantalla Gigante de Conexiones...';
+      } else {
+        this.mensajeConsola = '★ ¡FELICIDADES! (+' + pts + ' pts)  Cargando Nivel ' + (siguiente + 1) + ' de ' + this.niveles.length + '...';
+      }
+
       window.MotorVR.aplicarEstadoSala('exito');
 
       this.timerSiguiente = setTimeout(() => {
-        if (this.pantallaComp || this.estacionComp) {
+        if (this.pantallaComp || this.estacionComp || this.conexionesComp) {
           this.cargarNivel(siguiente);
         }
-      }, cambiaAFase2 ? 2900 : 2500);
+      }, cambiaFase ? 2900 : 2400);
     } else {
       this.completado = true;
       const medalla = window.SistemaPuntaje.calcularMedalla(this.puntaje, 1000, true);
@@ -357,29 +414,29 @@ window.RetoSoftware = {
     ctx.fillRect(14, 14, W - 28, 66);
 
     ctx.fillStyle = p.tituloColor;
-    ctx.font = 'bold 26px sans-serif';
+    ctx.font = 'bold 24px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(nivel.titulo, 32, 56);
+    ctx.fillText(nivel.titulo, 30, 56, 990);
 
     for (let v = 0; v < this.vidasMaxSeccion; v++) {
-      window.HudPuntajeVR.dibujarCorazon(ctx, 954 + v * 38, 49, 15, v < this.vidasSeccion);
+      window.HudPuntajeVR.dibujarCorazon(ctx, 1065 + v * 36, 49, 14, v < this.vidasSeccion);
     }
 
-    this.rectRedondeado(ctx, 1140, 22, 270, 50, 12);
+    this.rectRedondeado(ctx, 1246, 22, 240, 50, 12);
     ctx.fillStyle = '#0f172a';
     ctx.fill();
     ctx.strokeStyle = '#facc15';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 25px monospace';
+    ctx.font = 'bold 23px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('PTS: ' + this.puntaje + ' / 1000', 1275, 56);
+    ctx.fillText('PTS: ' + this.puntaje + ' / 1000', 1366, 55, 220);
 
     for (let i = 0; i < 10; i++) {
-      const cx = 1455 + i * 46;
+      const cx = 1520 + i * 40;
       ctx.beginPath();
-      ctx.arc(cx, 47, 15, 0, Math.PI * 2);
+      ctx.arc(cx, 47, 14, 0, Math.PI * 2);
       if (i < this.nivelActual || (i === this.nivelActual && this.mostrandoFelicidades)) {
         ctx.fillStyle = '#22c55e';
         ctx.fill();
@@ -394,15 +451,15 @@ window.RetoSoftware = {
         ctx.stroke();
       }
       ctx.fillStyle = (i === this.nivelActual && !this.mostrandoFelicidades) ? '#000000' : '#ffffff';
-      ctx.font = 'bold 17px sans-serif';
+      ctx.font = 'bold 16px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(String(i + 1), cx, 53);
     }
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 32px sans-serif';
+    ctx.font = 'bold 31px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(nivel.consigna, W / 2, 126);
+    ctx.fillText(nivel.consigna, W / 2, 126, W - 90);
 
     this.rectRedondeado(ctx, 36, 148, 1284, 456, 18);
     ctx.fillStyle = p.panel;
@@ -433,11 +490,11 @@ window.RetoSoftware = {
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 26px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('OPCIONES PARA EL [ ? ]', 1618, 194);
+    ctx.fillText('OPCIONES PARA EL [ ? ]', 1618, 194, 490);
 
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '21px sans-serif';
-    ctx.fillText('Pulsa el botón del mismo color en la consola', 1618, 224);
+    ctx.fillText('Pulsa el botón del mismo color en la consola', 1618, 224, 490);
 
     nivel.opciones.forEach((op, idx) => {
       const y = 250 + idx * 112;
@@ -461,7 +518,7 @@ window.RetoSoftware = {
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 28px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(op.textoPantalla, 1470, y + 54);
+      ctx.fillText(op.textoPantalla, 1470, y + 54, 370);
     });
 
     this.rectRedondeado(ctx, 36, 618, W - 72, 62, 12);
@@ -473,7 +530,7 @@ window.RetoSoftware = {
     ctx.fillStyle = p.barraTexto;
     ctx.font = 'bold 24px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(this.mensajeConsola, W / 2, 658);
+    ctx.fillText(this.mensajeConsola, W / 2, 658, W - 110);
 
     if (this.mostrandoColapso) {
       this.dibujarCartelColapso(ctx, W, H);
@@ -486,10 +543,10 @@ window.RetoSoftware = {
 
   dibujarCartelColapso: function (ctx, W, H) {
     ctx.fillStyle = 'rgba(30, 4, 4, 0.90)';
-    ctx.fillRect(14, 82, W - 28, H - 96);
+    ctx.fillRect(14, 86, W - 28, H - 100);
 
-    const cardW = Math.min(1420, W - 120);
-    const cardH = Math.min(460, H - 180);
+    const cardW = Math.min(1380, W - 120);
+    const cardH = Math.min(460, H - 170);
     const cardX = (W - cardW) / 2;
     const cardY = (H - cardH) / 2 + 18;
 
@@ -505,24 +562,24 @@ window.RetoSoftware = {
     ctx.fillStyle = '#facc15';
     ctx.fill();
     ctx.fillStyle = '#111827';
-    ctx.font = 'bold 28px sans-serif';
+    ctx.font = 'bold 27px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('⚠   0 VIDAS RESTANTES EN LA FASE ' + this.faseActual + '   ⚠', W / 2, cardY + 62);
+    ctx.fillText('⚠   0 VIDAS RESTANTES EN LA FASE ' + this.faseActual + '   ⚠', W / 2, cardY + 62, badgeW - 40);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 74px sans-serif';
-    ctx.fillText('¡SISTEMA COLAPSADO!', W / 2, cardY + 174);
+    ctx.font = 'bold 68px sans-serif';
+    ctx.fillText('¡SISTEMA COLAPSADO!', W / 2, cardY + 168, cardW - 100);
 
     ctx.fillStyle = '#fecaca';
-    ctx.font = 'bold 30px sans-serif';
-    const nivelInicio = this.faseActual === 1 ? 1 : 6;
+    ctx.font = 'bold 29px sans-serif';
+    const nivelInicio = this.obtenerInicioFase(this.faseActual) + 1;
     window.MotorVR.dibujarTextoMultilinea(
       ctx,
       'Fallaste ' + this.vidasMaxSeccion + ' veces en esta sección. Debes repetir la Fase ' + this.faseActual + ' desde el Nivel ' + nivelInicio + ' con ' + this.vidasMaxSeccion + ' vidas nuevas.',
       W / 2,
-      cardY + 238,
+      cardY + 232,
       cardW - 120,
-      40
+      38
     );
 
     const pieW = Math.min(860, cardW - 100);
@@ -534,16 +591,16 @@ window.RetoSoftware = {
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText('↻   REINICIANDO SECCIÓN AL NIVEL ' + nivelInicio + '...', W / 2, cardY + cardH - 51);
+    ctx.font = 'bold 29px sans-serif';
+    ctx.fillText('↻   REINICIANDO SECCIÓN AL NIVEL ' + nivelInicio + '...', W / 2, cardY + cardH - 51, pieW - 44);
   },
 
   dibujarCartelFelicidades: function (ctx, W, H) {
-    ctx.fillStyle = 'rgba(3, 22, 12, 0.86)';
-    ctx.fillRect(14, 82, W - 28, H - 96);
+    ctx.fillStyle = 'rgba(3, 22, 12, 0.88)';
+    ctx.fillRect(14, 86, W - 28, H - 100);
 
-    const cardW = Math.min(1420, W - 120);
-    const cardH = Math.min(460, H - 180);
+    const cardW = Math.min(1380, W - 120);
+    const cardH = Math.min(460, H - 170);
     const cardX = (W - cardW) / 2;
     const cardY = (H - cardH) / 2 + 18;
 
@@ -554,7 +611,7 @@ window.RetoSoftware = {
     ctx.lineWidth = 10;
     ctx.stroke();
 
-    const badgeW = Math.min(760, cardW - 120);
+    const badgeW = Math.min(820, cardW - 120);
     this.rectRedondeado(ctx, (W - badgeW) / 2, cardY + 26, badgeW, 52, 26);
     ctx.fillStyle = '#15803d';
     ctx.fill();
@@ -562,39 +619,40 @@ window.RetoSoftware = {
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 26px sans-serif';
+    ctx.font = 'bold 25px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(
       this.completado
         ? '★  LABORATORIO DE SOFTWARE COMPLETADO (10 / 10)  ★'
         : '★  NIVEL ' + (this.nivelActual + 1) + ' SUPERADO  •  +' + this.ultimoPuntosGanados + ' PUNTOS  ★',
       W / 2,
-      cardY + 61
+      cardY + 61,
+      badgeW - 40
     );
 
     const medalla = window.SistemaPuntaje.calcularMedalla(this.puntaje, 1000, this.completado);
     if (this.completado) {
-      window.MedallasVR.dibujar(ctx, medalla, cardX + 165, cardY + 218, 86);
-      window.MedallasVR.dibujar(ctx, medalla, cardX + cardW - 165, cardY + 218, 86);
+      window.MedallasVR.dibujar(ctx, medalla, cardX + 145, cardY + 216, 76);
+      window.MedallasVR.dibujar(ctx, medalla, cardX + cardW - 145, cardY + 216, 76);
     }
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 80px sans-serif';
-    ctx.fillText('¡FELICIDADES!', W / 2, cardY + 172);
+    ctx.font = 'bold 72px sans-serif';
+    ctx.fillText('¡FELICIDADES!', W / 2, cardY + 168, this.completado ? (cardW - 440) : (cardW - 120));
 
     ctx.fillStyle = '#dcfce7';
-    ctx.font = 'bold 28px sans-serif';
+    ctx.font = 'bold 27px sans-serif';
     window.MotorVR.dibujarTextoMultilinea(
       ctx,
       this.mensajeFelicidades,
       W / 2,
-      cardY + 232,
-      this.completado ? (cardW - 400) : (cardW - 120),
-      38
+      cardY + 228,
+      this.completado ? (cardW - 440) : (cardW - 140),
+      36
     );
 
-    const pieW = Math.min(920, cardW - 100);
-    this.rectRedondeado(ctx, (W - pieW) / 2, cardY + cardH - 100, pieW, 72, 36);
+    const pieW = Math.min(1080, cardW - 90);
+    this.rectRedondeado(ctx, (W - pieW) / 2, cardY + cardH - 98, pieW, 70, 35);
     ctx.fillStyle = this.completado ? '#ca8a04' : '#16a34a';
     ctx.fill();
     ctx.strokeStyle = '#ffffff';
@@ -602,14 +660,21 @@ window.RetoSoftware = {
     ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px sans-serif';
-    const siguiente = this.nivelActual + 2;
-    const textoPie = this.completado
-      ? 'PUNTAJE FINAL: ' + this.puntaje + ' / 1000  •  MEDALLA DE ' + medalla
-      : (siguiente === 6
-        ? '▶  DESPLEGANDO FASE 2: CÓDIGO INTERACTIVO (' + this.vidasMaxSeccion + ' VIDAS NUEVAS)...'
-        : '▶  Pasando al Nivel ' + siguiente + ' de 10  •  Total: ' + this.puntaje + ' pts');
-    ctx.fillText(textoPie, W / 2, cardY + cardH - 53);
+    ctx.font = 'bold 28px sans-serif';
+    const sigIndice = this.nivelActual + 1;
+    const sigNivel = this.niveles[sigIndice];
+    let textoPie = 'PUNTAJE FINAL: ' + this.puntaje + ' / 1000  •  MEDALLA DE ' + medalla;
+
+    if (!this.completado && sigNivel) {
+      if (sigNivel.fase !== this.faseActual && sigNivel.fase === 2) {
+        textoPie = '▶  DESPLEGANDO FASE 2: CÓDIGO INTERACTIVO (' + this.vidasMaxSeccion + ' VIDAS NUEVAS)...';
+      } else if (sigNivel.fase !== this.faseActual && sigNivel.fase === 3) {
+        textoPie = '▶  DESPLEGANDO FASE 3: CONEXIONES Y PIPELINES (' + this.vidasMaxSeccion + ' VIDAS NUEVAS)...';
+      } else {
+        textoPie = '▶  Pasando al Nivel ' + (sigIndice + 1) + ' de ' + this.niveles.length + '  •  Total: ' + this.puntaje + ' pts';
+      }
+    }
+    ctx.fillText(textoPie, W / 2, cardY + cardH - 53, pieW - 48);
   },
 
   dibujarDiagramaFlujo: function (ctx) {
@@ -645,11 +710,11 @@ window.RetoSoftware = {
     ctx.fillStyle = acertado ? '#16a34a' : '#facc15'; ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.stroke();
     ctx.fillStyle = acertado ? '#ffffff' : '#0f172a';
-    ctx.font = 'bold 31px sans-serif';
-    ctx.fillText(acertado ? '✔  ' + this.respuestaMostrada : '?   AQUÍ VA TU RESPUESTA', 295, 444);
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(acertado ? '✔  ' + this.respuestaMostrada : '?   AQUÍ VA TU RESPUESTA', 295, 444, 404);
     if (!acertado) {
       ctx.fillStyle = '#1e293b'; ctx.font = 'bold 19px sans-serif';
-      ctx.fillText('Elige A, B o C en la consola', 295, 474);
+      ctx.fillText('Elige A, B o C en la consola', 295, 474, 404);
     }
 
     ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 5;
@@ -669,7 +734,7 @@ window.RetoSoftware = {
     ctx.fillStyle = '#1e293b'; ctx.fill();
     ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.stroke();
     ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 28px sans-serif';
-    ctx.fillText('Dejar la luz apagada', 1062, 452);
+    ctx.fillText('Dejar la luz apagada', 1062, 452, 380);
 
     ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(1062, 490); ctx.lineTo(1062, 558); ctx.stroke();
@@ -685,7 +750,7 @@ window.RetoSoftware = {
   dibujarBloquesIf: function (ctx) {
     const acertado = this.respuestaMostrada !== '';
     ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('PISTA: Un bloque "SI (if)" ejecuta una acción solo cuando la condición es verdadera.', 82, 198);
+    ctx.fillText('PISTA: Un bloque "SI (if)" ejecuta una acción solo cuando la condición es verdadera.', 82, 198, 1200);
 
     this.rectRedondeado(ctx, 82, 224, 1180, 86, 14);
     ctx.fillStyle = '#1d4ed8'; ctx.fill();
@@ -706,7 +771,7 @@ window.RetoSoftware = {
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.stroke();
     ctx.fillStyle = acertado ? '#ffffff' : '#0f172a';
     ctx.font = 'bold 36px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(acertado ? '✔   ' + this.respuestaMostrada : '?   AQUÍ VA LA ACCIÓN QUE FALTA', 595, 402);
+    ctx.fillText(acertado ? '✔   ' + this.respuestaMostrada : '?   AQUÍ VA LA ACCIÓN QUE FALTA', 595, 402, 820);
 
     if (!acertado) {
       ctx.fillStyle = '#fde047'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'left';
@@ -722,61 +787,64 @@ window.RetoSoftware = {
 
   dibujarBloquesIfElse: function (ctx) {
     const acertado = this.respuestaMostrada !== '';
-    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('PISTA: Si la clave SÍ es correcta abre la puerta; necesitamos la palabra para el caso contrario.', 82, 192);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 23px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('PISTA: Si la clave SÍ es correcta abre la puerta; necesitamos la palabra para el caso contrario.', 82, 188, 1200);
 
-    this.rectRedondeado(ctx, 82, 212, 1180, 68, 12);
+    this.rectRedondeado(ctx, 82, 206, 1180, 64, 12);
     ctx.fillStyle = '#1d4ed8'; ctx.fill();
     ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = '#fde047'; ctx.font = 'bold 32px monospace';
-    ctx.fillText('SI (if)', 110, 256);
+    ctx.fillText('SI (if)', 110, 248);
 
-    this.rectRedondeado(ctx, 290, 222, 460, 48, 10);
+    this.rectRedondeado(ctx, 290, 215, 460, 46, 10);
     ctx.fillStyle = '#0f172a'; ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px monospace'; ctx.textAlign = 'center';
-    ctx.fillText('clave == correcta', 520, 256);
+    ctx.fillText('clave == correcta', 520, 248);
     ctx.fillStyle = '#e0f2fe'; ctx.textAlign = 'left';
-    ctx.fillText('{', 780, 256);
+    ctx.fillText('{', 780, 248);
 
-    this.rectRedondeado(ctx, 165, 292, 820, 64, 12);
+    this.rectRedondeado(ctx, 165, 282, 820, 60, 12);
     ctx.fillStyle = '#15803d'; ctx.fill();
     ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 29px sans-serif';
-    ctx.fillText('✔   Abrir la puerta  ("Bienvenido")', 200, 334);
+    ctx.fillText('✔   Abrir la puerta  ("Bienvenido")', 200, 322);
 
-    this.rectRedondeado(ctx, 82, 372, 760, 82, 14);
+    this.rectRedondeado(ctx, 82, 356, 760, 76, 14);
     ctx.fillStyle = acertado ? '#16a34a' : '#facc15'; ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.stroke();
     ctx.fillStyle = acertado ? '#ffffff' : '#0f172a';
     ctx.font = 'bold 34px monospace'; ctx.textAlign = 'center';
-    ctx.fillText(acertado ? '}  ' + this.respuestaMostrada + '  {' : '}  [ ? PALABRA QUE FALTA ]  {', 462, 424);
+    ctx.fillText(acertado ? '}  ' + this.respuestaMostrada + '  {' : '}  [ ? PALABRA QUE FALTA ]  {', 462, 405, 720);
 
     if (!acertado) {
       ctx.fillStyle = '#fde047'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('◄── CAMINO CONTRARIO', 870, 422);
+      ctx.fillText('◄── CAMINO CONTRARIO', 870, 403);
     }
 
-    this.rectRedondeado(ctx, 165, 470, 820, 64, 12);
+    this.rectRedondeado(ctx, 165, 446, 820, 60, 12);
     ctx.fillStyle = '#991b1b'; ctx.fill();
     ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 29px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('✖   Mostrar "Clave incorrecta"', 200, 512);
+    ctx.fillText('✖   Mostrar "Clave incorrecta"', 200, 486);
 
-    ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 34px monospace';
-    ctx.fillText('}  FIN', 96, 580);
+    this.rectRedondeado(ctx, 82, 520, 360, 64, 14);
+    ctx.fillStyle = '#1d4ed8'; ctx.fill();
+    ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 34px monospace'; ctx.textAlign = 'left';
+    ctx.fillText('}  FIN SI', 118, 563);
   },
 
   dibujarBloquesBucle: function (ctx) {
     const acertado = this.respuestaMostrada !== '';
     ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('PISTA: Un bucle (ciclo) permite repetir una misma acción varias veces sin escribirla de nuevo.', 82, 196);
+    ctx.fillText('PISTA: Un bucle (ciclo) permite repetir una misma acción varias veces sin escribirla de nuevo.', 82, 196, 1200);
 
     this.rectRedondeado(ctx, 86, 224, 830, 92, 16);
     ctx.fillStyle = acertado ? '#16a34a' : '#facc15'; ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.stroke();
     ctx.fillStyle = acertado ? '#ffffff' : '#0f172a';
     ctx.font = 'bold 36px monospace'; ctx.textAlign = 'center';
-    ctx.fillText(acertado ? '✔   ' + this.respuestaMostrada + '   {' : '?   [ BLOQUE QUE FALTA ]   {', 501, 282);
+    ctx.fillText(acertado ? '✔   ' + this.respuestaMostrada + '   {' : '?   [ BLOQUE QUE FALTA ]   {', 501, 282, 790);
 
     if (!acertado) {
       ctx.fillStyle = '#fde047'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'left';
@@ -787,7 +855,7 @@ window.RetoSoftware = {
     ctx.fillStyle = '#0369a1'; ctx.fill();
     ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 4; ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 31px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('▶   Regar 1 planta y avanzar a la siguiente', 543, 406);
+    ctx.fillText('▶   Regar 1 planta y avanzar a la siguiente', 543, 406, 710);
 
     this.rectRedondeado(ctx, 86, 474, 460, 74, 14);
     ctx.fillStyle = '#1d4ed8'; ctx.fill();
@@ -803,13 +871,13 @@ window.RetoSoftware = {
     ctx.fillStyle = '#14532d'; ctx.fill();
     ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = '#bbf7d0'; ctx.font = 'bold 23px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('↻  Vuelve a repetir x5', 1117, 461);
+    ctx.fillText('↻  Vuelve a repetir x5', 1117, 461, 270);
   },
 
   dibujarBloquesVariable: function (ctx) {
     const acertado = this.respuestaMostrada !== '';
     ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('PISTA: Una variable es como una caja con nombre que guarda un dato y puede actualizarse.', 76, 196);
+    ctx.fillText('PISTA: Una variable es como una caja con nombre que guarda un dato y puede actualizarse.', 76, 196, 1200);
 
     this.rectRedondeado(ctx, 76, 234, 320, 168, 16);
     ctx.fillStyle = '#1e3a8a'; ctx.fill();
@@ -841,7 +909,7 @@ window.RetoSoftware = {
     ctx.fillStyle = acertado ? '#dcfce7' : '#1e293b'; ctx.font = 'bold 22px sans-serif';
     ctx.fillText('3. NUEVO VALOR', 1104, 276);
     ctx.fillStyle = acertado ? '#ffffff' : '#0f172a'; ctx.font = 'bold 36px monospace';
-    ctx.fillText(acertado ? '✔ ' + this.respuestaMostrada : 'puntos = [ ? ]', 1104, 347);
+    ctx.fillText(acertado ? '✔ ' + this.respuestaMostrada : 'puntos = [ ? ]', 1104, 347, 330);
 
     this.rectRedondeado(ctx, 76, 442, 1208, 102, 16);
     ctx.fillStyle = '#0f172a'; ctx.fill();
@@ -852,7 +920,8 @@ window.RetoSoftware = {
         ? 'RESULTADO:   10 (inicial)  +  5 (moneda)  =  15 puntos guardados en la variable'
         : 'OPERACIÓN:   10 (lo que tenía)   +   5 (moneda nueva)   =   ¿ ?',
       680,
-      504
+      504,
+      1160
     );
   }
 };
@@ -899,7 +968,7 @@ AFRAME.registerComponent('pantalla-ejercicio', {
   }
 });
 
-// 3. Estacion interactiva de codigo (Fase 2: Niveles 6 al 10 + Arrastre VR/PC + Compilar)
+// 3. Estacion interactiva de codigo (Fase 2: Niveles 4 al 6 + Arrastre VR/PC + Compilar)
 AFRAME.registerComponent('estacion-codigo', {
   init: function () {
     this.tableroW = 2.60;
@@ -1035,6 +1104,32 @@ AFRAME.registerComponent('estacion-codigo', {
     }
   },
 
+  ocultarParaFase3: function () {
+    this.animandoFase = false;
+    this.progresoFase = 0;
+    this.cancelarAgarre();
+    this.ocultarBloquesFlotantes(true);
+
+    const mesa = document.querySelector('#mesa-fase1');
+    const pan1 = document.querySelector('#pantalla-principal');
+    const botonesFase1 = document.querySelectorAll('.btn-fase1');
+    const controlesFase2 = this.el.querySelectorAll('.ctrl-fase2');
+
+    if (mesa) {
+      mesa.classList.remove('solido');
+      mesa.setAttribute('visible', false);
+    }
+    if (pan1) pan1.setAttribute('visible', false);
+    botonesFase1.forEach((b) => b.classList.remove('interactuable'));
+    controlesFase2.forEach((c) => c.classList.remove('interactuable'));
+
+    this.el.object3D.position.y = 0.65;
+    this.el.object3D.scale.set(0.01, 0.01, 0.01);
+    this.el.setAttribute('visible', false);
+    window.MotorVR.recalcularColisiones();
+    window.MotorVR.refrescarRaycasters();
+  },
+
   ocultarBloquesFlotantes: function (ocultar) {
     if (ocultar) {
       this.cancelarAgarre();
@@ -1070,7 +1165,7 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 74px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(texto, 256, 108);
+    ctx.fillText(texto, 256, 108, 460);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -1263,29 +1358,29 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.fillStyle = p.head;
     ctx.fillRect(14, 14, W - 28, 72);
     ctx.fillStyle = '#7dd3fc';
-    ctx.font = 'bold 25px sans-serif';
+    ctx.font = 'bold 22px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(this.nivel.titulo, 28, 59);
+    ctx.fillText(this.nivel.titulo, 28, 58, 760);
 
-   for (let v = 0; v < window.RetoSoftware.vidasMaxSeccion; v++) {
-      window.HudPuntajeVR.dibujarCorazon(ctx, 688 + v * 32, 51, 13, v < window.RetoSoftware.vidasSeccion);
+    for (let v = 0; v < window.RetoSoftware.vidasMaxSeccion; v++) {
+      window.HudPuntajeVR.dibujarCorazon(ctx, 820 + v * 32, 51, 13, v < window.RetoSoftware.vidasSeccion);
     }
 
-    rr(ctx, 845, 24, 260, 50, 12);
+    rr(ctx, 982, 24, 226, 50, 12);
     ctx.fillStyle = '#0f172a';
     ctx.fill();
     ctx.strokeStyle = '#facc15';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 24px monospace';
+    ctx.font = 'bold 22px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('PTS: ' + window.RetoSoftware.puntaje + ' / 1000', 975, 58);
+    ctx.fillText('PTS: ' + window.RetoSoftware.puntaje + ' / 1000', 1095, 57, 210);
 
     for (let i = 0; i < 10; i++) {
-      const cx = 1148 + i * 44;
+      const cx = 1236 + i * 36;
       ctx.beginPath();
-      ctx.arc(cx, 50, 14, 0, Math.PI * 2);
+      ctx.arc(cx, 50, 13, 0, Math.PI * 2);
       if (i < window.RetoSoftware.nivelActual || window.RetoSoftware.completado || (i === window.RetoSoftware.nivelActual && window.RetoSoftware.mostrandoFelicidades)) {
         ctx.fillStyle = '#22c55e';
         ctx.fill();
@@ -1300,15 +1395,15 @@ AFRAME.registerComponent('estacion-codigo', {
         ctx.stroke();
       }
       ctx.fillStyle = (i === window.RetoSoftware.nivelActual && !window.RetoSoftware.mostrandoFelicidades) ? '#000000' : '#ffffff';
-      ctx.font = 'bold 16px sans-serif';
+      ctx.font = 'bold 15px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(String(i + 1), cx, 56);
+      ctx.fillText(String(i + 1), cx, 55);
     }
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 28px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(this.nivel.consigna, W / 2, 132);
+    ctx.fillText(this.nivel.consigna, W / 2, 132, W - 90);
 
     rr(ctx, 44, 156, W - 88, 492, 18);
     ctx.fillStyle = p.editor;
@@ -1333,8 +1428,8 @@ AFRAME.registerComponent('estacion-codigo', {
     const lineas = this.nivel.lineas;
     const slotW = 248;
     const slotH = 74;
-    const inicioY = lineas.length <= 3 ? 310 : 262;
-    const saltoY = lineas.length <= 3 ? 112 : 84;
+    const inicioY = lineas.length <= 3 ? 310 : 278;
+    const saltoY = lineas.length <= 3 ? 112 : 96;
     this.slotCoords = [];
 
     ctx.font = 'bold 42px monospace';
@@ -1394,7 +1489,7 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.fillStyle = p.txtBarra;
     ctx.font = 'bold 23px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(window.RetoSoftware.mensajeConsola, W / 2, 708);
+    ctx.fillText(window.RetoSoftware.mensajeConsola, W / 2, 708, W - 120);
 
     if (window.RetoSoftware.mostrandoColapso) {
       window.RetoSoftware.dibujarCartelColapso(ctx, W, H);

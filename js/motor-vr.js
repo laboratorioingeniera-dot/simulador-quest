@@ -336,11 +336,13 @@ window.MotorVR = {
       luz.setAttribute('intensity', t.luzInt);
     }
 
-    if (window.RetoSoftware) {
+   if (window.RetoSoftware) {
       if (window.RetoSoftware.faseActual === 1 && window.RetoSoftware.pantallaComp) {
         window.RetoSoftware.dibujarPantalla(estado);
       } else if (window.RetoSoftware.faseActual === 2 && window.RetoSoftware.estacionComp) {
         window.RetoSoftware.estacionComp.dibujarTablero(estado);
+      } else if (window.RetoSoftware.faseActual === 3 && window.RetoSoftware.conexionesComp) {
+        window.RetoSoftware.conexionesComp.dibujarTablero(estado);
       }
     }
 

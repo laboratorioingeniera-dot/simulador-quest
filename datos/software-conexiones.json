@@ -1,0 +1,93 @@
+[
+  {
+    "fase": 3,
+    "tipo": "conexiones",
+    "modo": "emparejar",
+    "titulo": "NIVEL 7 / 10  —  FASE 3: API (MÉTODOS HTTP)",
+    "consigna": "Conecta cada acción de la aplicación con su método HTTP correcto",
+    "pista": "GET lee datos, POST crea registros nuevos y DELETE borra información.",
+    "etiquetaIzq": "ACCIÓN EN LA APP",
+    "etiquetaDer": "MÉTODO HTTP",
+    "nodos": [
+      { "id": "a1", "col": "izq", "titulo": "Ver perfil", "sub": "Consultar datos" },
+      { "id": "a2", "col": "izq", "titulo": "Crear cuenta", "sub": "Guardar nuevo" },
+      { "id": "a3", "col": "izq", "titulo": "Borrar mensaje", "sub": "Eliminar dato" },
+      { "id": "b1", "col": "der", "titulo": "POST", "sub": "Crear recurso" },
+      { "id": "b2", "col": "der", "titulo": "DELETE", "sub": "Quitar recurso" },
+      { "id": "b3", "col": "der", "titulo": "GET", "sub": "Obtener datos" }
+    ],
+    "conexionesEsperadas": [
+      ["a1", "b3"],
+      ["a2", "b1"],
+      ["a3", "b2"]
+    ],
+    "ok": "¡Exacto! GET consulta, POST crea y DELETE elimina recursos en una API REST."
+  },
+  {
+    "fase": 3,
+    "tipo": "conexiones",
+    "modo": "emparejar",
+    "titulo": "NIVEL 8 / 10  —  FASE 3: API (CÓDIGOS HTTP)",
+    "consigna": "Conecta cada resultado del servidor con su código de respuesta HTTP",
+    "pista": "200 es OK, 201 es Creado, 404 significa No Encontrado y 500 es Fallo del Servidor.",
+    "etiquetaIzq": "EVENTO DEL SERVIDOR",
+    "etiquetaDer": "CÓDIGO HTTP",
+    "nodos": [
+      { "id": "a1", "col": "izq", "titulo": "Consulta exitosa", "sub": "Todo salió bien" },
+      { "id": "a2", "col": "izq", "titulo": "Registro creado", "sub": "Guardado nuevo" },
+      { "id": "a3", "col": "izq", "titulo": "Ruta no existe", "sub": "No encontrado" },
+      { "id": "a4", "col": "izq", "titulo": "Caída interna", "sub": "Error del servidor" },
+      { "id": "b1", "col": "der", "titulo": "404 Not Found", "sub": "Recurso ausente" },
+      { "id": "b2", "col": "der", "titulo": "200 OK", "sub": "Respuesta válida" },
+      { "id": "b3", "col": "der", "titulo": "500 Server Error", "sub": "Fallo interno" },
+      { "id": "b4", "col": "der", "titulo": "201 Created", "sub": "Recurso creado" }
+    ],
+    "conexionesEsperadas": [
+      ["a1", "b2"],
+      ["a2", "b4"],
+      ["a3", "b1"],
+      ["a4", "b3"]
+    ],
+    "ok": "¡Brillante! Reconoces los códigos de estado esenciales al trabajar con APIs."
+  },
+  {
+    "fase": 3,
+    "tipo": "conexiones",
+    "modo": "pipeline",
+    "titulo": "NIVEL 9 / 10  —  FASE 3: PIPELINE DE LOGIN",
+    "consigna": "Conecta el flujo en orden (1 → 2 → 3 → 4) desde el bloque INICIO",
+    "pista": "Orden seguro: Ingresar clave → Encriptar clave → Validar en BD → Conceder acceso.",
+    "nodos": [
+      { "id": "p1", "pos": "tl", "esInicio": true, "titulo": "Ingresar clave", "sub": "Formulario Login" },
+      { "id": "p2", "pos": "bl", "titulo": "Encriptar clave", "sub": "Cifrado seguro" },
+      { "id": "p3", "pos": "tr", "titulo": "Validar en BD", "sub": "Verificar cuenta" },
+      { "id": "p4", "pos": "br", "titulo": "Conceder acceso", "sub": "Abrir sesión" }
+    ],
+    "conexionesEsperadas": [
+      ["p1", "p2"],
+      ["p2", "p3"],
+      ["p3", "p4"]
+    ],
+    "ok": "¡Muy bien! Un pipeline seguro siempre encripta la clave antes de compararla en la BD."
+  },
+  {
+    "fase": 3,
+    "tipo": "conexiones",
+    "modo": "pipeline",
+    "titulo": "NIVEL 10 / 10  —  FASE 3: PIPELINE DE DATOS",
+    "consigna": "Conecta las etapas del flujo de datos en orden desde INICIO hasta el reporte",
+    "pista": "Orden del pipeline: Capturar datos → Limpiar errores → Procesar cálculo → Mostrar reporte.",
+    "nodos": [
+      { "id": "p1", "pos": "bl", "esInicio": true, "titulo": "Capturar datos", "sub": "Sensores / API" },
+      { "id": "p2", "pos": "tl", "titulo": "Limpiar datos", "sub": "Quitar errores" },
+      { "id": "p3", "pos": "br", "titulo": "Procesar cálculo", "sub": "Analizar cifras" },
+      { "id": "p4", "pos": "tr", "titulo": "Mostrar reporte", "sub": "Gráfico final" }
+    ],
+    "conexionesEsperadas": [
+      ["p1", "p2"],
+      ["p2", "p3"],
+      ["p3", "p4"]
+    ],
+    "ok": "¡Misión cumplida! Completaste el pipeline de datos y los 10 niveles de Software."
+  }
+]
