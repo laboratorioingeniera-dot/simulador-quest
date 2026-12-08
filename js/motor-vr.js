@@ -71,6 +71,197 @@ window.SistemaPuntaje = {
   }
 };
 
+// ================= HUD PERMANENTE EN CAMARA (ARRIBA A LA DERECHA EN VR Y PC) =================
+window.HudPuntajeVR = {
+  el: null,
+  canvas: null,
+  ctx: null,
+  tex: null,
+  escenaActual: 'lobby',
+
+  inicializar: function () {
+    const cam = document.querySelector('#cam');
+    if (!cam) return;
+
+    if (!this.canvas) {
+      this.canvas = document.createElement('canvas');
+      this.canvas.width = 560;
+      this.canvas.height = 240;
+      this.ctx = this.canvas.getContext('2d');
+      this.tex = new THREE.CanvasTexture(this.canvas);
+      this.tex.colorSpace = THREE.SRGBColorSpace;
+    }
+
+    let hud = document.querySelector('#hud-puntaje-vr');
+    if (!hud) {
+      hud = document.createElement('a-plane');
+      hud.setAttribute('id', 'hud-puntaje-vr');
+      // Arriba a la derecha dentro del campo visual comodo de Meta Quest y PC
+      hud.setAttribute('position', '0.41 0.25 -1.08');
+      hud.setAttribute('rotation', '5 -14 0');
+      hud.setAttribute('width', '0.35');
+      hud.setAttribute('height', '0.15');
+      hud.setAttribute('material', 'shader: flat; transparent: true; depthTest: false; opacity: 0.96');
+      cam.appendChild(hud);
+    }
+    this.el = hud;
+
+    const aplicarMaterial = () => {
+      const mesh = this.el && this.el.getObject3D('mesh');
+      if (!mesh) return;
+      mesh.material.map = this.tex;
+      mesh.material.transparent = true;
+      mesh.material.depthTest = false;
+      mesh.material.depthWrite = false;
+      mesh.renderOrder = 950;
+      mesh.material.needsUpdate = true;
+      this.actualizar();
+    };
+
+    if (this.el.getObject3D('mesh')) aplicarMaterial();
+    else this.el.addEventListener('object3dset', aplicarMaterial);
+  },
+
+  setVisible: function (visible) {
+    if (this.el) this.el.setAttribute('visible', !!visible);
+  },
+
+  dibujarCorazon: function (ctx, cx, cy, s, activo) {
+    ctx.save();
+    ctx.translate(cx, cy - s * 0.12);
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.65);
+    ctx.bezierCurveTo(-s * 0.92, s * 0.10, -s * 0.86, -s * 0.65, -s * 0.35, -s * 0.65);
+    ctx.bezierCurveTo(-s * 0.10, -s * 0.65, 0, -s * 0.42, 0, -s * 0.32);
+    ctx.bezierCurveTo(0, -s * 0.42, s * 0.10, -s * 0.65, s * 0.35, -s * 0.65);
+    ctx.bezierCurveTo(s * 0.86, -s * 0.65, s * 0.92, s * 0.10, 0, s * 0.65);
+    ctx.closePath();
+    ctx.fillStyle = activo ? '#ef4444' : '#1e293b';
+    ctx.fill();
+    ctx.strokeStyle = activo ? '#fecaca' : '#64748b';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  actualizar: function (estadoSala) {
+    if (!this.ctx || !this.tex) {
+      this.inicializar();
+      if (!this.ctx) return;
+    }
+
+    const ctx = this.ctx;
+    const W = 560;
+    const H = 240;
+    const rr = window.RetoSoftware.rectRedondeado;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const enSoftware = this.escenaActual === 'software';
+    const alerta = estadoSala === 'errorOn' || (enSoftware && window.RetoSoftware.mostrandoColapso);
+    const exito = estadoSala === 'exito';
+
+    const borde = alerta ? '#ef4444' : (exito ? '#4ade80' : '#38bdf8');
+    const fondo = alerta ? 'rgba(69, 10, 10, 0.92)' : 'rgba(6, 19, 34, 0.88)';
+
+    rr(ctx, 8, 8, W - 16, H - 16, 24);
+    ctx.fillStyle = fondo;
+    ctx.fill();
+    ctx.strokeStyle = borde;
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    if (enSoftware) {
+      const rs = window.RetoSoftware;
+      // Encabezado
+      ctx.fillStyle = alerta ? 'rgba(185, 28, 28, 0.7)' : 'rgba(12, 53, 84, 0.85)';
+      rr(ctx, 14, 14, W - 28, 52, 16);
+      ctx.fill();
+
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('SOFTWARE  •  FASE ' + rs.faseActual, 32, 48);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 24px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('NIV ' + (rs.nivelActual + 1) + '/10', W - 32, 48);
+
+      // Puntaje principal
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 46px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(rs.puntaje + ' PTS', 34, 128);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 24px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('/ 1000', W - 34, 126);
+
+      // Linea divisoria
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(28, 148);
+      ctx.lineTo(W - 28, 148);
+      ctx.stroke();
+
+      // Vidas de la seccion (3 corazones)
+      ctx.fillStyle = rs.vidasSeccion <= 1 ? '#fca5a5' : '#e2e8f0';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('VIDAS SECCIÓN:', 34, 198);
+
+      for (let i = 0; i < rs.vidasMaxSeccion; i++) {
+        this.dibujarCorazon(ctx, 322 + i * 68, 190, 26, i < rs.vidasSeccion);
+      }
+    } else {
+      const total = window.SistemaPuntaje.totalGlobal();
+      const datos = window.SistemaPuntaje.leer();
+      const sw = datos.software || { mejor: 0, medalla: '-' };
+
+      ctx.fillStyle = 'rgba(12, 53, 84, 0.85)';
+      rr(ctx, 14, 14, W - 28, 52, 16);
+      ctx.fill();
+
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MARCADOR LABORATORIO VR', W / 2, 48);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 44px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(total.suma + ' / ' + total.max + ' PTS', W / 2, 126);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(28, 148);
+      ctx.lineTo(W - 28, 148);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('SOFTWARE: ' + sw.mejor + ' pts', 34, 198);
+
+      const med = sw.medalla || '-';
+      const colorMed = med === 'ORO' ? '#eab308' : (med === 'PLATA' ? '#94a3b8' : (med === 'BRONCE' ? '#d97706' : '#334155'));
+      rr(ctx, 382, 166, 148, 44, 22);
+      ctx.fillStyle = colorMed;
+      ctx.fill();
+      ctx.fillStyle = med === 'ORO' ? '#0f172a' : '#ffffff';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(med, 456, 196);
+    }
+
+    this.tex.needsUpdate = true;
+  }
+};
+
 // ================= MOTOR PRINCIPAL VR =================
 window.MotorVR = {
   obstaculos: [],
@@ -118,6 +309,21 @@ window.MotorVR = {
           gain.connect(ctx.destination);
           osc.start(ahora + retardo);
           osc.stop(ahora + retardo + 0.23);
+        });
+      } else if (tipo === 'colapso') {
+        [0, 0.22, 0.44, 0.66].forEach((retardo, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          const freqIni = 220 - idx * 32;
+          osc.frequency.setValueAtTime(freqIni, ahora + retardo);
+          osc.frequency.linearRampToValueAtTime(75, ahora + retardo + 0.2);
+          gain.gain.setValueAtTime(0.22, ahora + retardo);
+          gain.gain.exponentialRampToValueAtTime(0.001, ahora + retardo + 0.21);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ahora + retardo);
+          osc.stop(ahora + retardo + 0.22);
         });
       } else if (tipo === 'exito') {
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
@@ -272,6 +478,10 @@ window.MotorVR = {
         window.RetoSoftware.estacionComp.dibujarTablero(estado);
       }
     }
+
+    if (window.HudPuntajeVR) {
+      window.HudPuntajeVR.actualizar(estado);
+    }
   },
 
   recalcularColisiones: function () {
@@ -322,6 +532,9 @@ window.MotorVR = {
       const inicio = mat && mat.opacity !== undefined ? parseFloat(mat.opacity) : 0;
       const t0 = performance.now();
       telon.setAttribute('visible', true);
+      if (opacidadDestino > 0 && window.HudPuntajeVR) {
+        window.HudPuntajeVR.setVisible(false);
+      }
 
       const intervalo = setInterval(() => {
         const p = Math.min(1, (performance.now() - t0) / duracionMs);
@@ -330,7 +543,10 @@ window.MotorVR = {
 
         if (p >= 1) {
           clearInterval(intervalo);
-          if (opacidadDestino === 0) telon.setAttribute('visible', false);
+          if (opacidadDestino === 0) {
+            telon.setAttribute('visible', false);
+            if (window.HudPuntajeVR) window.HudPuntajeVR.setVisible(true);
+          }
           resolve();
         }
       }, 16);
@@ -394,6 +610,12 @@ window.MotorVR = {
       const esLobby = archivo.includes('lobby');
       const esSoftware = archivo.includes('software');
 
+      if (window.HudPuntajeVR) {
+        window.HudPuntajeVR.escenaActual = esSoftware ? 'software' : 'lobby';
+        window.HudPuntajeVR.inicializar();
+        window.HudPuntajeVR.actualizar('normal');
+      }
+
       const luz = document.querySelector('#luz-ambiente');
       if (luz) {
         luz.setAttribute('color', opciones.colorLuz || '#ffffff');
@@ -425,6 +647,8 @@ window.MotorVR = {
       if (!opciones.inmediato) {
         await new Promise((r) => setTimeout(r, 120));
         await this.animarTelon(0, 300);
+      } else if (window.HudPuntajeVR) {
+        window.HudPuntajeVR.setVisible(true);
       }
     } finally {
       this.enTransicion = false;
@@ -432,18 +656,22 @@ window.MotorVR = {
   }
 };
 
-// ================= CONTROLADOR DE SOFTWARE: 10 NIVELES (2 FASES) + PUNTUACION =================
+// ================= CONTROLADOR DE SOFTWARE: 10 NIVELES (2 FASES) + VIDAS POR SECCION =================
 window.RetoSoftware = {
   pantallaComp: null,
   estacionComp: null,
   nivelActual: 0,
   faseActual: 1,
   puntaje: 0,
+  puntajeInicioSeccion: 0,
+  vidasMaxSeccion: 3,
+  vidasSeccion: 3,
   intentosNivel: 0,
   ultimoPuntosGanados: 0,
   bloqueado: false,
   completado: false,
   mostrandoFelicidades: false,
+  mostrandoColapso: false,
   mensajeFelicidades: '',
   respuestaMostrada: '',
   mensajeConsola: 'PASO 1: Mira el cuadro AMARILLO [ ? ]   |   PASO 2: Pulsa A, B o C en la consola frente a ti',
@@ -727,11 +955,14 @@ window.RetoSoftware = {
     this.nivelActual = 0;
     this.faseActual = 1;
     this.puntaje = 0;
+    this.puntajeInicioSeccion = 0;
+    this.vidasSeccion = this.vidasMaxSeccion;
     this.intentosNivel = 0;
     this.ultimoPuntosGanados = 0;
     this.bloqueado = false;
     this.completado = false;
     this.mostrandoFelicidades = false;
+    this.mostrandoColapso = false;
     this.mensajeFelicidades = '';
 
     if (this.estacionComp) {
@@ -746,11 +977,18 @@ window.RetoSoftware = {
     const cambioFase = this.faseActual !== nivel.fase;
     this.faseActual = nivel.fase;
 
+    // Al entrar a la Fase 2, guardamos punto de control y recargamos las 3 vidas
+    if (cambioFase && nivel.fase === 2) {
+      this.puntajeInicioSeccion = this.puntaje;
+      this.vidasSeccion = this.vidasMaxSeccion;
+    }
+
     this.intentosNivel = 0;
     this.ultimoPuntosGanados = 0;
     this.bloqueado = false;
     this.completado = false;
     this.mostrandoFelicidades = false;
+    this.mostrandoColapso = false;
     this.mensajeFelicidades = '';
     this.respuestaMostrada = '';
 
@@ -792,16 +1030,77 @@ window.RetoSoftware = {
     }, 420);
   },
 
+  dispararColapsoSeccion: function () {
+    if (this.timerSiguiente) {
+      clearTimeout(this.timerSiguiente);
+      this.timerSiguiente = null;
+    }
+
+    this.bloqueado = true;
+    this.mostrandoFelicidades = false;
+    this.mostrandoColapso = true;
+    // Regresar el puntaje al que tenia al iniciar esta seccion para evitar sumar puntos infinitos
+    this.puntaje = this.puntajeInicioSeccion;
+
+    // Si estabamos en Fase 2, ocultar de inmediato los bloques flotantes para que no tapen el cartel
+    if (this.faseActual === 2 && this.estacionComp) {
+      this.estacionComp.ocultarBloquesFlotantes(true);
+    }
+
+    const nivelReinicio = this.faseActual === 1 ? 0 : 5;
+    this.mensajeConsola = '⚠  SIN VIDAS EN LA FASE ' + this.faseActual + ': Reiniciando sección desde el Nivel ' + (nivelReinicio + 1) + '...';
+
+    window.MotorVR.reproducirSonido('colapso');
+    this.activarAlarmaError();
+
+    this.timerSiguiente = setTimeout(() => {
+      if (window.MotorVR.timerAlerta) {
+        clearInterval(window.MotorVR.timerAlerta);
+        window.MotorVR.timerAlerta = null;
+      }
+      this.vidasSeccion = this.vidasMaxSeccion;
+      this.mostrandoColapso = false;
+      if (this.pantallaComp || this.estacionComp) {
+        this.cargarNivel(nivelReinicio);
+      }
+    }, 3400);
+  },
+
+  registrarFallo: function (textoError) {
+    this.intentosNivel++;
+    this.vidasSeccion = Math.max(0, this.vidasSeccion - 1);
+    this.mostrandoFelicidades = false;
+
+    if (this.vidasSeccion <= 0) {
+      this.dispararColapsoSeccion();
+      return true; // Indica que colapso la seccion
+    }
+
+    const avisoVidas = this.vidasSeccion === 1
+      ? '  [¡ÚLTIMA VIDA EN ESTA SECCIÓN!]'
+      : '  [Vidas restantes en esta sección: ' + this.vidasSeccion + ']';
+    this.mensajeConsola = textoError + avisoVidas;
+    window.MotorVR.reproducirSonido('error');
+    this.activarAlarmaError();
+    return false;
+  },
+
   registrarAcierto: function (textoOk) {
     if (window.MotorVR.timerAlerta) {
       clearInterval(window.MotorVR.timerAlerta);
       window.MotorVR.timerAlerta = null;
     }
 
+    // FIX: Apenas se responda bien en Fase 2, ocultar de inmediato los bloques flotantes
+    if (this.faseActual === 2 && this.estacionComp) {
+      this.estacionComp.ocultarBloquesFlotantes(true);
+    }
+
     const pts = this.intentosNivel === 0 ? 100 : (this.intentosNivel === 1 ? 50 : 20);
     this.puntaje += pts;
     this.ultimoPuntosGanados = pts;
     this.bloqueado = true;
+    this.mostrandoColapso = false;
     this.mostrandoFelicidades = true;
     this.mensajeFelicidades = textoOk;
 
@@ -843,7 +1142,6 @@ window.RetoSoftware = {
       if (btn) btn.setAttribute('color', '#16a34a');
       this.registrarAcierto(elegida.ok);
     } else {
-      this.intentosNivel++;
       if (btn) {
         btn.setAttribute('color', '#dc2626');
         setTimeout(() => {
@@ -853,10 +1151,7 @@ window.RetoSoftware = {
         }, 1200);
       }
       this.respuestaMostrada = '';
-      this.mostrandoFelicidades = false;
-      this.mensajeConsola = elegida.error;
-      window.MotorVR.reproducirSonido('error');
-      this.activarAlarmaError();
+      this.registrarFallo(elegida.error);
     }
   },
 
@@ -879,12 +1174,8 @@ window.RetoSoftware = {
       this.registrarAcierto(nivel.ok);
       return { ok: true, resultados };
     } else {
-      this.intentosNivel++;
-      this.mostrandoFelicidades = false;
-      this.mensajeConsola = 'ERROR DE COMPILACIÓN: Revisa los espacios en rojo y mira la pantalla de PISTA a tu derecha.';
-      window.MotorVR.reproducirSonido('error');
-      this.activarAlarmaError();
-      return { ok: false, incompleto: false, resultados };
+      const colapso = this.registrarFallo('ERROR DE COMPILACIÓN: Revisa los huecos en rojo y mira la PISTA.');
+      return { ok: false, incompleto: false, colapso, resultados };
     }
   },
 
@@ -964,9 +1255,14 @@ window.RetoSoftware = {
     ctx.fillRect(14, 14, W - 28, 66);
 
     ctx.fillStyle = p.tituloColor;
-    ctx.font = 'bold 28px sans-serif';
+    ctx.font = 'bold 26px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(nivel.titulo, 34, 57);
+    ctx.fillText(nivel.titulo, 32, 56);
+
+    // Vidas en encabezado
+    for (let v = 0; v < this.vidasMaxSeccion; v++) {
+      window.HudPuntajeVR.dibujarCorazon(ctx, 1005 + v * 42, 49, 17, v < this.vidasSeccion);
+    }
 
     // Marcador de puntaje en vivo en el encabezado
     this.rectRedondeado(ctx, 1140, 22, 270, 50, 12);
@@ -1078,19 +1374,76 @@ window.RetoSoftware = {
     ctx.stroke();
 
     ctx.fillStyle = p.barraTexto;
-    ctx.font = 'bold 25px sans-serif';
+    ctx.font = 'bold 24px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(this.mensajeConsola, W / 2, 658);
 
-    if (this.mostrandoFelicidades) {
+    if (this.mostrandoColapso) {
+      this.dibujarCartelColapso(ctx, W, H);
+    } else if (this.mostrandoFelicidades) {
       this.dibujarCartelFelicidades(ctx, W, H);
     }
 
     this.pantallaComp.tex.needsUpdate = true;
   },
 
+  dibujarCartelColapso: function (ctx, W, H) {
+    ctx.fillStyle = 'rgba(30, 4, 4, 0.90)';
+    ctx.fillRect(14, 82, W - 28, H - 96);
+
+    const cardW = Math.min(1420, W - 120);
+    const cardH = Math.min(460, H - 180);
+    const cardX = (W - cardW) / 2;
+    const cardY = (H - cardH) / 2 + 18;
+
+    this.rectRedondeado(ctx, cardX, cardY, cardW, cardH, 28);
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fill();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+
+    const badgeW = Math.min(820, cardW - 120);
+    this.rectRedondeado(ctx, (W - badgeW) / 2, cardY + 26, badgeW, 54, 27);
+    ctx.fillStyle = '#facc15';
+    ctx.fill();
+
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚠   0 VIDAS RESTANTES EN LA FASE ' + this.faseActual + '   ⚠', W / 2, cardY + 62);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 74px sans-serif';
+    ctx.fillText('¡SISTEMA COLAPSADO!', W / 2, cardY + 174);
+
+    ctx.fillStyle = '#fecaca';
+    ctx.font = 'bold 30px sans-serif';
+    const nivelInicio = this.faseActual === 1 ? 1 : 6;
+    window.MotorVR.dibujarTextoMultilinea(
+      ctx,
+      'Fallaste 3 veces en esta sección. Debes repetir la Fase ' + this.faseActual + ' desde el Nivel ' + nivelInicio + ' con 3 vidas nuevas.',
+      W / 2,
+      cardY + 238,
+      cardW - 120,
+      40
+    );
+
+    const pieW = Math.min(860, cardW - 100);
+    this.rectRedondeado(ctx, (W - pieW) / 2, cardY + cardH - 96, pieW, 68, 34);
+    ctx.fillStyle = '#991b1b';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText('↻   REINICIANDO SECCIÓN AL NIVEL ' + nivelInicio + '...', W / 2, cardY + cardH - 51);
+  },
+
   dibujarCartelFelicidades: function (ctx, W, H) {
-    ctx.fillStyle = 'rgba(3, 22, 12, 0.84)';
+    ctx.fillStyle = 'rgba(3, 22, 12, 0.86)';
     ctx.fillRect(14, 82, W - 28, H - 96);
 
     const cardW = Math.min(1420, W - 120);
@@ -1147,7 +1500,7 @@ window.RetoSoftware = {
     const textoPie = this.completado
       ? '🏆  PUNTAJE FINAL: ' + this.puntaje + ' / 1000  •  MEDALLA DE ' + medalla
       : (siguiente === 6
-        ? '▶  DESPLEGANDO FASE 2: CÓDIGO INTERACTIVO (NIVEL 6)...'
+        ? '▶  DESPLEGANDO FASE 2: CÓDIGO INTERACTIVO (3 VIDAS NUEVAS)...'
         : '▶  Pasando al Nivel ' + siguiente + ' de 10  •  Total: ' + this.puntaje + ' pts');
     ctx.fillText(textoPie, W / 2, cardY + cardH - 53);
   },
@@ -1749,7 +2102,6 @@ AFRAME.registerComponent('marcador-lobby', {
       ctx.textAlign = 'left';
       ctx.fillText(area.nombre, 70, y + 49);
 
-      // Barra de progreso
       rr(ctx, 410, y + 26, 240, 26, 13);
       ctx.fillStyle = '#0f172a';
       ctx.fill();
@@ -1765,7 +2117,6 @@ AFRAME.registerComponent('marcador-lobby', {
       ctx.textAlign = 'right';
       ctx.fillText((reg.mejor || 0) + ' / ' + area.maximo, 810, y + 49);
 
-      // Insignia medalla
       const med = reg.medalla || '-';
       const colorMed = med === 'ORO' ? '#eab308' : (med === 'PLATA' ? '#94a3b8' : (med === 'BRONCE' ? '#d97706' : '#334155'));
       rr(ctx, 830, y + 17, 142, 44, 22);
@@ -1932,14 +2283,14 @@ AFRAME.registerComponent('estacion-codigo', {
     const btnCompilar = this.el.querySelector('#btn-compilar');
     if (btnCompilar) {
       window.MotorVR.registrarAccion(btnCompilar, () => {
-        if (window.RetoSoftware.faseActual !== 2) return;
+        if (window.RetoSoftware.faseActual !== 2 || window.RetoSoftware.bloqueado) return;
         this.cancelarAgarre();
         const valores = this.slotsOcupados.map((b) => (b ? b.palabra : ''));
         const res = window.RetoSoftware.compilarCodigo(valores);
-        if (!res.incompleto && res.resultados) {
+        if (!res.incompleto && !res.ok && !res.colapso && res.resultados) {
           this.resultadosSlots = res.resultados;
           this.actualizarColoresSlots();
-          this.dibujarTablero(res.ok ? 'exito' : 'errorOn');
+          this.dibujarTablero('errorOn');
         }
       });
     }
@@ -1959,7 +2310,6 @@ AFRAME.registerComponent('estacion-codigo', {
       const dt = performance.now() - this.tiempoAgarre;
       const dist = this.bloqueEnMano.el.object3D.position.distanceTo(this.posInicialAgarre);
 
-      // Si hizo toque rapido sin arrastrar, entra en modo "toque-y-coloca"
       if (!this.modoToqueRapido && dt < 230 && dist < 0.09) {
         this.modoToqueRapido = true;
         return;
@@ -1994,6 +2344,25 @@ AFRAME.registerComponent('estacion-codigo', {
         ctrl.removeEventListener('triggerdown', this.onToqueColocar);
       });
     }
+  },
+
+  // Oculta o muestra de inmediato los bloques flotantes y los espacios [ ? ]
+  ocultarBloquesFlotantes: function (ocultar) {
+    if (ocultar) {
+      this.cancelarAgarre();
+    }
+    this.bloques.forEach((b) => {
+      b.el.setAttribute('visible', !ocultar);
+      if (ocultar) {
+        b.el.classList.remove('interactuable');
+      } else {
+        b.el.classList.add('interactuable');
+      }
+    });
+    this.slotEls.forEach((el) => {
+      if (el) el.setAttribute('visible', !ocultar);
+    });
+    window.MotorVR.refrescarRaycasters();
   },
 
   pintarFichaBloque: function (bloqueObj, texto, resaltado) {
@@ -2146,7 +2515,7 @@ AFRAME.registerComponent('estacion-codigo', {
       if (pan1) pan1.setAttribute('visible', true);
       botonesFase1.forEach((b) => b.classList.add('interactuable'));
       controlesFase2.forEach((c) => c.classList.remove('interactuable'));
-      this.cancelarAgarre();
+      this.ocultarBloquesFlotantes(true);
     }
 
     if (inmediato) {
@@ -2176,12 +2545,13 @@ AFRAME.registerComponent('estacion-codigo', {
     this.resultadosSlots = [null, null];
     this.slotCercano = -1;
 
-    // Cargar textos en los 4 bloques y mandarlos a la bandeja inferior
+    // Mostrar nuevamente los bloques limpios en la bandeja inferior para el nuevo nivel
     this.bloques.forEach((b, idx) => {
       b.palabra = nivel.bloques[idx] || '';
       b.slotActual = -1;
       this.enviarBloqueACasa(b);
     });
+    this.ocultarBloquesFlotantes(false);
 
     this.dibujarTablero('normal');
     this.actualizarColoresSlots();
@@ -2213,9 +2583,14 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.fillStyle = p.head;
     ctx.fillRect(14, 14, W - 28, 72);
     ctx.fillStyle = '#7dd3fc';
-    ctx.font = 'bold 27px sans-serif';
+    ctx.font = 'bold 25px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(this.nivel.titulo, 32, 60);
+    ctx.fillText(this.nivel.titulo, 28, 59);
+
+    // Vidas en encabezado
+    for (let v = 0; v < window.RetoSoftware.vidasMaxSeccion; v++) {
+      window.HudPuntajeVR.dibujarCorazon(ctx, 738 + v * 36, 51, 15, v < window.RetoSoftware.vidasSeccion);
+    }
 
     // Puntaje en vivo
     rr(ctx, 845, 24, 260, 50, 12);
@@ -2293,7 +2668,6 @@ AFRAME.registerComponent('estacion-codigo', {
     lineas.forEach((segmentos, idxLinea) => {
       const y = inicioY + idxLinea * saltoY;
 
-      // Numero de linea
       ctx.fillStyle = '#64748b';
       ctx.textAlign = 'right';
       ctx.fillText(String(idxLinea + 1).padStart(2, '0'), 112, y);
@@ -2322,7 +2696,6 @@ AFRAME.registerComponent('estacion-codigo', {
           ctx.font = 'bold 42px monospace';
           ctx.textAlign = 'left';
 
-          // Convertir centro del slot (px) a coordenadas locales de #estacion-codigo (tablero centrado en local y=0.14)
           const cxPx = sx + slotW / 2;
           const cyPx = sy + slotH / 2;
           const lx = (cxPx / W - 0.5) * this.tableroW;
@@ -2351,12 +2724,14 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.stroke();
 
     ctx.fillStyle = p.txtBarra;
-    ctx.font = 'bold 25px sans-serif';
+    ctx.font = 'bold 23px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(window.RetoSoftware.mensajeConsola, W / 2, 708);
 
-    // Cartel de ¡FELICIDADES! o Puntaje Final
-    if (window.RetoSoftware.mostrandoFelicidades || window.RetoSoftware.completado) {
+    // Cartel de COLAPSO o de ¡FELICIDADES!
+    if (window.RetoSoftware.mostrandoColapso) {
+      window.RetoSoftware.dibujarCartelColapso(ctx, W, H);
+    } else if (window.RetoSoftware.mostrandoFelicidades || window.RetoSoftware.completado) {
       window.RetoSoftware.dibujarCartelFelicidades(ctx, W, H);
     }
 
@@ -2416,7 +2791,6 @@ AFRAME.registerComponent('estacion-codigo', {
       const ly = Math.max(-0.78, Math.min(0.72, this.puntoLocal.y));
       this.bloqueEnMano.el.object3D.position.set(lx, ly, 0.11);
 
-      // Detectar si esta cerca de un hueco [ ? ] para imantar
       let cercano = -1;
       let mejorDist = 0.30;
       for (let i = 0; i < this.slotCoords.length; i++) {
@@ -2512,7 +2886,6 @@ AFRAME.registerComponent('pantalla-hud', {
     ctx.lineWidth = 14;
     ctx.strokeRect(10, 10, W - 20, H - 20);
 
-    // Encabezado llamativo
     ctx.fillStyle = encendido ? '#facc15' : '#991b1b';
     ctx.fillRect(16, 16, W - 32, 86);
     ctx.fillStyle = encendido ? '#111827' : '#ffffff';
@@ -2520,7 +2893,6 @@ AFRAME.registerComponent('pantalla-hud', {
     ctx.textAlign = 'center';
     ctx.fillText('⚠  RECOMENDACIÓN / PISTA  ⚠', W / 2, 73);
 
-    // Caja oscura de alta legibilidad para leer la pista sin fatiga visual
     rr(ctx, 42, 128, W - 84, 290, 20);
     ctx.fillStyle = '#1f0707';
     ctx.fill();
@@ -2534,7 +2906,6 @@ AFRAME.registerComponent('pantalla-hud', {
     ctx.textAlign = 'center';
     window.MotorVR.dibujarTextoMultilinea(ctx, pista, W / 2, 206, W - 160, 50);
 
-    // Pie
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 26px monospace';
     ctx.fillText('CORRIGE TU RESPUESTA PARA DESACTIVAR LA ALARMA', W / 2, 466);
@@ -2801,7 +3172,7 @@ AFRAME.registerComponent('pantalla-hud', {
         '[00:01.48] NET   >> Handshake port 8080 TLS 1.3 established',
         '[00:02.02] GPU   >> WebXR render target 90Hz locked',
         '[00:02.39] CORE  >> Loading 10-level programming challenge',
-        '[00:03.11] SCORE >> Persistent scoreboard ready',
+        '[00:03.11] SCORE >> Persistent HUD + 3 section lives ready',
         '[00:03.85] SEC   >> Alert & recommendation HUD online',
         '[00:04.90] SYS   >> Ready for user input...'
       ];
@@ -2874,4 +3245,11 @@ AFRAME.registerComponent('gabinete-lab', {
       this.el.appendChild(box);
     });
   }
+});
+
+// Inicializar HUD permanente apenas cargue la escena principal
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    if (window.HudPuntajeVR) window.HudPuntajeVR.inicializar();
+  }, 300);
 });
