@@ -6,8 +6,8 @@ window.RetoSoftware = {
   faseActual: 1,
   puntaje: 0,
   puntajeInicioSeccion: 0,
-  vidasMaxSeccion: 3,
-  vidasSeccion: 3,
+  vidasMaxSeccion: 5,
+  vidasSeccion: 5,
   intentosNivel: 0,
   ultimoPuntosGanados: 0,
   bloqueado: false,
@@ -362,7 +362,7 @@ window.RetoSoftware = {
     ctx.fillText(nivel.titulo, 32, 56);
 
     for (let v = 0; v < this.vidasMaxSeccion; v++) {
-      window.HudPuntajeVR.dibujarCorazon(ctx, 1005 + v * 42, 49, 17, v < this.vidasSeccion);
+      window.HudPuntajeVR.dibujarCorazon(ctx, 954 + v * 38, 49, 15, v < this.vidasSeccion);
     }
 
     this.rectRedondeado(ctx, 1140, 22, 270, 50, 12);
@@ -518,7 +518,7 @@ window.RetoSoftware = {
     const nivelInicio = this.faseActual === 1 ? 1 : 6;
     window.MotorVR.dibujarTextoMultilinea(
       ctx,
-      'Fallaste 3 veces en esta sección. Debes repetir la Fase ' + this.faseActual + ' desde el Nivel ' + nivelInicio + ' con 3 vidas nuevas.',
+      'Fallaste ' + this.vidasMaxSeccion + ' veces en esta sección. Debes repetir la Fase ' + this.faseActual + ' desde el Nivel ' + nivelInicio + ' con ' + this.vidasMaxSeccion + ' vidas nuevas.',
       W / 2,
       cardY + 238,
       cardW - 120,
@@ -607,7 +607,7 @@ window.RetoSoftware = {
     const textoPie = this.completado
       ? 'PUNTAJE FINAL: ' + this.puntaje + ' / 1000  •  MEDALLA DE ' + medalla
       : (siguiente === 6
-        ? '▶  DESPLEGANDO FASE 2: CÓDIGO INTERACTIVO (3 VIDAS NUEVAS)...'
+        ? '▶  DESPLEGANDO FASE 2: CÓDIGO INTERACTIVO (' + this.vidasMaxSeccion + ' VIDAS NUEVAS)...'
         : '▶  Pasando al Nivel ' + siguiente + ' de 10  •  Total: ' + this.puntaje + ' pts');
     ctx.fillText(textoPie, W / 2, cardY + cardH - 53);
   },
@@ -1267,8 +1267,8 @@ AFRAME.registerComponent('estacion-codigo', {
     ctx.textAlign = 'left';
     ctx.fillText(this.nivel.titulo, 28, 59);
 
-    for (let v = 0; v < window.RetoSoftware.vidasMaxSeccion; v++) {
-      window.HudPuntajeVR.dibujarCorazon(ctx, 738 + v * 36, 51, 15, v < window.RetoSoftware.vidasSeccion);
+   for (let v = 0; v < window.RetoSoftware.vidasMaxSeccion; v++) {
+      window.HudPuntajeVR.dibujarCorazon(ctx, 688 + v * 32, 51, 13, v < window.RetoSoftware.vidasSeccion);
     }
 
     rr(ctx, 845, 24, 260, 50, 12);

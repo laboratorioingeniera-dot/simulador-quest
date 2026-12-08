@@ -242,26 +242,26 @@ window.HudPuntajeVR = {
         ? window.SistemaPuntaje.calcularMedalla(rs.puntaje, 1000, true)
         : (rs.puntaje >= 850 ? 'ORO' : (rs.puntaje >= 600 ? 'PLATA' : (rs.puntaje > 0 ? 'BRONCE' : '-')));
 
-      window.MedallasVR.dibujar(ctx, medActual, 64, H / 2, 34);
+      window.MedallasVR.dibujar(ctx, medActual, 58, H / 2, 32);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 42px monospace';
+      ctx.font = 'bold 38px monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(rs.puntaje + ' pts', 114, 70);
+      ctx.fillText(rs.puntaje + ' pts', 108, 69);
 
       ctx.fillStyle = '#94a3b8';
       ctx.font = 'bold 21px sans-serif';
-      ctx.fillText('NIV ' + (rs.nivelActual + 1) + '/10', 116, 100);
+      ctx.fillText('NIV ' + (rs.nivelActual + 1) + '/10', 110, 99);
 
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(318, 30);
-      ctx.lineTo(318, H - 30);
+      ctx.moveTo(304, 30);
+      ctx.lineTo(304, H - 30);
       ctx.stroke();
 
       for (let i = 0; i < rs.vidasMaxSeccion; i++) {
-        this.dibujarCorazon(ctx, 358 + i * 52, H / 2 + 2, 20, i < rs.vidasSeccion);
+        this.dibujarCorazon(ctx, 332 + i * 35, H / 2 + 2, 14, i < rs.vidasSeccion);
       }
     } else {
       const total = window.SistemaPuntaje.totalGlobal();
