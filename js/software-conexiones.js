@@ -31,6 +31,7 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.camaraBloqueada = false;
 
     this.visibleFase = false;
+    this._izqFrontalesCache = [];
 
     // Utiles de raycasting sobre el plano del tablero
     this.planoMundo = new THREE.Plane();
@@ -220,10 +221,16 @@ AFRAME.registerComponent('estacion-conexiones', {
   },
 
   obtenerPantallasEntorno: function () {
-    let izqFrontal = document.querySelector('#pantalla-frontal-izq');
-    if (izqFrontal && izqFrontal.tagName === 'A-PLANE' && izqFrontal.parentElement && izqFrontal.parentElement.tagName === 'A-ENTITY') {
-      izqFrontal = izqFrontal.parentElement;
-    }
+    const izqFrontales = [];
+    const agregarIzq = (el) => {
+      if (!el) return;
+      const cont = (el.tagName === 'A-PLANE' && el.parentElement && el.parentElement.tagName === 'A-ENTITY' && el.parentElement.querySelector('a-box'))
+        ? el.parentElement
+        : el;
+      if (izqFrontales.indexOf(cont) === -1) izqFrontales.push(cont);
+    };
+
+    document.querySelectorAll('#pantalla-frontal-izq').forEach(agregarIzq);
 
     let derPista = document.querySelector('#pantalla-frontal-der');
     if (derPista && derPista.tagName === 'A-PLANE' && derPista.parentElement && derPista.parentElement.tagName === 'A-ENTITY') {
@@ -231,7 +238,6 @@ AFRAME.registerComponent('estacion-conexiones', {
     }
 
     let paredDer = document.querySelector('#pantalla-der-telemetria');
-    let controlSala = null;
 
     document.querySelectorAll('.pantalla-alerta').forEach((el) => {
       const hud = el.getAttribute('pantalla-hud');
@@ -242,12 +248,12 @@ AFRAME.registerComponent('estacion-conexiones', {
         : el;
       const pos = contenedor.object3D ? contenedor.object3D.position : null;
 
-      if (!izqFrontal && (
+      if (
         tipo.indexOf('codigo') !== -1 ||
         raw.indexOf('codigo') !== -1 ||
         (pos && pos.x < -1.0 && pos.x > -3.2 && pos.z < 0 && pos.z > -3.5)
-      )) {
-        izqFrontal = contenedor;
+      ) {
+        agregarIzq(contenedor);
       } else if (!derPista && (tipo.indexOf('pista') !== -1 || raw.indexOf('pista') !== -1)) {
         derPista = contenedor;
       } else if (!paredDer && (tipo.indexOf('telemetria') !== -1 || raw.indexOf('telemetria') !== -1)) {
@@ -255,12 +261,7 @@ AFRAME.registerComponent('estacion-conexiones', {
       }
     });
 
-    const btnReinicio = document.querySelector('[boton-reiniciar]');
-    if (btnReinicio && btnReinicio.parentElement && btnReinicio.parentElement.tagName === 'A-ENTITY') {
-      controlSala = btnReinicio.parentElement;
-    }
-
-    return { izqFrontal, derPista, paredDer, controlSala };
+    return { izqFrontales, derPista, paredDer };
   },
 
   ocultarElementoFase3: function (el, ocultar) {
@@ -269,21 +270,18 @@ AFRAME.registerComponent('estacion-conexiones', {
     el.setAttribute('scale', ocultar ? '0.0001 0.0001 0.0001' : '1 1 1');
     if (el.object3D) el.object3D.visible = !ocultar;
 
-    el.querySelectorAll('a-box, a-plane, a-text').forEach((hijo) => {
+    el.querySelectorAll('a-box, a-plane').forEach((hijo) => {
       hijo.setAttribute('visible', !ocultar);
       if (hijo.object3D) hijo.object3D.visible = !ocultar;
-
-      if (ocultar && hijo.classList.contains('interactuable')) {
-        hijo.dataset.eraInteractuableFase3 = '1';
-        hijo.classList.remove('interactuable');
-      } else if (!ocultar && hijo.dataset.eraInteractuableFase3 === '1') {
-        hijo.classList.add('interactuable');
-      }
     });
   },
 
   actualizarPantallasEntorno: function (enFase3) {
-    const { izqFrontal, derPista, paredDer, controlSala } = this.obtenerPantallasEntorno();
+    const { izqFrontales, derPista, paredDer } = this.obtenerPantallasEntorno();
+
+    // Oculta solo la pantalla azul frontal izquierda durante la Fase 3 (sin tocar CONTROL DE SALA)
+    izqFrontales.forEach((el) => this.ocultarElementoFase3(el, enFase3));
+    this._izqFrontalesCache = enFase3 ? izqFrontales : [];
 
     if (paredDer) {
       paredDer.setAttribute('visible', !enFase3);
@@ -1116,6 +1114,15 @@ AFRAME.registerComponent('estacion-conexiones', {
 
   tick: function (tiempo, delta) {
     const dtSec = Math.min(delta, 50) / 1000;
+
+    if (this.visibleFase && this._izqFrontalesCache.length > 0) {
+      for (let i = 0; i < this._izqFrontalesCache.length; i++) {
+        const el = this._izqFrontalesCache[i];
+        if (el && el.object3D && el.object3D.visible) {
+          this.ocultarElementoFase3(el, true);
+        }
+      }
+    }
 
     if (this.visibleFase && this.grupoPulsos3D.visible && this.pulsosActivos.length > 0) {
       for (let i = 0; i < this.pulsosActivos.length; i++) {
