@@ -32,9 +32,15 @@
 
 <!-- ================= PANTALLAS PERIMETRALES DE ALERTA + PANTALLA DE PISTA ================= -->
 <!-- PANTALLA FRONTAL DERECHA (ANGULADA HACIA TI): MUESTRA LA PISTA / RECOMENDACION EN ROJO AL EQUIVOCARTE -->
-<a-entity position="2.38 1.68 -2.15" rotation="0 -40 0">
+<a-entity id="pantalla-frontal-der" position="2.38 1.68 -2.15" rotation="0 -40 0">
     <a-box position="0 0 -0.04" width="2.04" height="1.08" depth="0.05" color="#0f172a"></a-box>
     <a-plane class="pantalla-alerta" pantalla-hud="tipo: pista" width="1.96" height="1.00"></a-plane>
+</a-entity>
+
+<!-- PANTALLA FRONTAL IZQUIERDA (ANGULADA): ERROR 404 PARPADEANTE -->
+<a-entity id="pantalla-frontal-izq" position="-2.38 1.68 -2.15" rotation="0 40 0">
+    <a-box position="0 0 -0.04" width="2.04" height="1.08" depth="0.05" color="#0f172a"></a-box>
+    <a-plane class="pantalla-alerta" pantalla-hud="tipo: codigo" width="1.96" height="1.00"></a-plane>
 </a-entity>
 
 <!-- PANTALLA FRONTAL IZQUIERDA (ANGULADA): ERROR 404 PARPADEANTE -->
@@ -50,10 +56,8 @@
          position="-3.41 1.72 3.05" rotation="0 90 0" width="2.4" height="1.2"></a-plane>
 
 <!-- PANTALLAS LATERALES DERECHAS -->
-<a-plane class="pantalla-alerta" pantalla-hud="tipo: telemetria"
+<a-plane id="pantalla-der-telemetria" class="pantalla-alerta" pantalla-hud="tipo: telemetria"
          position="3.41 1.72 0.25" rotation="0 -90 0" width="2.4" height="1.2"></a-plane>
-<a-plane class="pantalla-alerta" pantalla-hud="tipo: logs"
-         position="3.41 1.72 3.05" rotation="0 -90 0" width="2.4" height="1.2"></a-plane>
 
 <!-- ================= MESA CENTRAL (FASE 1: PREGUNTAS 1 A 5 — DESAPARECE AL PASAR A LA 6) ================= -->
 <a-entity id="mesa-fase1" class="solido" position="0 0 -0.65">
