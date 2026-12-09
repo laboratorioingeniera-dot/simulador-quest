@@ -285,10 +285,6 @@ AFRAME.registerComponent('estacion-conexiones', {
   actualizarPantallasEntorno: function (enFase3) {
     const { izqFrontal, derPista, paredDer, controlSala } = this.obtenerPantallasEntorno();
 
-    // Oculta ambos paneles flotantes del frente izquierdo solo en Fase 3
-    this.ocultarElementoFase3(izqFrontal, enFase3);
-    this.ocultarElementoFase3(controlSala, enFase3);
-
     if (paredDer) {
       paredDer.setAttribute('visible', !enFase3);
       if (paredDer.object3D) paredDer.object3D.visible = !enFase3;
