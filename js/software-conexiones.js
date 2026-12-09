@@ -219,65 +219,75 @@ AFRAME.registerComponent('estacion-conexiones', {
     if (btnL) btnL.setAttribute('position', `${btnX} ${btnY} 0.06`);
   },
 
- obtenerPantallasEntorno: function () {
-    let izq = document.querySelector('#pantalla-frontal-izq');
-    if (izq && izq.tagName === 'A-PLANE' && izq.parentElement && izq.parentElement.querySelector('a-box')) {
-      izq = izq.parentElement;
+  obtenerPantallasEntorno: function () {
+    let izqFrontal = document.querySelector('#pantalla-frontal-izq');
+    if (izqFrontal && izqFrontal.tagName === 'A-PLANE' && izqFrontal.parentElement && izqFrontal.parentElement.tagName === 'A-ENTITY') {
+      izqFrontal = izqFrontal.parentElement;
     }
 
     let derPista = document.querySelector('#pantalla-frontal-der');
-    if (derPista && derPista.tagName === 'A-PLANE' && derPista.parentElement && derPista.parentElement.querySelector('a-box')) {
+    if (derPista && derPista.tagName === 'A-PLANE' && derPista.parentElement && derPista.parentElement.tagName === 'A-ENTITY') {
       derPista = derPista.parentElement;
     }
 
     let paredDer = document.querySelector('#pantalla-der-telemetria');
+    let controlSala = null;
 
-    if (!izq || !derPista || !paredDer) {
-      const pantallas = document.querySelectorAll('.pantalla-alerta');
-      pantallas.forEach((el) => {
-        const hud = el.getAttribute('pantalla-hud');
-        const tipo = (hud && typeof hud === 'object') ? String(hud.tipo || '') : String(hud || '');
-        const raw = el.outerHTML || '';
-        const contenedor = (el.parentElement && el.parentElement.tagName === 'A-ENTITY' && el.parentElement.querySelector('a-box'))
-          ? el.parentElement
-          : el;
+    document.querySelectorAll('.pantalla-alerta').forEach((el) => {
+      const hud = el.getAttribute('pantalla-hud');
+      const tipo = (hud && typeof hud === 'object') ? String(hud.tipo || '') : String(hud || '');
+      const raw = el.outerHTML || '';
+      const contenedor = (el.parentElement && el.parentElement.tagName === 'A-ENTITY' && el.parentElement.querySelector('a-box'))
+        ? el.parentElement
+        : el;
+      const pos = contenedor.object3D ? contenedor.object3D.position : null;
 
-        if (!izq && (tipo.indexOf('codigo') !== -1 || raw.indexOf('codigo') !== -1)) {
-          izq = contenedor;
-        } else if (!derPista && (tipo.indexOf('pista') !== -1 || raw.indexOf('pista') !== -1)) {
-          derPista = contenedor;
-        } else if (!paredDer && (tipo.indexOf('telemetria') !== -1 || raw.indexOf('telemetria') !== -1)) {
-          paredDer = el;
-        }
-      });
+      if (!izqFrontal && (
+        tipo.indexOf('codigo') !== -1 ||
+        raw.indexOf('codigo') !== -1 ||
+        (pos && pos.x < -1.0 && pos.x > -3.2 && pos.z < 0 && pos.z > -3.5)
+      )) {
+        izqFrontal = contenedor;
+      } else if (!derPista && (tipo.indexOf('pista') !== -1 || raw.indexOf('pista') !== -1)) {
+        derPista = contenedor;
+      } else if (!paredDer && (tipo.indexOf('telemetria') !== -1 || raw.indexOf('telemetria') !== -1)) {
+        paredDer = el;
+      }
+    });
+
+    const btnReinicio = document.querySelector('[boton-reiniciar]');
+    if (btnReinicio && btnReinicio.parentElement && btnReinicio.parentElement.tagName === 'A-ENTITY') {
+      controlSala = btnReinicio.parentElement;
     }
 
-    // Respaldo extra por ubicacion de la pantalla frontal izquierda (-2.38, 1.68, -2.15)
-    if (!izq) {
-      const entidades = document.querySelectorAll('a-entity');
-      entidades.forEach((ent) => {
-        if (izq || ent === this.el) return;
-        const pos = ent.getAttribute('position');
-        if (pos && pos.x < -2.0 && pos.z < -1.5 && ent.querySelector('.pantalla-alerta')) {
-          izq = ent;
-        }
-      });
-    }
+    return { izqFrontal, derPista, paredDer, controlSala };
+  },
 
-    return { izq, derPista, paredDer };
+  ocultarElementoFase3: function (el, ocultar) {
+    if (!el) return;
+    el.setAttribute('visible', !ocultar);
+    el.setAttribute('scale', ocultar ? '0.0001 0.0001 0.0001' : '1 1 1');
+    if (el.object3D) el.object3D.visible = !ocultar;
+
+    el.querySelectorAll('a-box, a-plane, a-text').forEach((hijo) => {
+      hijo.setAttribute('visible', !ocultar);
+      if (hijo.object3D) hijo.object3D.visible = !ocultar;
+
+      if (ocultar && hijo.classList.contains('interactuable')) {
+        hijo.dataset.eraInteractuableFase3 = '1';
+        hijo.classList.remove('interactuable');
+      } else if (!ocultar && hijo.dataset.eraInteractuableFase3 === '1') {
+        hijo.classList.add('interactuable');
+      }
+    });
   },
 
   actualizarPantallasEntorno: function (enFase3) {
-    const { izq, derPista, paredDer } = this.obtenerPantallasEntorno();
+    const { izqFrontal, derPista, paredDer, controlSala } = this.obtenerPantallasEntorno();
 
-    if (izq) {
-      izq.setAttribute('visible', !enFase3);
-      if (izq.object3D) izq.object3D.visible = !enFase3;
-      izq.querySelectorAll('a-box, a-plane').forEach((hijo) => {
-        hijo.setAttribute('visible', !enFase3);
-        if (hijo.object3D) hijo.object3D.visible = !enFase3;
-      });
-    }
+    // Oculta ambos paneles flotantes del frente izquierdo solo en Fase 3
+    this.ocultarElementoFase3(izqFrontal, enFase3);
+    this.ocultarElementoFase3(controlSala, enFase3);
 
     if (paredDer) {
       paredDer.setAttribute('visible', !enFase3);
@@ -800,6 +810,7 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.reconstruirCables3D();
     this.posicionarHitboxes();
     this.ocultarHitboxes(false);
+    this.actualizarPantallasEntorno(true);
     window.RetoSoftware.mensajeConsola =
       'Arrastra cables 3D entre bloques (0/' + nivel.conexionesEsperadas.length + ' cables). Un mismo bloque puede tener varias conexiones.';
     this.dibujarTablero('normal');
