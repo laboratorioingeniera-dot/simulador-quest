@@ -219,9 +219,17 @@ AFRAME.registerComponent('estacion-conexiones', {
     if (btnL) btnL.setAttribute('position', `${btnX} ${btnY} 0.06`);
   },
 
-  obtenerPantallasEntorno: function () {
+ obtenerPantallasEntorno: function () {
     let izq = document.querySelector('#pantalla-frontal-izq');
+    if (izq && izq.tagName === 'A-PLANE' && izq.parentElement && izq.parentElement.querySelector('a-box')) {
+      izq = izq.parentElement;
+    }
+
     let derPista = document.querySelector('#pantalla-frontal-der');
+    if (derPista && derPista.tagName === 'A-PLANE' && derPista.parentElement && derPista.parentElement.querySelector('a-box')) {
+      derPista = derPista.parentElement;
+    }
+
     let paredDer = document.querySelector('#pantalla-der-telemetria');
 
     if (!izq || !derPista || !paredDer) {
@@ -229,12 +237,29 @@ AFRAME.registerComponent('estacion-conexiones', {
       pantallas.forEach((el) => {
         const hud = el.getAttribute('pantalla-hud');
         const tipo = (hud && typeof hud === 'object') ? String(hud.tipo || '') : String(hud || '');
-        if (!izq && tipo.indexOf('codigo') !== -1) {
-          izq = (el.parentElement && el.parentElement.querySelector('a-box')) ? el.parentElement : el;
-        } else if (!derPista && tipo.indexOf('pista') !== -1) {
-          derPista = (el.parentElement && el.parentElement.querySelector('a-box')) ? el.parentElement : el;
-        } else if (!paredDer && tipo.indexOf('telemetria') !== -1) {
+        const raw = el.outerHTML || '';
+        const contenedor = (el.parentElement && el.parentElement.tagName === 'A-ENTITY' && el.parentElement.querySelector('a-box'))
+          ? el.parentElement
+          : el;
+
+        if (!izq && (tipo.indexOf('codigo') !== -1 || raw.indexOf('codigo') !== -1)) {
+          izq = contenedor;
+        } else if (!derPista && (tipo.indexOf('pista') !== -1 || raw.indexOf('pista') !== -1)) {
+          derPista = contenedor;
+        } else if (!paredDer && (tipo.indexOf('telemetria') !== -1 || raw.indexOf('telemetria') !== -1)) {
           paredDer = el;
+        }
+      });
+    }
+
+    // Respaldo extra por ubicacion de la pantalla frontal izquierda (-2.38, 1.68, -2.15)
+    if (!izq) {
+      const entidades = document.querySelectorAll('a-entity');
+      entidades.forEach((ent) => {
+        if (izq || ent === this.el) return;
+        const pos = ent.getAttribute('position');
+        if (pos && pos.x < -2.0 && pos.z < -1.5 && ent.querySelector('.pantalla-alerta')) {
+          izq = ent;
         }
       });
     }
@@ -245,13 +270,24 @@ AFRAME.registerComponent('estacion-conexiones', {
   actualizarPantallasEntorno: function (enFase3) {
     const { izq, derPista, paredDer } = this.obtenerPantallasEntorno();
 
-    if (izq) izq.setAttribute('visible', !enFase3);
-    if (paredDer) paredDer.setAttribute('visible', !enFase3);
+    if (izq) {
+      izq.setAttribute('visible', !enFase3);
+      if (izq.object3D) izq.object3D.visible = !enFase3;
+      izq.querySelectorAll('a-box, a-plane').forEach((hijo) => {
+        hijo.setAttribute('visible', !enFase3);
+        if (hijo.object3D) hijo.object3D.visible = !enFase3;
+      });
+    }
+
+    if (paredDer) {
+      paredDer.setAttribute('visible', !enFase3);
+      if (paredDer.object3D) paredDer.object3D.visible = !enFase3;
+    }
 
     if (derPista) {
       const marco = derPista.querySelector('a-box');
       if (enFase3) {
-        // Mueve la pantalla de recomendaciones/pista al espacio de la pared derecha solo en Fase 3
+        // Mueve la pantalla de recomendaciones/pista a la pared derecha solo en Fase 3
         derPista.setAttribute('position', '3.41 1.72 0.25');
         derPista.setAttribute('rotation', '0 -90 0');
         derPista.setAttribute('scale', '1.224 1.2 1');
@@ -264,6 +300,7 @@ AFRAME.registerComponent('estacion-conexiones', {
         if (marco) marco.setAttribute('visible', true);
       }
       derPista.setAttribute('visible', true);
+      if (derPista.object3D) derPista.object3D.visible = true;
     }
   },
 
