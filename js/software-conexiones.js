@@ -178,30 +178,32 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.limpiarTuboActivo();
   },
 
-  ajustarAParedFondo: function () {
+ ajustarAParedFondo: function () {
     const pan1 = document.querySelector('#pantalla-principal');
     let px = 0;
-    let py = 2.04;
+    let py = 2.10;
     let pz = -4.8;
 
     if (pan1) {
       const posAttr = pan1.getAttribute('position');
       if (posAttr) {
         px = Number(posAttr.x) || 0;
-        py = Math.max(Number(posAttr.y) || 2.04, 1.98);
-        pz = (Number(posAttr.z) || -4.8) + 0.04;
+        py = Number(posAttr.y) || 2.10;
+        pz = (Number(posAttr.z) || -4.8) + 0.03;
       }
-      const wPan = parseFloat(pan1.getAttribute('width')) || 6.8;
-      this.tableroW = Math.min(7.6, Math.max(wPan * 1.06, 6.8));
-      this.tableroH = Math.min(2.86, this.tableroW * (this.canvasH / this.canvasW));
+      const wPan = parseFloat(pan1.getAttribute('width'));
+      const hPan = parseFloat(pan1.getAttribute('height'));
+      this.tableroW = (wPan && wPan > 0) ? wPan * 0.98 : 5.8;
+      this.tableroH = Math.min(
+        (hPan && hPan > 0) ? hPan * 1.12 : 2.42,
+        this.tableroW * (this.canvasH / this.canvasW)
+      );
     }
 
     this.el.setAttribute('position', `${px} ${py} ${pz}`);
     this.el.setAttribute('scale', '1 1 1');
 
     const tablero = this.el.querySelector('#tablero-conexiones');
-    const marco = this.el.querySelector('#marco-conexiones');
-    const guia = this.el.querySelector('#txt-guia-conexiones');
     const btnV = this.el.querySelector('#btn-verificar-conexiones');
     const btnL = this.el.querySelector('#btn-limpiar-conexiones');
 
@@ -210,19 +212,11 @@ AFRAME.registerComponent('estacion-conexiones', {
       tablero.setAttribute('height', this.tableroH.toFixed(3));
       tablero.setAttribute('position', '0 0 0');
     }
-    if (marco) {
-      marco.setAttribute('width', (this.tableroW + 0.26).toFixed(3));
-      marco.setAttribute('height', (this.tableroH + 0.24).toFixed(3));
-      marco.setAttribute('position', '0 0 -0.06');
-    }
-    if (guia) {
-      guia.setAttribute('position', `0 ${(this.tableroH / 2 + 0.20).toFixed(3)} 0.04`);
-      guia.setAttribute('width', (this.tableroW * 0.94).toFixed(3));
-    }
 
-    const btnY = (-this.tableroH / 2 - 0.26).toFixed(3);
-    if (btnV) btnV.setAttribute('position', `-1.25 ${btnY} 0.08`);
-    if (btnL) btnL.setAttribute('position', `1.25 ${btnY} 0.08`);
+    const btnY = (-this.tableroH / 2 - 0.24).toFixed(3);
+    const btnX = (this.tableroW * 0.19).toFixed(3);
+    if (btnV) btnV.setAttribute('position', `-${btnX} ${btnY} 0.06`);
+    if (btnL) btnL.setAttribute('position', `${btnX} ${btnY} 0.06`);
   },
 
   bloquearCamaraPC: function () {
@@ -733,7 +727,7 @@ AFRAME.registerComponent('estacion-conexiones', {
     window.MotorVR.refrescarRaycasters();
   },
 
-  calcularGeometriaNodos: function () {
+ calcularGeometriaNodos: function () {
     this.rectNodos = {};
     if (!this.nivel) return;
 
@@ -743,10 +737,10 @@ AFRAME.registerComponent('estacion-conexiones', {
       der: this.nivel.nodos.filter((n) => n.col === 'der')
     };
 
-    const colX = { izq: 84, cen: 799, der: 1514 };
-    const boxW = 450;
-    const areaTop = 212;
-    const areaH = 514;
+    const colX = { izq: 114, cen: 804, der: 1494 };
+    const boxW = 440;
+    const areaTop = 224;
+    const areaH = 508;
     let colorIdx = 0;
 
     ['izq', 'cen', 'der'].forEach((colKey) => {
@@ -754,8 +748,8 @@ AFRAME.registerComponent('estacion-conexiones', {
       const n = lista.length;
       if (n === 0) return;
 
-      const boxH = n === 1 ? 164 : (n === 2 ? 156 : 138);
-      const gap = n === 1 ? 0 : (n === 2 ? 64 : 34);
+      const boxH = n === 1 ? 160 : (n === 2 ? 152 : 136);
+      const gap = n === 1 ? 0 : (n === 2 ? 60 : 32);
       const totalH = n * boxH + (n - 1) * gap;
       const startY = areaTop + (areaH - totalH) / 2;
 
@@ -858,47 +852,43 @@ AFRAME.registerComponent('estacion-conexiones', {
     const rs = window.RetoSoftware;
 
     const paletas = {
-      normal: { fondo: '#061322', area: '#0b1e34', borde: '#38d9f5', head: '#0c3554', barra: '#082540', txtBarra: '#fde047' },
-      errorOn: { fondo: '#2a0606', area: '#3b0a0a', borde: '#ff3b3b', head: '#7f1d1d', barra: '#991b1b', txtBarra: '#ffffff' },
-      errorOff: { fondo: '#170404', area: '#220606', borde: '#991b1b', head: '#450a0a', barra: '#450a0a', txtBarra: '#fecaca' },
-      exito: { fondo: '#052212', area: '#08361c', borde: '#4ade80', head: '#14532d', barra: '#166534', txtBarra: '#ffffff' }
+      normal: { fondo: '#061322', head: '#0b2742', barra: '#082038', txtBarra: '#fde047' },
+      errorOn: { fondo: '#240606', head: '#5c1212', barra: '#7f1d1d', txtBarra: '#ffffff' },
+      errorOff: { fondo: '#140404', head: '#360909', barra: '#450a0a', txtBarra: '#fecaca' },
+      exito: { fondo: '#051f10', head: '#114224', barra: '#14532d', txtBarra: '#ffffff' }
     };
     const p = paletas[estado] || paletas.normal;
 
+    // Fondo plano sin bordes exteriores
     ctx.fillStyle = p.fondo;
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = p.borde;
-    ctx.lineWidth = 10;
-    ctx.strokeRect(8, 8, W - 16, H - 16);
 
-    // Barra superior espaciosa en 2048px (cero superposiciones)
+    // Barra superior limpia con margenes seguros a ambos lados
     ctx.fillStyle = p.head;
-    ctx.fillRect(14, 14, W - 28, 72);
+    ctx.fillRect(0, 0, W, 76);
+
     ctx.fillStyle = '#7dd3fc';
-    ctx.font = 'bold 26px sans-serif';
+    ctx.font = 'bold 25px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(this.nivel.titulo, 32, 59, 1020);
+    ctx.fillText(this.nivel.titulo, 64, 49, 940);
 
     for (let v = 0; v < rs.vidasMaxSeccion; v++) {
-      window.HudPuntajeVR.dibujarCorazon(ctx, 1110 + v * 38, 51, 15, v < rs.vidasSeccion);
+      window.HudPuntajeVR.dibujarCorazon(ctx, 1060 + v * 36, 40, 14, v < rs.vidasSeccion);
     }
 
-    rr(ctx, 1310, 24, 248, 52, 12);
+    rr(ctx, 1254, 14, 236, 48, 12);
     ctx.fillStyle = '#0f172a';
     ctx.fill();
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 3;
-    ctx.stroke();
     ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 24px monospace';
+    ctx.font = 'bold 23px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('PTS: ' + rs.puntaje + ' / 1000', 1434, 58, 228);
+    ctx.fillText('PTS: ' + rs.puntaje + ' / 1000', 1372, 46, 214);
 
     const totalNiv = rs.niveles.length || 10;
     for (let i = 0; i < totalNiv; i++) {
-      const cx = 1602 + i * 42;
+      const cx = 1540 + i * 42;
       ctx.beginPath();
-      ctx.arc(cx, 50, 14, 0, Math.PI * 2);
+      ctx.arc(cx, 39, 14, 0, Math.PI * 2);
       if (i < rs.nivelActual || rs.completado || (i === rs.nivelActual && rs.mostrandoFelicidades)) {
         ctx.fillStyle = '#22c55e';
         ctx.fill();
@@ -908,16 +898,137 @@ AFRAME.registerComponent('estacion-conexiones', {
       } else {
         ctx.fillStyle = '#1e293b';
         ctx.fill();
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 2;
-        ctx.stroke();
       }
       ctx.fillStyle = (i === rs.nivelActual && !rs.mostrandoFelicidades) ? '#000000' : '#ffffff';
       ctx.font = 'bold 16px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(String(i + 1), cx, 56);
+      ctx.fillText(String(i + 1), cx, 45);
     }
 
+    // Consigna y guia contenidas dentro del ancho seguro
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 29px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(this.nivel.consigna, W / 2, 120, W - 180);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(
+      'Arrastra cables 3D entre bloques (un bloque puede tener varios cables)  •  Repite un par para desconectar',
+      W / 2,
+      154,
+      W - 200
+    );
+
+    // Dos pasillos sutiles sin borde para el recorrido de los cables 3D
+    [572, 1262].forEach((px) => {
+      rr(ctx, px, 218, 214, 514, 16);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
+      ctx.fill();
+    });
+
+    // Encabezados de las 3 columnas + contador
+    const etiquetas = this.nivel.etiquetas || ['1. ORIGEN', '2. PUENTE', '3. DESTINO'];
+    const centrosCol = [334, 1024, 1714];
+    const coloresHead = ['#7dd3fc', '#c4b5fd', '#86efac'];
+    ctx.font = 'bold 23px sans-serif';
+    ctx.textAlign = 'center';
+    for (let c = 0; c < 3; c++) {
+      ctx.fillStyle = coloresHead[c];
+      ctx.fillText(etiquetas[c], centrosCol[c], 200, 420);
+    }
+
+    const totalAct = this.conexiones.length;
+    const totalEsp = this.nivel.conexionesEsperadas.length;
+    rr(ctx, 599, 173, 160, 34, 17);
+    ctx.fillStyle = totalAct === totalEsp ? '#15803d' : '#0f172a';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 19px monospace';
+    ctx.fillText('CABLES: ' + totalAct + '/' + totalEsp, 679, 197, 144);
+
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+    ctx.font = 'bold 25px sans-serif';
+    ctx.fillText('➔', 1369, 200);
+
+    // Tarjetas limpias (sin bordes gruesos en reposo; solo resaltan al interactuar)
+    this.nivel.nodos.forEach((nodo) => {
+      const r = this.rectNodos[nodo.id];
+      const esOrigen = this.cableEnMano && this.cableEnMano.origenId === nodo.id;
+      const esSnap = this.nodoDestinoSnap === nodo.id;
+      const esHov = this.nodoHover === nodo.id;
+      const cantCables = this.conexiones.filter((c) => c.desde === nodo.id || c.hasta === nodo.id).length;
+
+      let bg = '#132a46';
+      let acento = r.colorBase;
+      if (nodo.col === 'cen') bg = '#241748';
+      else if (nodo.col === 'der') bg = '#11302a';
+
+      if (esHov && !esOrigen && !esSnap) {
+        bg = '#0c4a6e';
+        acento = '#7dd3fc';
+      }
+      if (esOrigen) {
+        bg = '#713f12';
+        acento = '#facc15';
+      }
+      if (esSnap) {
+        bg = '#14532d';
+        acento = '#4ade80';
+      }
+
+      rr(ctx, r.x, r.y, r.w, r.h, 16);
+      ctx.fillStyle = bg;
+      ctx.fill();
+
+      if (esOrigen || esSnap || esHov) {
+        ctx.strokeStyle = acento;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+
+      // Barra lateral fina de color
+      rr(ctx, r.x + 8, r.y + 18, 8, r.h - 36, 4);
+      ctx.fillStyle = acento;
+      ctx.fill();
+
+      if (cantCables > 0) {
+        rr(ctx, r.x + r.w - 110, r.y + 10, 96, 24, 12);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(cantCables + (cantCables === 1 ? ' cable' : ' cables'), r.x + r.w - 62, r.y + 27, 86);
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(nodo.titulo, r.cx, r.y + r.h * 0.48, r.w - 68);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '21px sans-serif';
+      ctx.fillText(nodo.sub || '', r.cx, r.y + r.h * 0.78, r.w - 68);
+    });
+
+    // Barra inferior integrada sin bordes
+    ctx.fillStyle = p.barra;
+    ctx.fillRect(0, 756, W, 84);
+    ctx.fillStyle = p.txtBarra;
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(rs.mensajeConsola, W / 2, 807, W - 160);
+
+    if (rs.mostrandoColapso) {
+      rs.dibujarCartelColapso(ctx, W, H);
+    } else if (rs.mostrandoFelicidades || rs.completado) {
+      rs.dibujarCartelFelicidades(ctx, W, H);
+    }
+
+    this.tex.needsUpdate = true;
+  },
+  
     // Consigna
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 31px sans-serif';
