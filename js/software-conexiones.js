@@ -1,4 +1,4 @@
-// ================= FASE 3: MURO DE CONEXIONES 3D (MULTI-CABLE + SIN BORDES + PANTALLAS ENTORNO) =================
+// ================= FASE 3: MURO DE CONEXIONES 3D (ICONOS + RECOMENDACIONES DESTACADAS) =================
 AFRAME.registerComponent('estacion-conexiones', {
   init: function () {
     this.canvasW = 2048;
@@ -32,6 +32,7 @@ AFRAME.registerComponent('estacion-conexiones', {
 
     this.visibleFase = false;
     this._izqFrontalesCache = [];
+    this._marcoPistaCache = null;
 
     // Utiles de raycasting sobre el plano del tablero
     this.planoMundo = new THREE.Plane();
@@ -69,9 +70,9 @@ AFRAME.registerComponent('estacion-conexiones', {
       else this.panelTablero.addEventListener('object3dset', aplicarTablero);
     }
 
-    // Pool de 9 zonas clicables sobre la pared (1 por bloque)
+    // Pool de 12 zonas clicables sobre la pared (1 por bloque)
     this.hitboxes = [];
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 12; i++) {
       const hit = document.createElement('a-plane');
       hit.setAttribute('visible', false);
       hit.setAttribute('material', 'shader: flat; color: #38bdf8; transparent: true; opacity: 0.001; depthWrite: false');
@@ -291,17 +292,29 @@ AFRAME.registerComponent('estacion-conexiones', {
     if (derPista) {
       const marco = derPista.querySelector('a-box');
       if (enFase3) {
-        // Mueve la pantalla de recomendaciones/pista a la pared derecha solo en Fase 3
-        derPista.setAttribute('position', '3.41 1.72 0.25');
-        derPista.setAttribute('rotation', '0 -90 0');
-        derPista.setAttribute('scale', '1.224 1.2 1');
-        if (marco) marco.setAttribute('visible', false);
+        // Ubicacion frontal-derecha angulada: muy visible junto al muro sin tapar ni un pixel del ejercicio
+        derPista.setAttribute('position', '3.35 1.85 -2.45');
+        derPista.setAttribute('rotation', '0 -54 0');
+        derPista.setAttribute('scale', '1.22 1.26 1');
+        if (marco) {
+          marco.setAttribute('visible', true);
+          marco.setAttribute('width', '2.10');
+          marco.setAttribute('height', '1.14');
+          marco.setAttribute('material', 'shader: standard; color: #0284c7; emissive: #38bdf8; emissiveIntensity: 0.75; roughness: 0.3');
+          this._marcoPistaCache = marco;
+        }
       } else {
-        // Restaura posicion original para Fase 1 y Fase 2
+        // Restaura posicion y marco original para Fase 1 y Fase 2
         derPista.setAttribute('position', '2.38 1.68 -2.15');
         derPista.setAttribute('rotation', '0 -40 0');
         derPista.setAttribute('scale', '1 1 1');
-        if (marco) marco.setAttribute('visible', true);
+        if (marco) {
+          marco.setAttribute('visible', true);
+          marco.setAttribute('width', '2.04');
+          marco.setAttribute('height', '1.08');
+          marco.setAttribute('material', 'shader: standard; color: #0f172a; emissive: #000000; emissiveIntensity: 0');
+        }
+        this._marcoPistaCache = null;
       }
       derPista.setAttribute('visible', true);
       if (derPista.object3D) derPista.object3D.visible = true;
@@ -522,8 +535,8 @@ AFRAME.registerComponent('estacion-conexiones', {
       const idxOut = listaOut.indexOf(c);
       const idxIn = listaIn.indexOf(c);
 
-      const offOutPx = (idxOut - (listaOut.length - 1) / 2) * 32;
-      const offInPx = (idxIn - (listaIn.length - 1) / 2) * 32;
+      const offOutPx = (idxOut - (listaOut.length - 1) / 2) * 30;
+      const offInPx = (idxIn - (listaIn.length - 1) / 2) * 30;
 
       const p1 = this.pxALocal(a.outPinX, a.pinY + offOutPx);
       const p2 = this.pxALocal(b.inPinX, b.pinY + offInPx);
@@ -649,8 +662,9 @@ AFRAME.registerComponent('estacion-conexiones', {
     const offsetX = ladoAnclaje === 'izq' ? -0.07 : 0.07;
     this.actualizarCableActivo3D(loc.x + offsetX, loc.y, 0.18);
 
+    const etiquetaOrigen = info.nodo.soloIcono ? 'el icono seleccionado' : '"' + info.nodo.titulo + '"';
     window.RetoSoftware.mensajeConsola =
-      'Llevando cable desde "' + info.nodo.titulo + '" → Suéltalo en el módulo destino (repite un par para desconectarlo).';
+      'Llevando cable desde ' + etiquetaOrigen + ' → Suéltalo en el destino (repite un par para desconectarlo).';
     window.MotorVR.reproducirSonido('encaje');
     this.dibujarTablero('normal');
   },
@@ -700,7 +714,7 @@ AFRAME.registerComponent('estacion-conexiones', {
       const meta = this.nivel.conexionesEsperadas.length;
       window.RetoSoftware.mensajeConsola = total === meta
         ? '¡Tienes los ' + meta + ' cables conectados! Pulsa PROBAR RED abajo para verificar.'
-        : '¡Cable enchufado! (' + total + '/' + meta + ' cables) — Puedes sacar más cables del mismo bloque.';
+        : '¡Cable enchufado! (' + total + '/' + meta + ' cables)';
     }
 
     this.reconstruirCables3D();
@@ -730,13 +744,14 @@ AFRAME.registerComponent('estacion-conexiones', {
         : r.inPinX;
       const pin = this.pxALocal(pinPx, r.pinY);
 
-      const halfW = (r.w / this.canvasW) * this.tableroW * 0.5 + 0.12;
-      const halfH = (r.h / this.canvasH) * this.tableroH * 0.5 + 0.07;
+      // Imán amplio para facilitar la conexión
+      const halfW = (r.w / this.canvasW) * this.tableroW * 0.5 + 0.16;
+      const halfH = (r.h / this.canvasH) * this.tableroH * 0.5 + 0.09;
 
       const dentroCaja = Math.abs(lx - centro.x) <= halfW && Math.abs(ly - centro.y) <= halfH;
       const distPin = Math.hypot(lx - pin.x, ly - pin.y);
 
-      if (dentroCaja || distPin < 0.30) {
+      if (dentroCaja || distPin < 0.38) {
         const d = Math.min(distPin, Math.hypot(lx - centro.x, ly - centro.y));
         if (d < mejorDist) {
           mejorDist = d;
@@ -806,7 +821,7 @@ AFRAME.registerComponent('estacion-conexiones', {
     this.ocultarHitboxes(false);
     this.actualizarPantallasEntorno(true);
     window.RetoSoftware.mensajeConsola =
-      'Arrastra cables 3D entre bloques (0/' + nivel.conexionesEsperadas.length + ' cables). Un mismo bloque puede tener varias conexiones.';
+      'Arrastra cables 3D entre bloques (0/' + nivel.conexionesEsperadas.length + ' cables). Mira la guía a tu derecha si necesitas ayuda.';
     this.dibujarTablero('normal');
     window.MotorVR.refrescarRaycasters();
   },
@@ -832,8 +847,8 @@ AFRAME.registerComponent('estacion-conexiones', {
       const n = lista.length;
       if (n === 0) return;
 
-      const boxH = n === 1 ? 160 : (n === 2 ? 152 : 136);
-      const gap = n === 1 ? 0 : (n === 2 ? 60 : 32);
+      const boxH = n === 1 ? 160 : (n === 2 ? 152 : (n === 3 ? 136 : 112));
+      const gap = n === 1 ? 0 : (n === 2 ? 60 : (n === 3 ? 32 : 18));
       const totalH = n * boxH + (n - 1) * gap;
       const startY = areaTop + (areaH - totalH) / 2;
 
@@ -870,8 +885,8 @@ AFRAME.registerComponent('estacion-conexiones', {
       if (idx < nodos.length) {
         const r = this.rectNodos[nodos[idx].id];
         const loc = this.pxALocal(r.cx, r.cy);
-        const lw = (r.w / W) * this.tableroW + 0.10;
-        const lh = (r.h / H) * this.tableroH + 0.05;
+        const lw = (r.w / W) * this.tableroW + 0.12;
+        const lh = (r.h / H) * this.tableroH + 0.06;
 
         hit.dataset.nodoId = nodos[idx].id;
         hit.setAttribute('width', lw.toFixed(4));
@@ -914,17 +929,237 @@ AFRAME.registerComponent('estacion-conexiones', {
       const faltan = esperadas.length - aciertos;
       let msg = 'RED INCOMPLETA: ';
       if (sobrantes > 0 && faltan > 0) {
-        msg = 'ERROR EN LA RED: Quita ' + sobrantes + ' cable(s) rojo(s) y te faltan ' + faltan + ' conexión(es). Mira la PISTA a la derecha.';
+        msg = 'ERROR: Quita ' + sobrantes + ' cable(s) rojo(s) y faltan ' + faltan + ' conexión(es). Mira la pantalla de la derecha.';
       } else if (sobrantes > 0) {
         msg = 'CABLE INCORRECTO: Desconecta ' + sobrantes + ' cable(s) en rojo (repite ese par para quitarlo).';
       } else {
-        msg = 'FALTAN CONEXIONES: Tus cables verdes están bien, pero faltan ' + faltan + ' más. Mira la PISTA a la derecha.';
+        msg = 'FALTAN CONEXIONES: Tus cables verdes están bien, pero faltan ' + faltan + ' más. Mira la pantalla de la derecha.';
       }
       const colapso = window.RetoSoftware.registrarFallo(msg);
       if (!colapso) {
         this.dibujarTablero('errorOn');
       }
     }
+  },
+
+  dibujarIconoNodo: function (ctx, tipo, cx, cy, size, acento) {
+    const rr = window.MotorVR.rectRedondeado;
+    const s = size;
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    if (tipo === 'ram') {
+      // Módulo RAM horizontal con chips y pines dorados
+      const w = s * 1.45;
+      const h = s * 0.62;
+      rr(ctx, -w / 2, -h / 2, w, h * 0.82, 6);
+      ctx.fillStyle = '#059669';
+      ctx.fill();
+      ctx.strokeStyle = '#6ee7b7';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // 4 chips DRAM negros
+      const chipW = w * 0.17;
+      const chipH = h * 0.46;
+      for (let i = 0; i < 4; i++) {
+        const xChip = -w * 0.39 + i * (w * 0.22);
+        rr(ctx, xChip, -h * 0.36, chipW, chipH, 3);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Pines dorados inferiores con muesca central
+      ctx.fillStyle = '#facc15';
+      for (let p = 0; p < 10; p++) {
+        if (p === 4) continue;
+        const px = -w * 0.43 + p * (w * 0.088);
+        ctx.fillRect(px, h * 0.32, w * 0.055, h * 0.18);
+      }
+    } else if (tipo === 'cache') {
+      // Chip procesador Caché CPU con pines alrededor y núcleo rápido
+      const b = s * 0.66;
+      ctx.fillStyle = '#facc15';
+      for (let i = -2; i <= 2; i++) {
+        const off = i * (b * 0.22);
+        ctx.fillRect(off - 2, -b * 0.68, 4, b * 1.36);
+        ctx.fillRect(-b * 0.68, off - 2, b * 1.36, 4);
+      }
+      rr(ctx, -b / 2, -b / 2, b, b, 10);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      rr(ctx, -b * 0.30, -b * 0.30, b * 0.60, b * 0.60, 6);
+      ctx.fillStyle = '#0284c7';
+      ctx.fill();
+
+      // Rayo interno de alta velocidad
+      ctx.beginPath();
+      ctx.moveTo(3, -b * 0.20);
+      ctx.lineTo(-7, 2);
+      ctx.lineTo(1, 2);
+      ctx.lineTo(-3, b * 0.20);
+      ctx.lineTo(8, -2);
+      ctx.lineTo(0, -2);
+      ctx.closePath();
+      ctx.fillStyle = '#fde047';
+      ctx.fill();
+    } else if (tipo === 'ssd') {
+      // Unidad de estado sólido SSD con conector SATA/NVMe
+      const w = s * 1.25;
+      const h = s * 0.76;
+      rr(ctx, -w / 2, -h / 2, w, h, 10);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Franja diagonal decorativa
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.12, -h / 2 + 3);
+      ctx.lineTo(w * 0.14, h / 2 - 3);
+      ctx.lineTo(w * 0.32, h / 2 - 3);
+      ctx.lineTo(w * 0.06, -h / 2 + 3);
+      ctx.closePath();
+      ctx.fillStyle = '#7c3aed';
+      ctx.fill();
+
+      // Dientes de conector dorado a la izquierda
+      ctx.fillStyle = '#facc15';
+      for (let k = 0; k < 4; k++) {
+        ctx.fillRect(-w / 2 - 6, -h * 0.28 + k * (h * 0.15), 7, h * 0.09);
+      }
+
+      // LED verde de estado
+      ctx.beginPath();
+      ctx.arc(w * 0.34, 0, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#4ade80';
+      ctx.fill();
+    } else if (tipo === 'usb') {
+      // Memoria USB pendrive
+      const bodyW = s * 0.86;
+      const bodyH = s * 0.62;
+      const tipW = s * 0.42;
+      const tipH = s * 0.44;
+
+      // Punta metálica derecha
+      rr(ctx, bodyW * 0.28, -tipH / 2, tipW, tipH, 4);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(bodyW * 0.42, -tipH * 0.28, tipW * 0.32, tipH * 0.18);
+      ctx.fillRect(bodyW * 0.42, tipH * 0.10, tipW * 0.32, tipH * 0.18);
+
+      // Cuerpo principal USB
+      rr(ctx, -bodyW * 0.62, -bodyH / 2, bodyW, bodyH, 10);
+      ctx.fillStyle = '#0284c7';
+      ctx.fill();
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Símbolo tridente USB simplificado
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-bodyW * 0.42, 0);
+      ctx.lineTo(bodyW * 0.16, 0);
+      ctx.moveTo(-bodyW * 0.24, 0);
+      ctx.lineTo(-bodyW * 0.10, -bodyH * 0.22);
+      ctx.moveTo(-bodyW * 0.18, 0);
+      ctx.lineTo(-bodyW * 0.04, bodyH * 0.22);
+      ctx.stroke();
+    } else if (tipo === 'volatil') {
+      // Rayo de energía dentro de círculo discontinuo (requiere corriente)
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.44, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.moveTo(4, -s * 0.28);
+      ctx.lineTo(-11, 2);
+      ctx.lineTo(1, 2);
+      ctx.lineTo(-4, s * 0.28);
+      ctx.lineTo(12, -2);
+      ctx.lineTo(0, -2);
+      ctx.closePath();
+      ctx.fillStyle = '#fde047';
+      ctx.fill();
+    } else if (tipo === 'permanente') {
+      // Candado cerrado sólido (almacenamiento persistente)
+      const bw = s * 0.62;
+      const bh = s * 0.48;
+      ctx.strokeStyle = '#6ee7b7';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, -bh * 0.36, bw * 0.30, Math.PI, 0);
+      ctx.stroke();
+
+      rr(ctx, -bw / 2, -bh * 0.25, bw, bh, 8);
+      ctx.fillStyle = '#10b981';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, bh * 0.16, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#064e3b';
+      ctx.fill();
+    } else if (tipo === 'se_borra') {
+      // Papelera roja (se borra al apagar)
+      const w = s * 0.54;
+      const h = s * 0.56;
+      ctx.fillStyle = '#f87171';
+      ctx.fillRect(-w * 0.58, -h * 0.52, w * 1.16, 6);
+      ctx.fillRect(-w * 0.22, -h * 0.66, w * 0.44, 6);
+      rr(ctx, -w / 2, -h * 0.36, w, h * 0.86, 6);
+      ctx.fill();
+
+      ctx.strokeStyle = '#450a0a';
+      ctx.lineWidth = 3;
+      [-w * 0.2, 0, w * 0.2].forEach((lx) => {
+        ctx.beginPath();
+        ctx.moveTo(lx, -h * 0.20);
+        ctx.lineTo(lx, h * 0.34);
+        ctx.stroke();
+      });
+    } else if (tipo === 'se_guarda') {
+      // Escudo / Check verde (se conserva)
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+      ctx.fillStyle = '#16a34a';
+      ctx.fill();
+      ctx.strokeStyle = '#86efac';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.18, 2);
+      ctx.lineTo(-s * 0.04, s * 0.16);
+      ctx.lineTo(s * 0.20, -s * 0.14);
+      ctx.stroke();
+    } else {
+      // Nodo genérico tecnológico
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.36, 0, Math.PI * 2);
+      ctx.fillStyle = acento || '#38bdf8';
+      ctx.fill();
+    }
+
+    ctx.restore();
   },
 
   dibujarTablero: function (estado) {
@@ -943,11 +1178,9 @@ AFRAME.registerComponent('estacion-conexiones', {
     };
     const p = paletas[estado] || paletas.normal;
 
-    // Fondo limpio sin bordes
     ctx.fillStyle = p.fondo;
     ctx.fillRect(0, 0, W, H);
 
-    // Barra superior con margenes seguros
     ctx.fillStyle = p.head;
     ctx.fillRect(0, 0, W, 76);
 
@@ -989,7 +1222,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.fillText(String(i + 1), cx, 45);
     }
 
-    // Consigna y guia contenidas dentro del ancho seguro
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 29px sans-serif';
     ctx.textAlign = 'center';
@@ -998,20 +1230,18 @@ AFRAME.registerComponent('estacion-conexiones', {
     ctx.fillStyle = '#94a3b8';
     ctx.font = 'bold 20px sans-serif';
     ctx.fillText(
-      'Arrastra cables 3D entre bloques (un bloque puede tener varios cables)  •  Repite un par para desconectar',
+      'Arrastra cables 3D entre bloques vecinos  •  Repite un par para desconectar  •  Guía luminosa a la derecha ➔',
       W / 2,
       154,
       W - 200
     );
 
-    // Dos pasillos sutiles sin borde para el recorrido de los cables 3D
     [572, 1262].forEach((px) => {
       rr(ctx, px, 218, 214, 514, 16);
       ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
       ctx.fill();
     });
 
-    // Encabezados de las 3 columnas + contador
     const etiquetas = this.nivel.etiquetas || ['1. ORIGEN', '2. PUENTE', '3. DESTINO'];
     const centrosCol = [334, 1024, 1714];
     const coloresHead = ['#7dd3fc', '#c4b5fd', '#86efac'];
@@ -1035,7 +1265,7 @@ AFRAME.registerComponent('estacion-conexiones', {
     ctx.font = 'bold 25px sans-serif';
     ctx.fillText('➔', 1369, 200);
 
-    // Tarjetas de nodos
+    // Tarjetas de nodos (soporta modo soloIcono sin palabras o icono + texto)
     this.nivel.nodos.forEach((nodo) => {
       const r = this.rectNodos[nodo.id];
       const esOrigen = this.cableEnMano && this.cableEnMano.origenId === nodo.id;
@@ -1071,31 +1301,51 @@ AFRAME.registerComponent('estacion-conexiones', {
         ctx.stroke();
       }
 
-      rr(ctx, r.x + 8, r.y + 18, 8, r.h - 36, 4);
+      rr(ctx, r.x + 8, r.y + 16, 8, r.h - 32, 4);
       ctx.fillStyle = acento;
       ctx.fill();
 
       if (cantCables > 0) {
-        rr(ctx, r.x + r.w - 110, r.y + 10, 96, 24, 12);
+        rr(ctx, r.x + r.w - 104, r.y + 8, 90, 22, 11);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
         ctx.fill();
         ctx.fillStyle = '#e2e8f0';
-        ctx.font = 'bold 14px sans-serif';
+        ctx.font = 'bold 13px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(cantCables + (cantCables === 1 ? ' cable' : ' cables'), r.x + r.w - 62, r.y + 27, 86);
+        ctx.fillText(cantCables + (cantCables === 1 ? ' cable' : ' cables'), r.x + r.w - 59, r.y + 23, 82);
       }
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(nodo.titulo, r.cx, r.y + r.h * 0.48, r.w - 68);
+      if (nodo.soloIcono && nodo.icono) {
+        // Modo puro icono (sin palabras dentro de la tarjeta)
+        rr(ctx, r.cx - 88, r.cy - 42, 176, 84, 14);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.fill();
+        this.dibujarIconoNodo(ctx, nodo.icono, r.cx, r.cy, 72, acento);
+      } else if (nodo.icono) {
+        // Icono a la izquierda + texto a la derecha
+        this.dibujarIconoNodo(ctx, nodo.icono, r.x + 74, r.cy, 62, acento);
+        const cxTexto = r.cx + 32;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 27px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(nodo.titulo, cxTexto, r.y + r.h * 0.47, r.w - 140);
 
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '21px sans-serif';
-      ctx.fillText(nodo.sub || '', r.cx, r.y + r.h * 0.78, r.w - 68);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '20px sans-serif';
+        ctx.fillText(nodo.sub || '', cxTexto, r.y + r.h * 0.77, r.w - 140);
+      } else {
+        // Solo texto clásico
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(nodo.titulo, r.cx, r.y + r.h * 0.48, r.w - 68);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '21px sans-serif';
+        ctx.fillText(nodo.sub || '', r.cx, r.y + r.h * 0.78, r.w - 68);
+      }
     });
 
-    // Barra inferior integrada sin bordes
     ctx.fillStyle = p.barra;
     ctx.fillRect(0, 756, W, 84);
     ctx.fillStyle = p.txtBarra;
@@ -1121,6 +1371,14 @@ AFRAME.registerComponent('estacion-conexiones', {
         if (el && el.object3D && el.object3D.visible) {
           this.ocultarElementoFase3(el, true);
         }
+      }
+    }
+
+    // Pulso luminoso suave en el marco de la pantalla de recomendaciones durante Fase 3
+    if (this.visibleFase && this._marcoPistaCache) {
+      const meshMarco = this._marcoPistaCache.getObject3D('mesh');
+      if (meshMarco && meshMarco.material) {
+        meshMarco.material.emissiveIntensity = 0.55 + Math.sin(tiempo * 0.004) * 0.30;
       }
     }
 

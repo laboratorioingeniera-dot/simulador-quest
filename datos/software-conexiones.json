@@ -3,117 +3,108 @@
     "fase": 3,
     "tipo": "conexiones",
     "modo": "red-muro",
-    "titulo": "NIVEL 7 / 10  —  FASE 3: RED DE APP DE DELIVERY (API)",
-    "consigna": "Conecta la red completa (6 cables): un mismo bloque puede conectarse a varios destinos",
-    "pista": "Cliente va a Pedidos y Mapa GPS. Repartidor va a Mapa GPS. Pedidos va a Cocina y Alertas. Mapa GPS va a Satélite.",
-    "etiquetas": ["1. USUARIOS (APPS)", "2. PUENTES API", "3. SERVICIOS REALES"],
+    "titulo": "NIVEL 7 / 10  —  FASE 3: MEMORIAS VOLÁTILES Y PERMANENTES",
+    "consigna": "Identifica cada icono de memoria, clasifícala y conecta qué pasa al apagar el equipo (6 cables)",
+    "pista": "ICONOS DE ARRIBA A ABAJO:\n1. RAM y 2. Caché CPU ➔ Volátil ➔ Se borra al apagar.\n3. Disco SSD y 4. Pendrive USB ➔ Permanente ➔ Se conserva.",
+    "etiquetas": ["1. MEMORIA (ICONO)", "2. CLASIFICACIÓN", "3. AL APAGAR"],
     "nodos": [
-      { "id": "u1", "col": "izq", "titulo": "App del Cliente", "sub": "Pide y sigue su comida" },
-      { "id": "u2", "col": "izq", "titulo": "App Repartidor", "sub": "Comparte su ruta" },
+      { "id": "ram", "col": "izq", "titulo": "RAM", "sub": "", "icono": "ram", "soloIcono": true },
+      { "id": "cache", "col": "izq", "titulo": "Caché", "sub": "", "icono": "cache", "soloIcono": true },
+      { "id": "ssd", "col": "izq", "titulo": "SSD", "sub": "", "icono": "ssd", "soloIcono": true },
+      { "id": "usb", "col": "izq", "titulo": "USB", "sub": "", "icono": "usb", "soloIcono": true },
 
-      { "id": "m1", "col": "cen", "titulo": "API de Pedidos", "sub": "Crea orden y avisa" },
-      { "id": "m2", "col": "cen", "titulo": "API de Mapa GPS", "sub": "Ubicación en vivo" },
+      { "id": "volatil", "col": "cen", "titulo": "Volátil", "sub": "Necesita energía", "icono": "volatil" },
+      { "id": "permanente", "col": "cen", "titulo": "Permanente", "sub": "No volátil", "icono": "permanente" },
 
-      { "id": "s1", "col": "der", "titulo": "Cocina y Pagos", "sub": "Prepara y cobra" },
-      { "id": "s2", "col": "der", "titulo": "Satélite GPS", "sub": "Calcula posición real" },
-      { "id": "s3", "col": "der", "titulo": "Alertas al Celular", "sub": "Mensaje 'En camino'" }
+      { "id": "se_borra", "col": "der", "titulo": "Se borra", "sub": "Pierde datos al apagar", "icono": "se_borra" },
+      { "id": "se_guarda", "col": "der", "titulo": "Se conserva", "sub": "Mantiene los datos", "icono": "se_guarda" }
     ],
     "conexionesEsperadas": [
-      ["u1", "m1"],
-      ["u1", "m2"],
-      ["u2", "m2"],
-      ["m1", "s1"],
-      ["m1", "s3"],
-      ["m2", "s2"]
+      ["ram", "volatil"],
+      ["cache", "volatil"],
+      ["ssd", "permanente"],
+      ["usb", "permanente"],
+      ["volatil", "se_borra"],
+      ["permanente", "se_guarda"]
     ],
-    "ok": "¡Red de Delivery activa! Así trabajan las APIs reales: varias apps comparten servicios y una API dispara varias acciones."
+    "ok": "¡Excelente! Diferenciaste las memorias volátiles (RAM, Caché) de las permanentes (SSD, USB)."
   },
   {
     "fase": 3,
     "tipo": "conexiones",
     "modo": "red-muro",
-    "titulo": "NIVEL 8 / 10  —  FASE 3: TIENDA ONLINE SEGURA (API)",
-    "consigna": "Arma la red de seguridad y ventas (6 cables): comprar requiere validar cuenta, cobrar y enviar",
-    "pista": "Iniciar Sesión va a Seguridad. Comprar va a Seguridad y a Compras. Seguridad va a Usuarios. Compras va a Banco y Bodega.",
-    "etiquetas": ["1. EN LA TIENDA", "2. SERVIDOR API", "3. SISTEMAS INTERNOS"],
+    "titulo": "NIVEL 8 / 10  —  FASE 3: INICIO DE SESIÓN SEGURO",
+    "consigna": "Conecta el flujo simple de autenticación del usuario (4 cables)",
+    "pista": "RUTA 1: Usuario y Clave ➔ Servicio Auth ➔ Sesión Iniciada.\nRUTA 2: Token Activo ➔ API Perfil ➔ Mostrar Perfil.",
+    "etiquetas": ["1. ENTRADA", "2. VALIDACIÓN", "3. RESULTADO"],
     "nodos": [
-      { "id": "u1", "col": "izq", "titulo": "Iniciar Sesión", "sub": "Entrar con contraseña" },
-      { "id": "u2", "col": "izq", "titulo": "Comprar Carrito", "sub": "Pagar productos" },
+      { "id": "form_login", "col": "izq", "titulo": "Usuario y Clave", "sub": "Envía credenciales" },
+      { "id": "token_sesion", "col": "izq", "titulo": "Token Activo", "sub": "Pide datos privados" },
 
-      { "id": "m1", "col": "cen", "titulo": "API Seguridad", "sub": "Confirma quién eres" },
-      { "id": "m2", "col": "cen", "titulo": "API de Compras", "sub": "Procesa la venta" },
+      { "id": "auth_api", "col": "cen", "titulo": "Servicio Auth", "sub": "Verifica contraseña", "icono": "permanente" },
+      { "id": "perfil_api", "col": "cen", "titulo": "API Perfil", "sub": "Consulta cuenta" },
 
-      { "id": "s1", "col": "der", "titulo": "Lista de Usuarios", "sub": "Claves y perfiles" },
-      { "id": "s2", "col": "der", "titulo": "Banco / Tarjeta", "sub": "Realiza el cobro" },
-      { "id": "s3", "col": "der", "titulo": "Bodega / Envío", "sub": "Empaca el paquete" }
+      { "id": "acceso_ok", "col": "der", "titulo": "Sesión Iniciada", "sub": "Entrega llave digital", "icono": "se_guarda" },
+      { "id": "panel_user", "col": "der", "titulo": "Mostrar Perfil", "sub": "Carga datos en pantalla" }
     ],
     "conexionesEsperadas": [
-      ["u1", "m1"],
-      ["u2", "m1"],
-      ["u2", "m2"],
-      ["m1", "s1"],
-      ["m2", "s2"],
-      ["m2", "s3"]
+      ["form_login", "auth_api"],
+      ["auth_api", "acceso_ok"],
+      ["token_sesion", "perfil_api"],
+      ["perfil_api", "panel_user"]
     ],
-    "ok": "¡Tienda protegida! Comprar pasa tanto por Seguridad como por Compras, que luego conecta con el Banco y la Bodega."
+    "ok": "¡Perfecto! Flujo de autenticación y consulta de perfil conectado sin cruces."
   },
   {
     "fase": 3,
     "tipo": "conexiones",
     "modo": "red-muro",
-    "titulo": "NIVEL 9 / 10  —  FASE 3: PIPELINE DE VIDEO (PARALELO)",
-    "consigna": "Arma el pipeline (7 cables): un video pasa por los 3 procesos, todo se publica y el video comprimido se respalda",
-    "pista": "Conecta Video a los 3 bloques del centro. Luego conecta los 3 a Publicar, y además Comprimir hacia Guardar Respaldo.",
-    "etiquetas": ["1. ARCHIVO ORIGINAL", "2. PROCESOS EN PARALELO", "3. DESTINO FINAL"],
+    "titulo": "NIVEL 9 / 10  —  FASE 3: COMPRA EN TIENDA ONLINE",
+    "consigna": "Conecta el proceso de pago y envío de pedido (4 cables)",
+    "pista": "RUTA 1: Pagar Carrito ➔ Pasarela de Pago ➔ Factura Digital.\nRUTA 2: Orden Pagada ➔ Sistema Bodega ➔ Despacho Ruta.",
+    "etiquetas": ["1. ACCIÓN", "2. PROCESO", "3. CONFIRMACIÓN"],
     "nodos": [
-      { "id": "u1", "col": "izq", "titulo": "Video Grabado", "sub": "Subido desde celular" },
+      { "id": "carrito", "col": "izq", "titulo": "Pagar Carrito", "sub": "Tarjeta o transferencia" },
+      { "id": "orden_lista", "col": "izq", "titulo": "Orden Pagada", "sub": "Prepara paquete" },
 
-      { "id": "m1", "col": "cen", "titulo": "Comprimir Video", "sub": "Reduce peso rápido" },
-      { "id": "m2", "col": "cen", "titulo": "Revisar Reglas", "sub": "Filtro de seguridad" },
-      { "id": "m3", "col": "cen", "titulo": "Crear Subtítulos", "sub": "Voz a texto automático" },
+      { "id": "pasarela", "col": "cen", "titulo": "Pasarela de Pago", "sub": "Valida cobro", "icono": "permanente" },
+      { "id": "bodega", "col": "cen", "titulo": "Sistema Bodega", "sub": "Descuenta stock" },
 
-      { "id": "s1", "col": "der", "titulo": "Publicar en App", "sub": "Visible para todos" },
-      { "id": "s2", "col": "der", "titulo": "Guardar Respaldo", "sub": "Copia ligera en nube" }
+      { "id": "recibo", "col": "der", "titulo": "Factura Digital", "sub": "Envía comprobante", "icono": "se_guarda" },
+      { "id": "envio", "col": "der", "titulo": "Despacho Ruta", "sub": "Asigna repartidor" }
     ],
     "conexionesEsperadas": [
-      ["u1", "m1"],
-      ["u1", "m2"],
-      ["u1", "m3"],
-      ["m1", "s1"],
-      ["m1", "s2"],
-      ["m2", "s1"],
-      ["m3", "s1"]
+      ["carrito", "pasarela"],
+      ["pasarela", "recibo"],
+      ["orden_lista", "bodega"],
+      ["bodega", "envio"]
     ],
-    "ok": "¡Pipeline a toda marcha! Un solo dato puede ramificarse en varios procesos simultáneos antes de publicarse."
+    "ok": "¡Muy bien! El cobro y el despacho quedaron correctamente conectados."
   },
   {
     "fase": 3,
     "tipo": "conexiones",
     "modo": "red-muro",
-    "titulo": "NIVEL 10 / 10  —  FASE 3: CEREBRO DE CASA INTELIGENTE",
-    "consigna": "Conecta la casa inteligente (7 cables): ambos sensores activan emergencia y luces; conecta cada salida correcta",
-    "pista": "Humo y Puerta van ambos a Emergencia y a Luces. Emergencia activa Sirena y Aviso Celular. Luces activa Encender Focos.",
-    "etiquetas": ["1. SENSORES", "2. CEREBRO CENTRAL", "3. ACCIONES EN CASA"],
+    "titulo": "NIVEL 10 / 10  —  FASE 3: RESPALDO Y RECUPERACIÓN",
+    "consigna": "Conecta cada respaldo con su almacenamiento permanente (4 cables)",
+    "pista": "RUTA 1: Archivos PC ➔ Gestor Portátil ➔ Unidad Externa.\nRUTA 2: Base de Datos ➔ Servicio Backup ➔ Almacén Nube.",
+    "etiquetas": ["1. ORIGEN", "2. MOTOR", "3. DESTINO SEGURO"],
     "nodos": [
-      { "id": "u1", "col": "izq", "titulo": "Sensor de Humo", "sub": "Detecta fuego" },
-      { "id": "u2", "col": "izq", "titulo": "Sensor de Puerta", "sub": "Se abre de noche" },
+      { "id": "docs_pc", "col": "izq", "titulo": "Archivos PC", "sub": "Copia local rápida", "icono": "usb" },
+      { "id": "bd_empresa", "col": "izq", "titulo": "Base de Datos", "sub": "Copia automática diaria", "icono": "ssd" },
 
-      { "id": "m1", "col": "cen", "titulo": "Modo Emergencia", "sub": "Evalúa alerta grave" },
-      { "id": "m2", "col": "cen", "titulo": "Control de Luces", "sub": "Ilumina habitaciones" },
+      { "id": "copia_usb", "col": "cen", "titulo": "Gestor Portátil", "sub": "Exporta archivos" },
+      { "id": "copia_nube", "col": "cen", "titulo": "Servicio Backup", "sub": "Cifra y sincroniza", "icono": "permanente" },
 
-      { "id": "s1", "col": "der", "titulo": "Sirena y Agua", "sub": "Alarma y rociadores" },
-      { "id": "s2", "col": "der", "titulo": "Aviso al Celular", "sub": "Llama al dueño" },
-      { "id": "s3", "col": "der", "titulo": "Encender Focos", "sub": "Ilumina salidas" }
+      { "id": "pendrive_dest", "col": "der", "titulo": "Unidad Externa", "sub": "Respaldo físico", "icono": "se_guarda" },
+      { "id": "servidor_dest", "col": "der", "titulo": "Almacén Nube", "sub": "Respaldo remoto", "icono": "se_guarda" }
     ],
     "conexionesEsperadas": [
-      ["u1", "m1"],
-      ["u1", "m2"],
-      ["u2", "m1"],
-      ["u2", "m2"],
-      ["m1", "s1"],
-      ["m1", "s2"],
-      ["m2", "s3"]
+      ["docs_pc", "copia_usb"],
+      ["copia_usb", "pendrive_dest"],
+      ["bd_empresa", "copia_nube"],
+      ["copia_nube", "servidor_dest"]
     ],
-    "ok": "¡Misión cumplida! Dominaste las redes multi-conexión y completaste los 10 niveles del Laboratorio de Software."
+    "ok": "¡Misión cumplida! Dominaste la arquitectura de hardware, memorias y conexiones."
   }
 ]
