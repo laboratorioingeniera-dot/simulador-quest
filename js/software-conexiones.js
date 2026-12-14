@@ -1,4 +1,4 @@
-// ================= FASE 3: MURO DE CONEXIONES 3D (ICONOS + RECOMENDACIONES DESTACADAS) =================
+// ================= FASE 3: MURO DE CONEXIONES 3D (ICONOS HARDWARE + RECOMENDACIONES) =================
 AFRAME.registerComponent('estacion-conexiones', {
   init: function () {
     this.canvasW = 2048;
@@ -292,14 +292,14 @@ AFRAME.registerComponent('estacion-conexiones', {
     if (derPista) {
       const marco = derPista.querySelector('a-box');
       if (enFase3) {
-        // Ubicacion frontal-derecha angulada: muy visible junto al muro sin tapar ni un pixel del ejercicio
-        derPista.setAttribute('position', '3.35 1.85 -2.45');
-        derPista.setAttribute('rotation', '0 -54 0');
-        derPista.setAttribute('scale', '1.22 1.26 1');
+        // Completa dentro de la sala (borde derecho en x ~ 3.37) y sin tapar el muro principal
+        derPista.setAttribute('position', '2.75 1.78 -1.85');
+        derPista.setAttribute('rotation', '0 -55 0');
+        derPista.setAttribute('scale', '1.05 1.10 1');
         if (marco) {
           marco.setAttribute('visible', true);
-          marco.setAttribute('width', '2.10');
-          marco.setAttribute('height', '1.14');
+          marco.setAttribute('width', '2.08');
+          marco.setAttribute('height', '1.12');
           marco.setAttribute('material', 'shader: standard; color: #0284c7; emissive: #38bdf8; emissiveIntensity: 0.75; roughness: 0.3');
           this._marcoPistaCache = marco;
         }
@@ -744,7 +744,6 @@ AFRAME.registerComponent('estacion-conexiones', {
         : r.inPinX;
       const pin = this.pxALocal(pinPx, r.pinY);
 
-      // Imán amplio para facilitar la conexión
       const halfW = (r.w / this.canvasW) * this.tableroW * 0.5 + 0.16;
       const halfH = (r.h / this.canvasH) * this.tableroH * 0.5 + 0.09;
 
@@ -949,7 +948,6 @@ AFRAME.registerComponent('estacion-conexiones', {
     ctx.translate(cx, cy);
 
     if (tipo === 'ram') {
-      // Módulo RAM horizontal con chips y pines dorados
       const w = s * 1.45;
       const h = s * 0.62;
       rr(ctx, -w / 2, -h / 2, w, h * 0.82, 6);
@@ -959,7 +957,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // 4 chips DRAM negros
       const chipW = w * 0.17;
       const chipH = h * 0.46;
       for (let i = 0; i < 4; i++) {
@@ -972,15 +969,13 @@ AFRAME.registerComponent('estacion-conexiones', {
         ctx.stroke();
       }
 
-      // Pines dorados inferiores con muesca central
       ctx.fillStyle = '#facc15';
       for (let p = 0; p < 10; p++) {
         if (p === 4) continue;
         const px = -w * 0.43 + p * (w * 0.088);
         ctx.fillRect(px, h * 0.32, w * 0.055, h * 0.18);
       }
-    } else if (tipo === 'cache') {
-      // Chip procesador Caché CPU con pines alrededor y núcleo rápido
+    } else if (tipo === 'cache' || tipo === 'cpu') {
       const b = s * 0.66;
       ctx.fillStyle = '#facc15';
       for (let i = -2; i <= 2; i++) {
@@ -991,15 +986,14 @@ AFRAME.registerComponent('estacion-conexiones', {
       rr(ctx, -b / 2, -b / 2, b, b, 10);
       ctx.fillStyle = '#0f172a';
       ctx.fill();
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = tipo === 'cpu' ? '#a78bfa' : '#38bdf8';
       ctx.lineWidth = 3.5;
       ctx.stroke();
 
       rr(ctx, -b * 0.30, -b * 0.30, b * 0.60, b * 0.60, 6);
-      ctx.fillStyle = '#0284c7';
+      ctx.fillStyle = tipo === 'cpu' ? '#7c3aed' : '#0284c7';
       ctx.fill();
 
-      // Rayo interno de alta velocidad
       ctx.beginPath();
       ctx.moveTo(3, -b * 0.20);
       ctx.lineTo(-7, 2);
@@ -1011,7 +1005,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.fillStyle = '#fde047';
       ctx.fill();
     } else if (tipo === 'ssd') {
-      // Unidad de estado sólido SSD con conector SATA/NVMe
       const w = s * 1.25;
       const h = s * 0.76;
       rr(ctx, -w / 2, -h / 2, w, h, 10);
@@ -1021,7 +1014,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.lineWidth = 3.5;
       ctx.stroke();
 
-      // Franja diagonal decorativa
       ctx.beginPath();
       ctx.moveTo(-w * 0.12, -h / 2 + 3);
       ctx.lineTo(w * 0.14, h / 2 - 3);
@@ -1031,25 +1023,21 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.fillStyle = '#7c3aed';
       ctx.fill();
 
-      // Dientes de conector dorado a la izquierda
       ctx.fillStyle = '#facc15';
       for (let k = 0; k < 4; k++) {
         ctx.fillRect(-w / 2 - 6, -h * 0.28 + k * (h * 0.15), 7, h * 0.09);
       }
 
-      // LED verde de estado
       ctx.beginPath();
       ctx.arc(w * 0.34, 0, 5, 0, Math.PI * 2);
       ctx.fillStyle = '#4ade80';
       ctx.fill();
     } else if (tipo === 'usb') {
-      // Memoria USB pendrive
       const bodyW = s * 0.86;
       const bodyH = s * 0.62;
       const tipW = s * 0.42;
       const tipH = s * 0.44;
 
-      // Punta metálica derecha
       rr(ctx, bodyW * 0.28, -tipH / 2, tipW, tipH, 4);
       ctx.fillStyle = '#cbd5e1';
       ctx.fill();
@@ -1057,7 +1045,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.fillRect(bodyW * 0.42, -tipH * 0.28, tipW * 0.32, tipH * 0.18);
       ctx.fillRect(bodyW * 0.42, tipH * 0.10, tipW * 0.32, tipH * 0.18);
 
-      // Cuerpo principal USB
       rr(ctx, -bodyW * 0.62, -bodyH / 2, bodyW, bodyH, 10);
       ctx.fillStyle = '#0284c7';
       ctx.fill();
@@ -1065,7 +1052,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Símbolo tridente USB simplificado
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -1076,8 +1062,158 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.moveTo(-bodyW * 0.18, 0);
       ctx.lineTo(-bodyW * 0.04, bodyH * 0.22);
       ctx.stroke();
+    } else if (tipo === 'monitor') {
+      const w = s * 1.24;
+      const h = s * 0.72;
+      rr(ctx, -w / 2, -h * 0.56, w, h, 8);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      rr(ctx, -w * 0.42, -h * 0.46, w * 0.84, h * 0.74, 4);
+      ctx.fillStyle = '#0284c7';
+      ctx.fill();
+
+      // Base y cuello del monitor
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(-w * 0.08, h * 0.18, w * 0.16, h * 0.22);
+      rr(ctx, -w * 0.28, h * 0.38, w * 0.56, h * 0.12, 4);
+      ctx.fill();
+    } else if (tipo === 'teclado') {
+      const w = s * 1.40;
+      const h = s * 0.64;
+      rr(ctx, -w / 2, -h / 2, w, h, 8);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 6; col++) {
+          const kx = -w * 0.42 + col * (w * 0.145);
+          const ky = -h * 0.28 + row * (h * 0.25);
+          ctx.fillRect(kx, ky, w * 0.10, h * 0.16);
+        }
+      }
+      // Barra espaciadora
+      ctx.fillRect(-w * 0.25, h * 0.22, w * 0.50, h * 0.14);
+    } else if (tipo === 'mouse') {
+      const w = s * 0.58;
+      const h = s * 0.84;
+      rr(ctx, -w / 2, -h / 2, w, h, w * 0.48);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-w / 2, -h * 0.08);
+      ctx.lineTo(w / 2, -h * 0.08);
+      ctx.stroke();
+
+      rr(ctx, -3, -h * 0.34, 6, h * 0.20, 3);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+    } else if (tipo === 'pc') {
+      // Torre PC + mini monitor
+      const tw = s * 0.48;
+      const th = s * 0.86;
+      rr(ctx, -s * 0.62, -th / 2, tw, th, 6);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(-s * 0.52, -th * 0.34, tw * 0.58, th * 0.14);
+      ctx.beginPath();
+      ctx.arc(-s * 0.38, th * 0.24, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#4ade80';
+      ctx.fill();
+
+      // Pantalla al lado
+      rr(ctx, -s * 0.04, -th * 0.36, s * 0.68, th * 0.56, 6);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(s * 0.16, th * 0.22, s * 0.28, th * 0.12);
+    } else if (tipo === 'laptop') {
+      const w = s * 1.15;
+      const h = s * 0.58;
+      rr(ctx, -w * 0.42, -h * 0.55, w * 0.84, h * 0.82, 6);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      rr(ctx, -w * 0.34, -h * 0.45, w * 0.68, h * 0.62, 3);
+      ctx.fillStyle = '#0d9488';
+      ctx.fill();
+
+      // Base teclado
+      rr(ctx, -w * 0.54, h * 0.28, w * 1.08, h * 0.16, 4);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fill();
+    } else if (tipo === 'router' || tipo === 'modem') {
+      const w = s * 1.24;
+      const h = s * 0.42;
+      // Antenas
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.32, -h * 0.2);
+      ctx.lineTo(-w * 0.42, -h * 1.05);
+      ctx.moveTo(w * 0.32, -h * 0.2);
+      ctx.lineTo(w * 0.42, -h * 1.05);
+      ctx.stroke();
+
+      // Ondas Wi-Fi en router
+      if (tipo === 'router') {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, -h * 0.55, s * 0.22, Math.PI * 1.2, Math.PI * 1.8);
+        ctx.stroke();
+      }
+
+      // Caja
+      rr(ctx, -w / 2, -h * 0.15, w, h, 8);
+      ctx.fillStyle = tipo === 'modem' ? '#312e81' : '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = tipo === 'modem' ? '#a78bfa' : '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // LEDs
+      ['#4ade80', '#4ade80', '#38bdf8', '#facc15'].forEach((cLed, idxLed) => {
+        ctx.beginPath();
+        ctx.arc(-w * 0.30 + idxLed * (w * 0.16), h * 0.35, 4, 0, Math.PI * 2);
+        ctx.fillStyle = cLed;
+        ctx.fill();
+      });
+    } else if (tipo === 'nube') {
+      ctx.fillStyle = '#0284c7';
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(-s * 0.26, s * 0.06, s * 0.24, Math.PI * 0.5, Math.PI * 1.45);
+      ctx.arc(0, -s * 0.10, s * 0.30, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.arc(s * 0.28, s * 0.06, s * 0.23, Math.PI * 1.5, Math.PI * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
     } else if (tipo === 'volatil') {
-      // Rayo de energía dentro de círculo discontinuo (requiere corriente)
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 3;
       ctx.setLineDash([7, 5]);
@@ -1097,7 +1233,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.fillStyle = '#fde047';
       ctx.fill();
     } else if (tipo === 'permanente') {
-      // Candado cerrado sólido (almacenamiento persistente)
       const bw = s * 0.62;
       const bh = s * 0.48;
       ctx.strokeStyle = '#6ee7b7';
@@ -1115,7 +1250,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.fillStyle = '#064e3b';
       ctx.fill();
     } else if (tipo === 'se_borra') {
-      // Papelera roja (se borra al apagar)
       const w = s * 0.54;
       const h = s * 0.56;
       ctx.fillStyle = '#f87171';
@@ -1133,7 +1267,6 @@ AFRAME.registerComponent('estacion-conexiones', {
         ctx.stroke();
       });
     } else if (tipo === 'se_guarda') {
-      // Escudo / Check verde (se conserva)
       ctx.beginPath();
       ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
       ctx.fillStyle = '#16a34a';
@@ -1152,7 +1285,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       ctx.lineTo(s * 0.20, -s * 0.14);
       ctx.stroke();
     } else {
-      // Nodo genérico tecnológico
       ctx.beginPath();
       ctx.arc(0, 0, s * 0.36, 0, Math.PI * 2);
       ctx.fillStyle = acento || '#38bdf8';
@@ -1265,7 +1397,6 @@ AFRAME.registerComponent('estacion-conexiones', {
     ctx.font = 'bold 25px sans-serif';
     ctx.fillText('➔', 1369, 200);
 
-    // Tarjetas de nodos (soporta modo soloIcono sin palabras o icono + texto)
     this.nivel.nodos.forEach((nodo) => {
       const r = this.rectNodos[nodo.id];
       const esOrigen = this.cableEnMano && this.cableEnMano.origenId === nodo.id;
@@ -1316,13 +1447,11 @@ AFRAME.registerComponent('estacion-conexiones', {
       }
 
       if (nodo.soloIcono && nodo.icono) {
-        // Modo puro icono (sin palabras dentro de la tarjeta)
         rr(ctx, r.cx - 88, r.cy - 42, 176, 84, 14);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
         ctx.fill();
         this.dibujarIconoNodo(ctx, nodo.icono, r.cx, r.cy, 72, acento);
       } else if (nodo.icono) {
-        // Icono a la izquierda + texto a la derecha
         this.dibujarIconoNodo(ctx, nodo.icono, r.x + 74, r.cy, 62, acento);
         const cxTexto = r.cx + 32;
         ctx.fillStyle = '#ffffff';
@@ -1334,7 +1463,6 @@ AFRAME.registerComponent('estacion-conexiones', {
         ctx.font = '20px sans-serif';
         ctx.fillText(nodo.sub || '', cxTexto, r.y + r.h * 0.77, r.w - 140);
       } else {
-        // Solo texto clásico
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 28px sans-serif';
         ctx.textAlign = 'center';
@@ -1374,7 +1502,6 @@ AFRAME.registerComponent('estacion-conexiones', {
       }
     }
 
-    // Pulso luminoso suave en el marco de la pantalla de recomendaciones durante Fase 3
     if (this.visibleFase && this._marcoPistaCache) {
       const meshMarco = this._marcoPistaCache.getObject3D('mesh');
       if (meshMarco && meshMarco.material) {

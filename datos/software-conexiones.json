@@ -5,16 +5,16 @@
     "modo": "red-muro",
     "titulo": "NIVEL 7 / 10  —  FASE 3: MEMORIAS VOLÁTILES Y PERMANENTES",
     "consigna": "Identifica cada icono de memoria, clasifícala y conecta qué pasa al apagar el equipo (6 cables)",
-    "pista": "ICONOS DE ARRIBA A ABAJO:\n1. RAM y 2. Caché CPU ➔ Volátil ➔ Se borra al apagar.\n3. Disco SSD y 4. Pendrive USB ➔ Permanente ➔ Se conserva.",
+    "pista": "ICONOS (arriba a abajo):\n1. RAM y 3. Caché CPU ➔ Volátil ➔ Se borra al apagar.\n2. Disco SSD y 4. Pendrive USB ➔ Permanente ➔ Se conserva.",
     "etiquetas": ["1. MEMORIA (ICONO)", "2. CLASIFICACIÓN", "3. AL APAGAR"],
     "nodos": [
       { "id": "ram", "col": "izq", "titulo": "RAM", "sub": "", "icono": "ram", "soloIcono": true },
-      { "id": "cache", "col": "izq", "titulo": "Caché", "sub": "", "icono": "cache", "soloIcono": true },
       { "id": "ssd", "col": "izq", "titulo": "SSD", "sub": "", "icono": "ssd", "soloIcono": true },
+      { "id": "cache", "col": "izq", "titulo": "Caché", "sub": "", "icono": "cache", "soloIcono": true },
       { "id": "usb", "col": "izq", "titulo": "USB", "sub": "", "icono": "usb", "soloIcono": true },
 
-      { "id": "volatil", "col": "cen", "titulo": "Volátil", "sub": "Necesita energía", "icono": "volatil" },
       { "id": "permanente", "col": "cen", "titulo": "Permanente", "sub": "No volátil", "icono": "permanente" },
+      { "id": "volatil", "col": "cen", "titulo": "Volátil", "sub": "Necesita energía", "icono": "volatil" },
 
       { "id": "se_borra", "col": "der", "titulo": "Se borra", "sub": "Pierde datos al apagar", "icono": "se_borra" },
       { "id": "se_guarda", "col": "der", "titulo": "Se conserva", "sub": "Mantiene los datos", "icono": "se_guarda" }
@@ -33,78 +33,87 @@
     "fase": 3,
     "tipo": "conexiones",
     "modo": "red-muro",
-    "titulo": "NIVEL 8 / 10  —  FASE 3: INICIO DE SESIÓN SEGURO",
-    "consigna": "Conecta el flujo simple de autenticación del usuario (4 cables)",
-    "pista": "RUTA 1: Usuario y Clave ➔ Servicio Auth ➔ Sesión Iniciada.\nRUTA 2: Token Activo ➔ API Perfil ➔ Mostrar Perfil.",
-    "etiquetas": ["1. ENTRADA", "2. VALIDACIÓN", "3. RESULTADO"],
+    "titulo": "NIVEL 8 / 10  —  FASE 3: PERIFÉRICOS Y CONEXIONES DE UNA PC",
+    "consigna": "Identifica cada dispositivo por su icono, clasifica su función y conéctalo a su destino (6 cables)",
+    "pista": "1. Monitor ➔ Salida ➔ Imagen al Usuario.\n2. Teclado ➔ Entrada ➔ Ingresa a la CPU.\n3. Router ➔ Red / Internet ➔ Acceso a la Nube.",
+    "etiquetas": ["1. DISPOSITIVO (ICONO)", "2. TIPO DE PUERTO", "3. FLUJO DE DATOS"],
     "nodos": [
-      { "id": "form_login", "col": "izq", "titulo": "Usuario y Clave", "sub": "Envía credenciales" },
-      { "id": "token_sesion", "col": "izq", "titulo": "Token Activo", "sub": "Pide datos privados" },
+      { "id": "monitor", "col": "izq", "titulo": "Monitor", "sub": "", "icono": "monitor", "soloIcono": true },
+      { "id": "teclado", "col": "izq", "titulo": "Teclado", "sub": "", "icono": "teclado", "soloIcono": true },
+      { "id": "router", "col": "izq", "titulo": "Router", "sub": "", "icono": "router", "soloIcono": true },
 
-      { "id": "auth_api", "col": "cen", "titulo": "Servicio Auth", "sub": "Verifica contraseña", "icono": "permanente" },
-      { "id": "perfil_api", "col": "cen", "titulo": "API Perfil", "sub": "Consulta cuenta" },
+      { "id": "entrada", "col": "cen", "titulo": "Entrada", "sub": "Envía datos a la PC", "icono": "teclado" },
+      { "id": "red", "col": "cen", "titulo": "Red / Internet", "sub": "Conecta con exterior", "icono": "router" },
+      { "id": "salida", "col": "cen", "titulo": "Salida", "sub": "Muestra resultados", "icono": "monitor" },
 
-      { "id": "acceso_ok", "col": "der", "titulo": "Sesión Iniciada", "sub": "Entrega llave digital", "icono": "se_guarda" },
-      { "id": "panel_user", "col": "der", "titulo": "Mostrar Perfil", "sub": "Carga datos en pantalla" }
+      { "id": "nube_web", "col": "der", "titulo": "Acceso a la Nube", "sub": "Navega en Internet", "icono": "nube" },
+      { "id": "usuario_recibe", "col": "der", "titulo": "Imagen al Usuario", "sub": "Lo ve en pantalla", "icono": "se_guarda" },
+      { "id": "pc_procesa", "col": "der", "titulo": "Ingresa a la CPU", "sub": "La PC recibe órdenes", "icono": "cpu" }
     ],
     "conexionesEsperadas": [
-      ["form_login", "auth_api"],
-      ["auth_api", "acceso_ok"],
-      ["token_sesion", "perfil_api"],
-      ["perfil_api", "panel_user"]
+      ["monitor", "salida"],
+      ["teclado", "entrada"],
+      ["router", "red"],
+      ["entrada", "pc_procesa"],
+      ["salida", "usuario_recibe"],
+      ["red", "nube_web"]
     ],
-    "ok": "¡Perfecto! Flujo de autenticación y consulta de perfil conectado sin cruces."
+    "ok": "¡Muy bien! Conectaste correctamente los dispositivos de entrada, salida y red de una PC."
   },
   {
     "fase": 3,
     "tipo": "conexiones",
     "modo": "red-muro",
-    "titulo": "NIVEL 9 / 10  —  FASE 3: COMPRA EN TIENDA ONLINE",
-    "consigna": "Conecta el proceso de pago y envío de pedido (4 cables)",
-    "pista": "RUTA 1: Pagar Carrito ➔ Pasarela de Pago ➔ Factura Digital.\nRUTA 2: Orden Pagada ➔ Sistema Bodega ➔ Despacho Ruta.",
-    "etiquetas": ["1. ACCIÓN", "2. PROCESO", "3. CONFIRMACIÓN"],
+    "titulo": "NIVEL 9 / 10  —  FASE 3: CONECTAR UNA PC A INTERNET",
+    "consigna": "Conecta los equipos de casa con el Router, el Módem y la red correspondiente (5 cables)",
+    "pista": "1. Laptop y 2. PC Escritorio ➔ Router Local ➔ Red Local (LAN).\n3. Router ➔ Módem / Fibra ➔ Internet (WAN).",
+    "etiquetas": ["1. EQUIPO (ICONO)", "2. DISPOSITIVO DE RED", "3. TIPO DE RED"],
     "nodos": [
-      { "id": "carrito", "col": "izq", "titulo": "Pagar Carrito", "sub": "Tarjeta o transferencia" },
-      { "id": "orden_lista", "col": "izq", "titulo": "Orden Pagada", "sub": "Prepara paquete" },
+      { "id": "laptop", "col": "izq", "titulo": "Laptop", "sub": "", "icono": "laptop", "soloIcono": true },
+      { "id": "pc_torre", "col": "izq", "titulo": "PC Escritorio", "sub": "", "icono": "pc", "soloIcono": true },
+      { "id": "router_isp", "col": "izq", "titulo": "Router", "sub": "", "icono": "router", "soloIcono": true },
 
-      { "id": "pasarela", "col": "cen", "titulo": "Pasarela de Pago", "sub": "Valida cobro", "icono": "permanente" },
-      { "id": "bodega", "col": "cen", "titulo": "Sistema Bodega", "sub": "Descuenta stock" },
+      { "id": "modem_fibra", "col": "cen", "titulo": "Módem / Fibra", "sub": "Conecta al proveedor", "icono": "modem" },
+      { "id": "router_wifi", "col": "cen", "titulo": "Router Local", "sub": "Reparte señal en casa", "icono": "router" },
 
-      { "id": "recibo", "col": "der", "titulo": "Factura Digital", "sub": "Envía comprobante", "icono": "se_guarda" },
-      { "id": "envio", "col": "der", "titulo": "Despacho Ruta", "sub": "Asigna repartidor" }
+      { "id": "red_lan", "col": "der", "titulo": "Red Local (LAN)", "sub": "Equipos dentro de casa", "icono": "pc" },
+      { "id": "internet_nube", "col": "der", "titulo": "Internet (WAN)", "sub": "Salida a la nube", "icono": "nube" }
     ],
     "conexionesEsperadas": [
-      ["carrito", "pasarela"],
-      ["pasarela", "recibo"],
-      ["orden_lista", "bodega"],
-      ["bodega", "envio"]
+      ["laptop", "router_wifi"],
+      ["pc_torre", "router_wifi"],
+      ["router_isp", "modem_fibra"],
+      ["router_wifi", "red_lan"],
+      ["modem_fibra", "internet_nube"]
     ],
-    "ok": "¡Muy bien! El cobro y el despacho quedaron correctamente conectados."
+    "ok": "¡Excelente! Armaste la topología completa desde la PC y Laptop hasta Internet."
   },
   {
     "fase": 3,
     "tipo": "conexiones",
     "modo": "red-muro",
-    "titulo": "NIVEL 10 / 10  —  FASE 3: RESPALDO Y RECUPERACIÓN",
-    "consigna": "Conecta cada respaldo con su almacenamiento permanente (4 cables)",
-    "pista": "RUTA 1: Archivos PC ➔ Gestor Portátil ➔ Unidad Externa.\nRUTA 2: Base de Datos ➔ Servicio Backup ➔ Almacén Nube.",
-    "etiquetas": ["1. ORIGEN", "2. MOTOR", "3. DESTINO SEGURO"],
+    "titulo": "NIVEL 10 / 10  —  FASE 3: FLUJO INTERNO DE UNA PC",
+    "consigna": "Conecta los componentes internos y externos de la PC con su función (5 cables)",
+    "pista": "1. Chip CPU y 3. Disco SSD ➔ Memoria RAM ➔ App en Ejecución.\n2. Mouse ➔ Procesador (CPU) ➔ Acción en Pantalla.",
+    "etiquetas": ["1. COMPONENTE (ICONO)", "2. PROCESO INTERNO", "3. RESULTADO"],
     "nodos": [
-      { "id": "docs_pc", "col": "izq", "titulo": "Archivos PC", "sub": "Copia local rápida", "icono": "usb" },
-      { "id": "bd_empresa", "col": "izq", "titulo": "Base de Datos", "sub": "Copia automática diaria", "icono": "ssd" },
+      { "id": "cpu_chip", "col": "izq", "titulo": "CPU", "sub": "", "icono": "cpu", "soloIcono": true },
+      { "id": "mouse_in", "col": "izq", "titulo": "Mouse", "sub": "", "icono": "mouse", "soloIcono": true },
+      { "id": "ssd_disco", "col": "izq", "titulo": "SSD", "sub": "", "icono": "ssd", "soloIcono": true },
 
-      { "id": "copia_usb", "col": "cen", "titulo": "Gestor Portátil", "sub": "Exporta archivos" },
-      { "id": "copia_nube", "col": "cen", "titulo": "Servicio Backup", "sub": "Cifra y sincroniza", "icono": "permanente" },
+      { "id": "cpu_proceso", "col": "cen", "titulo": "Procesador (CPU)", "sub": "Ejecuta la orden", "icono": "cpu" },
+      { "id": "ram_trabajo", "col": "cen", "titulo": "Memoria RAM", "sub": "Carga datos activos", "icono": "ram" },
 
-      { "id": "pendrive_dest", "col": "der", "titulo": "Unidad Externa", "sub": "Respaldo físico", "icono": "se_guarda" },
-      { "id": "servidor_dest", "col": "der", "titulo": "Almacén Nube", "sub": "Respaldo remoto", "icono": "se_guarda" }
+      { "id": "tarea_activa", "col": "der", "titulo": "App en Ejecución", "sub": "Trabaja a alta velocidad", "icono": "volatil" },
+      { "id": "pantalla_out", "col": "der", "titulo": "Acción en Pantalla", "sub": "Respuesta al usuario", "icono": "monitor" }
     ],
     "conexionesEsperadas": [
-      ["docs_pc", "copia_usb"],
-      ["copia_usb", "pendrive_dest"],
-      ["bd_empresa", "copia_nube"],
-      ["copia_nube", "servidor_dest"]
+      ["mouse_in", "cpu_proceso"],
+      ["cpu_chip", "ram_trabajo"],
+      ["ssd_disco", "ram_trabajo"],
+      ["cpu_proceso", "pantalla_out"],
+      ["ram_trabajo", "tarea_activa"]
     ],
-    "ok": "¡Misión cumplida! Dominaste la arquitectura de hardware, memorias y conexiones."
+    "ok": "¡Misión cumplida! Dominaste la arquitectura de hardware, memorias y redes de PC."
   }
 ]
