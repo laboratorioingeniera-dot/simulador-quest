@@ -1089,7 +1089,24 @@ AFRAME.registerComponent('estacion-codigo', {
       ctrl.addEventListener('triggerup', this.onSoltarGlobal);
       ctrl.addEventListener('triggerdown', this.onToqueColocar);
     });
-
+['cargarNivel', 'configurarNivel', 'prepararNivel', 'cargarPregunta'].forEach((metodo) => {
+      if (typeof this[metodo] === 'function') {
+        const orig = this[metodo].bind(this);
+        this[metodo] = (nivel) => {
+          orig(nivel);
+          const activos = this.bloques.filter((b) => b.palabra);
+          const xs = activos.map((b) => b.homeX);
+          for (let i = xs.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [xs[i], xs[j]] = [xs[j], xs[i]];
+          }
+          activos.forEach((b, idx) => {
+            b.homeX = xs[idx];
+            this.enviarBloqueACasa(b);
+          });
+        };
+      }
+    });
     window.RetoSoftware.registrarEstacion(this);
   },
 

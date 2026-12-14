@@ -42,9 +42,9 @@
       { "id": "teclado", "col": "izq", "titulo": "Teclado", "sub": "", "icono": "teclado", "soloIcono": true },
       { "id": "router", "col": "izq", "titulo": "Router", "sub": "", "icono": "router", "soloIcono": true },
 
-      { "id": "entrada", "col": "cen", "titulo": "Entrada", "sub": "Envía datos a la PC", "icono": "teclado" },
-      { "id": "red", "col": "cen", "titulo": "Red / Internet", "sub": "Conecta con exterior", "icono": "router" },
-      { "id": "salida", "col": "cen", "titulo": "Salida", "sub": "Muestra resultados", "icono": "monitor" },
+      { "id": "entrada", "col": "cen", "titulo": "Entrada", "sub": "Envía datos a la PC" },
+      { "id": "red", "col": "cen", "titulo": "Red / Internet", "sub": "Conecta con exterior" },
+      { "id": "salida", "col": "cen", "titulo": "Salida", "sub": "Muestra resultados" },
 
       { "id": "nube_web", "col": "der", "titulo": "Acceso a la Nube", "sub": "Navega en Internet", "icono": "nube" },
       { "id": "usuario_recibe", "col": "der", "titulo": "Imagen al Usuario", "sub": "Lo ve en pantalla", "icono": "se_guarda" },
@@ -73,8 +73,8 @@
       { "id": "pc_torre", "col": "izq", "titulo": "PC Escritorio", "sub": "", "icono": "pc", "soloIcono": true },
       { "id": "router_isp", "col": "izq", "titulo": "Router", "sub": "", "icono": "router", "soloIcono": true },
 
-      { "id": "modem_fibra", "col": "cen", "titulo": "Módem / Fibra", "sub": "Conecta al proveedor", "icono": "modem" },
-      { "id": "router_wifi", "col": "cen", "titulo": "Router Local", "sub": "Reparte señal en casa", "icono": "router" },
+      { "id": "modem_fibra", "col": "cen", "titulo": "Módem / Fibra", "sub": "Conecta al proveedor" },
+      { "id": "router_wifi", "col": "cen", "titulo": "Router Local", "sub": "Reparte señal en casa" },
 
       { "id": "red_lan", "col": "der", "titulo": "Red Local (LAN)", "sub": "Equipos dentro de casa", "icono": "pc" },
       { "id": "internet_nube", "col": "der", "titulo": "Internet (WAN)", "sub": "Salida a la nube", "icono": "nube" }
@@ -101,8 +101,8 @@
       { "id": "mouse_in", "col": "izq", "titulo": "Mouse", "sub": "", "icono": "mouse", "soloIcono": true },
       { "id": "ssd_disco", "col": "izq", "titulo": "SSD", "sub": "", "icono": "ssd", "soloIcono": true },
 
-      { "id": "cpu_proceso", "col": "cen", "titulo": "Procesador (CPU)", "sub": "Ejecuta la orden", "icono": "cpu" },
-      { "id": "ram_trabajo", "col": "cen", "titulo": "Memoria RAM", "sub": "Carga datos activos", "icono": "ram" },
+      { "id": "cpu_proceso", "col": "cen", "titulo": "Procesador (CPU)", "sub": "Ejecuta la orden" },
+      { "id": "ram_trabajo", "col": "cen", "titulo": "Memoria RAM", "sub": "Carga datos activos" },
 
       { "id": "tarea_activa", "col": "der", "titulo": "App en Ejecución", "sub": "Trabaja a alta velocidad", "icono": "volatil" },
       { "id": "pantalla_out", "col": "der", "titulo": "Acción en Pantalla", "sub": "Respuesta al usuario", "icono": "monitor" }
