@@ -3,22 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laboratorio de Electrónica - UTEG Guayaquil</title>
+  <title>Laboratorio de Electrónica</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="../js/motor-vr.js"></script>
   <script src="../js/sala-electronica.js"></script>
 </head>
 <body>
-  <a-scene background="color: #0b1626" renderer="antialias: true; colorManagement: true" loading-screen="enabled: false">
+  <a-scene
+    background="color: #dbe7f0"
+    renderer="antialias: true; colorManagement: true"
+    loading-screen="enabled: false">
 
-    <!-- ILUMINACIÓN EQUILIBRADA -->
-    <a-light type="hemisphere" color="#e0f2fe" ground-color="#1e293b" intensity="0.65"></a-light>
-    <a-light type="directional" color="#fffbeb" intensity="0.48" position="5 3.2 1"></a-light>
-    <a-light type="point" color="#bae6fd" intensity="0.38" distance="12" decay="2" position="0 3.3 -2.2"></a-light>
-    <a-light type="point" color="#e2e8f0" intensity="0.32" distance="12" decay="2" position="0 3.3 2.5"></a-light>
+    <!-- ILUMINACIÓN ARQUITECTÓNICA LIMPIA (LUZ NATURAL + TECHO LED) -->
+    <a-entity light="type: ambient; color: #ffffff; intensity: 0.62"></a-entity>
+    <a-entity light="type: hemisphere; color: #f8fafc; groundColor: #94a3b8; intensity: 0.42"></a-entity>
+    <a-entity light="type: directional; color: #fffdf5; intensity: 0.52" position="-5 3.4 1.5"></a-entity>
+    <a-entity light="type: point; color: #f8fafc; intensity: 0.35; distance: 14; decay: 2" position="0 3.4 -2"></a-entity>
+    <a-entity light="type: point; color: #f8fafc; intensity: 0.32; distance: 14; decay: 2" position="0 3.4 2.5"></a-entity>
 
-    <!-- JUGADOR / CÁMARA + CONTROLES META QUEST -->
-    <a-entity id="rig" position="0 0 3.4">
+    <!-- JUGADOR / CÁMARA (MISMO ENCUADRE QUE LA IMAGEN) -->
+    <a-entity id="rig" position="0 0 4.2">
       <a-camera position="0 1.6 0" fov="72" look-controls wasd-controls="acceleration: 22">
         <a-cursor raycaster="objects: .interactuable" color="#38bdf8"></a-cursor>
       </a-camera>
@@ -26,8 +30,8 @@
       <a-entity laser-controls="hand: right" raycaster="objects: .interactuable; far: 16"></a-entity>
     </a-entity>
 
-    <!-- LABORATORIO ARQUITECTÓNICO UTEG -->
-    <a-entity laboratorio-electronica-uteg></a-entity>
+    <!-- SALA DE ELECTRÓNICA VACÍA EN EL CENTRO -->
+    <a-entity sala-electronica-modelo></a-entity>
 
   </a-scene>
 </body>
