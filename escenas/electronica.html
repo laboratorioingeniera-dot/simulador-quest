@@ -9,11 +9,19 @@
 <!-- MODELO 3D DETALLADO CONSTRUIDO POR js/sala-electronica.js -->
 <a-entity sala-electronica-modelo></a-entity>
 
-<!-- COLISIONES PERIMETRALES (SE ELIMINAN AUTOMATICAMENTE AL VOLVER AL LOBBY) -->
-<a-box class="solido" position="0 1.9 -5.68" width="12" height="3.8" depth="0.64" visible="false"></a-box>
-<a-box class="solido" position="0 1.9 6.08"  width="12" height="3.8" depth="0.30" visible="false"></a-box>
-<a-box class="solido" position="-5.75 1.9 0" width="0.50" height="3.8" depth="12" visible="false"></a-box>
-<a-box class="solido" position="5.72 1.9 0"  width="0.56" height="3.8" depth="12" visible="false"></a-box>
+<!-- COLISIONES EXACTAS AL RAS DE LAS PAREDES REALES (12m x 12m) -->
+<a-box class="solido" position="0 1.9 -6.10" width="12.2" height="3.8" depth="0.20" visible="false"></a-box>
+<a-box class="solido" position="0 1.9 6.10"  width="12.2" height="3.8" depth="0.20" visible="false"></a-box>
+<a-box class="solido" position="-6.10 1.9 0" width="0.20" height="3.8" depth="12.2" visible="false"></a-box>
+<a-box class="solido" position="6.10 1.9 0"  width="0.20" height="3.8" depth="12.2" visible="false"></a-box>
+
+<!-- COLISIONES SOLO SOBRE LOS RACKS (PARA NO ATRAVESARLOS Y DEJAR LIBRE PANTALLA Y VENTANALES) -->
+<a-box class="solido" position="-4.55 1.24 -5.71" width="2.90" height="2.48" depth="0.58" visible="false"></a-box>
+<a-box class="solido" position="4.55 1.24 -5.71"  width="2.90" height="2.48" depth="0.58" visible="false"></a-box>
+<a-box class="solido" position="-5.74 1.22 -1.70" width="0.48" height="2.44" depth="2.38" visible="false"></a-box>
+<a-box class="solido" position="5.73 1.24 -3.15"  width="0.54" height="2.48" depth="3.20" visible="false"></a-box>
+<a-box class="solido" position="5.73 1.90 -0.25"  width="0.54" height="3.80" depth="1.65" visible="false"></a-box>
+<a-box class="solido" position="5.73 1.24 2.65"   width="0.54" height="2.48" depth="3.90" visible="false"></a-box>
 
 <!-- PUERTA DE VIDRIO TRASERA INTERACTIVA (VOLVER AL LOBBY) -->
 <a-plane class="interactuable" boton-hover
