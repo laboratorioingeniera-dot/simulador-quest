@@ -9,10 +9,10 @@
   <script src="../js/sala-electronica.js"></script>
 </head>
 <body>
-  <a-scene background="color: #0b1626" renderer="antialias: true; colorManagement: true; toneMapping: ACESFilmic">
+  <a-scene background="color: #0b1626" renderer="antialias: true; colorManagement: true" loading-screen="enabled: false">
 
-    <!-- ILUMINACIÓN EQUILIBRADA (CON CONTRASTE Y PROFUNDIDAD REAL) -->
-    <a-light type="hemisphere" color="#e0f2fe" groundColor="#1e293b" intensity="0.62"></a-light>
+    <!-- ILUMINACIÓN EQUILIBRADA -->
+    <a-light type="hemisphere" color="#e0f2fe" ground-color="#1e293b" intensity="0.65"></a-light>
     <a-light type="directional" color="#fffbeb" intensity="0.48" position="5 3.2 1"></a-light>
     <a-light type="point" color="#bae6fd" intensity="0.38" distance="12" decay="2" position="0 3.3 -2.2"></a-light>
     <a-light type="point" color="#e2e8f0" intensity="0.32" distance="12" decay="2" position="0 3.3 2.5"></a-light>
@@ -26,7 +26,7 @@
       <a-entity laser-controls="hand: right" raycaster="objects: .interactuable; far: 16"></a-entity>
     </a-entity>
 
-    <!-- LABORATORIO ARQUITECTÓNICO UTEG (ESPACIO CENTRAL LIBRE) -->
+    <!-- LABORATORIO ARQUITECTÓNICO UTEG -->
     <a-entity laboratorio-electronica-uteg></a-entity>
 
   </a-scene>
