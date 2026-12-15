@@ -6,87 +6,33 @@
   <title>Laboratorio de Electrónica - UTEG Guayaquil</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="../js/motor-vr.js"></script>
+  <script src="../js/sala-electronica.js"></script>
 </head>
 <body>
-  <a-scene background="color: #071324" renderer="antialias: true; colorManagement: true">
-    <a-assets>
-      <!-- Opcional: si descargaste la imagen para ponerla en una pared o cartel -->
-      <img id="banner-uteg" src="../imagenes/sala-electronica-uteg.jpg" />
-    </a-assets>
+  <a-scene background="color: #cfe4f7" renderer="antialias: true; colorManagement: true">
 
-    <!-- ILUMINACIÓN LIMPIA DE LABORATORIO -->
-    <a-light type="ambient" color="#cbd5e1" intensity="0.75"></a-light>
-    <a-light type="point" color="#e0f2fe" intensity="0.9" position="0 3.8 0"></a-light>
-    <a-light type="point" color="#38bdf8" intensity="0.45" position="-3.5 3.2 -3.5"></a-light>
-    <a-light type="point" color="#f87171" intensity="0.35" position="3.5 3.2 -3.5"></a-light>
+    <!-- ILUMINACIÓN REALISTA DE LABORATORIO -->
+    <a-light type="ambient" color="#f8fafc" intensity="0.72"></a-light>
+    <a-light type="directional" color="#fffbeb" intensity="0.55" position="-6 4 2"></a-light>
+    <a-light type="point" color="#e0f2fe" intensity="0.55" position="-3.5 3.8 -2"></a-light>
+    <a-light type="point" color="#e0f2fe" intensity="0.55" position="3.5 3.8 -2"></a-light>
+    <a-light type="point" color="#f1f5f9" intensity="0.45" position="0 3.8 3"></a-light>
 
     <!-- JUGADOR / CÁMARA + CONTROLES META QUEST -->
-    <a-entity id="rig" position="0 0 2.5">
-      <a-camera look-controls wasd-controls="acceleration: 20">
-        <a-cursor raycaster="objects: .interactuable" color="#38bdf8"></a-cursor>
+    <a-entity id="rig" position="0 0 3.8">
+      <a-camera look-controls wasd-controls="acceleration: 24">
+        <a-cursor raycaster="objects: .interactuable" color="#0ea5e9"></a-cursor>
       </a-camera>
-      <a-entity laser-controls="hand: left" raycaster="objects: .interactuable; far: 15"></a-entity>
-      <a-entity laser-controls="hand: right" raycaster="objects: .interactuable; far: 15"></a-entity>
+      <a-entity laser-controls="hand: left" raycaster="objects: .interactuable; far: 18"></a-entity>
+      <a-entity laser-controls="hand: right" raycaster="objects: .interactuable; far: 18"></a-entity>
     </a-entity>
 
-    <!-- ESTRUCTURA DE LA SALA (10m x 10m - ESPACIO CENTRAL TOTALMENTE ABIERTO) -->
-    <!-- Piso -->
-    <a-plane position="0 0 0" rotation="-90 0 0" width="10" height="10"
-             material="color: #0f172a; roughness: 0.45; metalness: 0.25"></a-plane>
-    <!-- Cuadrícula sutil en el suelo -->
-    <a-ring position="0 0.005 0" rotation="-90 0 0" radius-inner="2.8" radius-outer="2.86"
-            material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.5"></a-ring>
+    <!-- LABORATORIO COMPLETO A ESCALA 1:1 (SIN MESAS CENTRALES NI PERSONAS) -->
+    <a-entity laboratorio-electronica-uteg></a-entity>
 
-    <!-- Techo -->
-    <a-plane position="0 4.2 0" rotation="90 0 0" width="10" height="10"
-             material="color: #0b192c; roughness: 0.8"></a-plane>
+    <!-- ESPACIO ABIERTO CENTRAL LISTO PARA TUS RETOS O MODELOS .GLB -->
+    <!-- Área libre caminable: X de -6.0 a +6.0 | Z de -4.5 a +4.5 -->
 
-    <!-- Paneles de luz LED en el techo -->
-    <a-box position="-2.2 4.16 0" width="0.25" height="0.04" depth="7.5"
-           material="color: #ffffff; emissive: #bae6fd; emissiveIntensity: 0.9"></a-box>
-    <a-box position="2.2 4.16 0" width="0.25" height="0.04" depth="7.5"
-           material="color: #ffffff; emissive: #bae6fd; emissiveIntensity: 0.9"></a-box>
-
-    <!-- PAREDES CON COLISIÓN (class="solido") -->
-    <!-- Pared Fondo -->
-    <a-box class="solido" position="0 2.1 -5" width="10" height="4.2" depth="0.2"
-           material="color: #0a2342; roughness: 0.6"></a-box>
-    <!-- Pared Trasera -->
-    <a-box class="solido" position="0 2.1 5" width="10" height="4.2" depth="0.2"
-           material="color: #0a2342; roughness: 0.6"></a-box>
-    <!-- Pared Izquierda -->
-    <a-box class="solido" position="-5 2.1 0" width="0.2" height="4.2" depth="10"
-           material="color: #0d2b52; roughness: 0.6"></a-box>
-    <!-- Pared Derecha -->
-    <a-box class="solido" position="5 2.1 0" width="0.2" height="4.2" depth="10"
-           material="color: #0d2b52; roughness: 0.6"></a-box>
-
-    <!-- FRANJAS INSTITUCIONALES UTEG (ROJO Y CYAN) -->
-    <a-box position="0 3.75 -4.88" width="9.8" height="0.09" depth="0.03"
-           material="color: #c8102e; emissive: #c8102e; emissiveIntensity: 0.55"></a-box>
-    <a-box position="0 0.15 -4.88" width="9.8" height="0.05" depth="0.03"
-           material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.6"></a-box>
-
-    <!-- LETRERO PRINCIPAL UTEG GUAYAQUIL -->
-    <a-plane position="0 3.25 -4.87" width="6.2" height="0.72"
-             material="color: #061529; roughness: 0.3"></a-plane>
-    <a-text value="UTEG - GUAYAQUIL" position="0 3.38 -4.85" align="center"
-            color="#ffffff" width="7.5"></a-text>
-    <a-text value="LABORATORIO DE ELECTRONICA" position="0 3.08 -4.85" align="center"
-            color="#38bdf8" width="5.2"></a-text>
-
-    <!-- PANTALLAS EMPOTRADAS EN LAS PAREDES LATERALES (NO ESTORBAN EL PISO) -->
-    <a-box position="-4.88 1.9 -0.5" width="0.06" height="1.8" depth="3.6"
-           material="color: #04101e; emissive: #0c4a6e; emissiveIntensity: 0.45"></a-box>
-    <a-text value="CIRCUITOS Y SENALES" position="-4.83 2.55 -0.5" rotation="0 90 0"
-            align="center" color="#38bdf8" width="4.5"></a-text>
-
-    <a-box position="4.88 1.9 -0.5" width="0.06" height="1.8" depth="3.6"
-           material="color: #04101e; emissive: #0c4a6e; emissiveIntensity: 0.45"></a-box>
-    <a-text value="SISTEMAS EMBEBIDOS" position="4.83 2.55 -0.5" rotation="0 -90 0"
-            align="center" color="#38bdf8" width="4.5"></a-text>
-
-    <!-- ZONA LIBRE CENTRAL (X: -4 a 4, Z: -4 a 4) LISTA PARA TUS RETOS -->
   </a-scene>
 </body>
 </html>
