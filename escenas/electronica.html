@@ -5,243 +5,579 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Laboratorio de Electrónica</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <script src="../js/motor-vr.js"></script>
-
-  <style>
-    /* INTERFAZ SUPERIOR PARA VOLVER AL LOBBY EN NAVEGADOR */
-    #hud-lab {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 999;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    .hud-barra {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 20px;
-    }
-    .hud-titulo {
-      background: rgba(15, 23, 42, 0.78);
-      color: #f8fafc;
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      font-size: 14px;
-      font-weight: 600;
-      backdrop-filter: blur(6px);
-    }
-    .btn-lobby {
-      pointer-events: auto;
-      background: #1d324c;
-      color: #ffffff;
-      border: 1px solid #38bdf8;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.15s;
-    }
-    .btn-lobby:hover {
-      background: #0284c7;
-      transform: translateY(-1px);
-    }
-    .hud-ayuda {
-      position: fixed;
-      bottom: 16px;
-      left: 20px;
-      background: rgba(15, 23, 42, 0.7);
-      color: #cbd5e1;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      backdrop-filter: blur(4px);
-    }
-  </style>
 
   <script>
-    // 1) Botón / Puerta 3D interactiva para volver al lobby (funciona en PC y Quest)
-    AFRAME.registerComponent('ir-al-lobby', {
+    // ================= 1. COMPONENTE INTERACTIVO: VOLVER AL LOBBY =================
+    AFRAME.registerComponent('volver-al-lobby', {
       init: function () {
         const el = this.el;
-        el.addEventListener('click', () => {
-          window.location.href = '../index.html';
-        });
+
+        const irAlLobby = () => {
+          const ruta = window.location.pathname;
+          if (ruta.includes('/escenas/')) {
+            window.location.href = new URL('../', window.location.href).href;
+          } else {
+            window.location.href = new URL('./', window.location.href).href;
+          }
+        };
+
+        el.addEventListener('click', irAlLobby);
+
         el.addEventListener('mouseenter', () => {
-          el.setAttribute('scale', '1.05 1.05 1.05');
+          document.body.style.cursor = 'pointer';
+          if (el.dataset.hoverColor) {
+            el.setAttribute('material', 'color', el.dataset.hoverColor);
+          }
         });
+
         el.addEventListener('mouseleave', () => {
-          el.setAttribute('scale', '1 1 1');
+          document.body.style.cursor = 'default';
+          if (el.dataset.baseColor) {
+            el.setAttribute('material', 'color', el.dataset.baseColor);
+          }
         });
       }
     });
 
-    // 2) Texturas limpias generadas por código (no dependen de archivos externos)
-    AFRAME.registerComponent('textura-lab', {
-      schema: { tipo: { type: 'string', default: 'piso' } },
+    // ================= 2. LETRERO NÍTIDO EN CANVAS SOBRE LA PUERTA =================
+    AFRAME.registerComponent('letrero-lobby-hd', {
       init: function () {
+        const cv = document.createElement('canvas');
+        cv.width = 768;
+        cv.height = 192;
+        const ctx = cv.getContext('2d');
+
+        ctx.fillStyle = '#1d324c';
+        ctx.fillRect(0, 0, 768, 192);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(8, 8, 752, 176);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 54px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('← VOLVER AL LOBBY', 384, 98);
+
+        const tex = new THREE.CanvasTexture(cv);
+        if ('colorSpace' in tex && THREE.SRGBColorSpace) {
+          tex.colorSpace = THREE.SRGBColorSpace;
+        }
+
         const aplicar = () => {
           const mesh = this.el.getObject3D('mesh');
           if (!mesh || !mesh.material) return;
-          const tex = this.crearTextura(this.data.tipo);
-          if (!tex) return;
-          if ('colorSpace' in tex && THREE.SRGBColorSpace) {
-            tex.colorSpace = THREE.SRGBColorSpace;
-          }
           mesh.material.map = tex;
           mesh.material.needsUpdate = true;
         };
         if (this.el.getObject3D('mesh')) aplicar();
         else this.el.addEventListener('object3dset', aplicar);
-      },
-
-      crearTextura: function (tipo) {
-        const cv = document.createElement('canvas');
-        const ctx = cv.getContext('2d');
-
-        if (tipo === 'piso') {
-          cv.width = 1024; cv.height = 1024;
-          const g = ctx.createRadialGradient(512, 512, 80, 512, 512, 720);
-          g.addColorStop(0, '#dadde0');
-          g.addColorStop(0.65, '#c7cbd0');
-          g.addColorStop(1, '#adb3ba');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, 1024, 1024);
-
-          const n = 12, paso = 1024 / n;
-          ctx.strokeStyle = 'rgba(110, 118, 128, 0.35)';
-          ctx.lineWidth = 2;
-          for (let i = 0; i <= n; i++) {
-            const p = i * paso;
-            ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 1024); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(1024, p); ctx.stroke();
-          }
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-          [130, 320, 512, 704, 894].forEach(rx => ctx.fillRect(rx - 20, 60, 40, 904));
-          return new THREE.CanvasTexture(cv);
-        }
-
-        if (tipo === 'techo') {
-          cv.width = 512; cv.height = 512;
-          ctx.fillStyle = '#e7eaee';
-          ctx.fillRect(0, 0, 512, 512);
-          ctx.strokeStyle = '#c5ccd4';
-          ctx.lineWidth = 3;
-          for (let i = 0; i <= 512; i += 64) {
-            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
-          }
-          const tex = new THREE.CanvasTexture(cv);
-          tex.wrapS = THREE.RepeatWrapping;
-          tex.wrapT = THREE.RepeatWrapping;
-          tex.repeat.set(2, 5);
-          return tex;
-        }
-
-        if (tipo === 'rack') {
-          cv.width = 768; cv.height = 768;
-          ctx.fillStyle = '#181e24';
-          ctx.fillRect(0, 0, 768, 768);
-
-          // 3 columnas de racks con instrumentos electrónicos
-          for (let col = 0; col < 3; col++) {
-            const ox = col * 256;
-            ctx.strokeStyle = '#3b444f';
-            ctx.lineWidth = 8;
-            ctx.strokeRect(ox + 6, 6, 244, 756);
-
-            for (let m = 0; m < 6; m++) {
-              const y = 20 + m * 122;
-              const claro = (m + col) % 2 === 0;
-              ctx.fillStyle = claro ? '#cfd5dc' : '#2a323b';
-              ctx.fillRect(ox + 18, y, 220, 108);
-              ctx.strokeStyle = '#11161b';
-              ctx.lineWidth = 3;
-              ctx.strokeRect(ox + 18, y, 220, 108);
-
-              // Mini pantalla del equipo
-              ctx.fillStyle = '#091521';
-              ctx.fillRect(ox + 28, y + 16, 98, 74);
-              ctx.strokeStyle = m % 2 === 0 ? '#38bdf8' : '#34d399';
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              for (let px = 32; px < 122; px += 4) {
-                const py = y + 53 + Math.sin(px * 0.16 + m + col) * 18;
-                if (px === 32) ctx.moveTo(ox + px, py);
-                else ctx.lineTo(ox + px, py);
-              }
-              ctx.stroke();
-
-              // Perillas y LEDs
-              for (let b = 0; b < 4; b++) {
-                ctx.beginPath();
-                ctx.arc(ox + 150 + (b % 2) * 30, y + 34 + Math.floor(b / 2) * 38, 10, 0, Math.PI * 2);
-                ctx.fillStyle = claro ? '#475569' : '#94a3b8';
-                ctx.fill();
-              }
-              ctx.fillStyle = m % 2 === 0 ? '#22c55e' : '#38bdf8';
-              ctx.fillRect(ox + 218, y + 20, 8, 8);
-              ctx.fillStyle = '#facc15';
-              ctx.fillRect(ox + 218, y + 36, 8, 8);
-            }
-          }
-          return new THREE.CanvasTexture(cv);
-        }
-
-        if (tipo === 'exterior') {
-          cv.width = 1024; cv.height = 512;
-          const g = ctx.createLinearGradient(0, 0, 0, 512);
-          g.addColorStop(0, '#dbeafe');
-          g.addColorStop(0.5, '#f0f9ff');
-          g.addColorStop(1, '#dcfce7');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, 1024, 512);
-
-          const verdes = ['#86efac', '#4ade80', '#22c55e', '#16a34a'];
-          for (let i = 0; i < 16; i++) {
-            ctx.fillStyle = verdes[i % verdes.length];
-            ctx.globalAlpha = 0.55;
-            ctx.beginPath();
-            ctx.arc(i * 68 + 20, 290 + (i % 3) * 35, 80 + (i % 3) * 20, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-          return new THREE.CanvasTexture(cv);
-        }
-
-        return null;
       }
     });
 
-    // 3) Pantalla del osciloscopio animada en tiempo real (sin texto)
-    AFRAME.registerComponent('osciloscopio-vivo', {
+    // ================= 3. LABORATORIO DE ELECTRÓNICA DETALLADO (12m x 12m x 3.8m) =================
+    AFRAME.registerComponent('sala-electronica-modelo', {
       init: function () {
-        this.cv = document.createElement('canvas');
-        this.cv.width = 1024;
-        this.cv.height = 512;
-        this.ctx = this.cv.getContext('2d');
-        this.tex = new THREE.CanvasTexture(this.cv);
-        if ('colorSpace' in this.tex && THREE.SRGBColorSpace) {
-          this.tex.colorSpace = THREE.SRGBColorSpace;
-        }
-        this.fase = 0;
-        this.ultimo = 0;
+        const W = 12;
+        const D = 12;
+        const H = 3.8;
+        const grupo = new THREE.Group();
 
-        const conectar = () => {
-          const mesh = this.el.getObject3D('mesh');
-          if (!mesh || !mesh.material) return;
-          mesh.material.map = this.tex;
-          mesh.material.needsUpdate = true;
-          this.dibujar(0);
+        this.faseOnda = 0;
+        this.ultimoTick = 0;
+
+        const srgb = (tex) => {
+          if (tex && 'colorSpace' in tex && THREE.SRGBColorSpace) {
+            tex.colorSpace = THREE.SRGBColorSpace;
+          }
+          return tex;
         };
-        if (this.el.getObject3D('mesh')) conectar();
-        else this.el.addEventListener('object3dset', conectar);
+
+        // ---------------- MATERIALES BASE ----------------
+        const matBlanco = new THREE.MeshStandardMaterial({ color: '#eceee9', roughness: 0.72, metalness: 0.04 });
+        const matCrema = new THREE.MeshStandardMaterial({ color: '#e2e0da', roughness: 0.75, metalness: 0.04 });
+        const matZocalo = new THREE.MeshStandardMaterial({ color: '#5c636b', roughness: 0.55, metalness: 0.15 });
+        const matAzulMarino = new THREE.MeshStandardMaterial({ color: '#1d324c', roughness: 0.62, metalness: 0.12 });
+        const matMarcoGris = new THREE.MeshStandardMaterial({ color: '#394149', roughness: 0.38, metalness: 0.62 });
+        const matMetalOscuro = new THREE.MeshStandardMaterial({ color: '#1f252c', roughness: 0.42, metalness: 0.55 });
+        const matAluminio = new THREE.MeshStandardMaterial({ color: '#b4bcc4', roughness: 0.38, metalness: 0.65 });
+        const matCanalTecho = new THREE.MeshStandardMaterial({ color: '#bfc5cc', roughness: 0.8, metalness: 0.1 });
+        const matLedBlanco = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+        const matVidrioOscuro = new THREE.MeshStandardMaterial({
+          color: '#8aa4b8',
+          transparent: true,
+          opacity: 0.22,
+          roughness: 0.08,
+          metalness: 0.85
+        });
+        const matVidrioVentana = new THREE.MeshStandardMaterial({
+          color: '#e0f2fe',
+          transparent: true,
+          opacity: 0.12,
+          roughness: 0.05,
+          metalness: 0.85
+        });
+
+        const texEquipos = srgb(this.crearTexturaEquiposRack());
+        const texTechoGrid = srgb(this.crearTexturaTechoAcustico());
+        const matTechoGrid = new THREE.MeshStandardMaterial({ map: texTechoGrid, roughness: 0.82, metalness: 0.04 });
+
+        // ---------------- 1. PISO DE BALDOSAS ANTIESTÁTICAS ----------------
+        const texPiso = srgb(this.crearTexturaPiso());
+        const piso = new THREE.Mesh(
+          new THREE.PlaneGeometry(W, D),
+          new THREE.MeshStandardMaterial({ map: texPiso, roughness: 0.34, metalness: 0.12 })
+        );
+        piso.rotation.x = -Math.PI / 2;
+        grupo.add(piso);
+
+        // ---------------- 2. TECHO ACÚSTICO + 2 CANALES TÉCNICOS + LEDS + A/C ----------------
+        const hCanal = H + 0.28;
+        [
+          { x: -4.4, w: 3.2 },
+          { x: 0.0,  w: 3.0 },
+          { x: 4.4,  w: 3.2 }
+        ].forEach((f) => {
+          const techoF = new THREE.Mesh(new THREE.PlaneGeometry(f.w, D), matTechoGrid);
+          techoF.rotation.x = Math.PI / 2;
+          techoF.position.set(f.x, H, 0);
+          grupo.add(techoF);
+        });
+
+        [-2.15, 2.15].forEach((cx) => {
+          const fondoCanal = new THREE.Mesh(new THREE.PlaneGeometry(1.3, D), matCanalTecho);
+          fondoCanal.rotation.x = Math.PI / 2;
+          fondoCanal.position.set(cx, hCanal, 0);
+          grupo.add(fondoCanal);
+
+          [-0.65, 0.65].forEach((dx) => {
+            const borde = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.28, D), matBlanco);
+            borde.position.set(cx + dx, H + 0.14, 0);
+            grupo.add(borde);
+          });
+
+          const bandeja = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, D - 0.2), matAluminio);
+          bandeja.position.set(cx - 0.18, H + 0.12, 0);
+          grupo.add(bandeja);
+
+          for (let tz = -5.5; tz <= 5.5; tz += 0.8) {
+            const trav = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.04), matMarcoGris);
+            trav.position.set(cx - 0.18, H + 0.12, tz);
+            grupo.add(trav);
+          }
+
+          const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, D - 0.2, 10), matBlanco);
+          tubo.rotation.x = Math.PI / 2;
+          tubo.position.set(cx + 0.28, H + 0.16, 0);
+          grupo.add(tubo);
+        });
+
+        [-5.15, -3.15, 0, 3.15, 5.15].forEach((lx) => {
+          [-3.9, -1.2, 1.5, 4.2].forEach((lz) => {
+            const tira = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 2.05), matLedBlanco);
+            tira.position.set(lx, H - 0.012, lz);
+            grupo.add(tira);
+          });
+        });
+
+        [-4.2, 4.2].forEach((ax) => {
+          [-2.8, 2.6].forEach((az) => {
+            const acMarco = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.03, 0.92), matBlanco);
+            acMarco.position.set(ax, H - 0.015, az);
+            grupo.add(acMarco);
+            const acCentro = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.035, 0.62), matCanalTecho);
+            acCentro.position.set(ax, H - 0.018, az);
+            grupo.add(acCentro);
+          });
+        });
+
+        // ---------------- 3. PARED FRONTAL (NICHOS AZUL MARINO + PANTALLA OSCILOSCOPIO) ----------------
+        const paredFondo = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.2), matBlanco);
+        paredFondo.position.set(0, H / 2, -D / 2 - 0.1);
+        grupo.add(paredFondo);
+
+        const panelInf = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.9, 0.03), matCrema);
+        panelInf.position.set(0, 0.55, -D / 2 + 0.015);
+        grupo.add(panelInf);
+
+        const panelMed = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.85, 0.035), matBlanco);
+        panelMed.position.set(0, 1.92, -D / 2 + 0.018);
+        grupo.add(panelMed);
+
+        const panelSup = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.96, 0.03), matCrema);
+        panelSup.position.set(0, 3.32, -D / 2 + 0.015);
+        grupo.add(panelSup);
+
+        const zocaloFondo = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, 0.04), matZocalo);
+        zocaloFondo.position.set(0, 0.06, -D / 2 + 0.02);
+        grupo.add(zocaloFondo);
+
+        [-4.55, 4.55].forEach((nx) => {
+          const fondoAzul = new THREE.Mesh(new THREE.BoxGeometry(2.9, H, 0.04), matAzulMarino);
+          fondoAzul.position.set(nx, H / 2, -D / 2 + 0.02);
+          grupo.add(fondoAzul);
+
+          const cabezalAzul = new THREE.Mesh(new THREE.BoxGeometry(2.9, H - 2.48, 0.58), matAzulMarino);
+          cabezalAzul.position.set(nx, 2.48 + (H - 2.48) / 2, -D / 2 + 0.29);
+          grupo.add(cabezalAzul);
+
+          [-1.38, 1.38].forEach((dx) => {
+            const pilarN = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.48, 0.58), matAzulMarino);
+            pilarN.position.set(nx + dx, 1.24, -D / 2 + 0.29);
+            grupo.add(pilarN);
+          });
+
+          grupo.add(this.crearRack3Cuerpos(nx, -D / 2 + 0.28, 0, 2.58, 2.44, 0.52, matMarcoGris, matMetalOscuro, matVidrioOscuro, texEquipos));
+        });
+
+        const marcoScreen = new THREE.Mesh(new THREE.BoxGeometry(3.52, 1.74, 0.07), matMetalOscuro);
+        marcoScreen.position.set(0, 1.88, -D / 2 + 0.05);
+        grupo.add(marcoScreen);
+
+        this.canvasOnda = document.createElement('canvas');
+        this.canvasOnda.width = 1024;
+        this.canvasOnda.height = 512;
+        this.ctxOnda = this.canvasOnda.getContext('2d');
+        this.texOnda = srgb(new THREE.CanvasTexture(this.canvasOnda));
+        this.dibujarOsciloscopio(0);
+
+        const pantalla = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.38, 1.60),
+          new THREE.MeshBasicMaterial({ map: this.texOnda })
+        );
+        pantalla.position.set(0, 1.88, -D / 2 + 0.09);
+        grupo.add(pantalla);
+
+        // ---------------- 4. PARED IZQUIERDA (VENTANALES + PALMERAS + RACK INTERMEDIO) ----------------
+        const vistaExt = new THREE.Mesh(
+          new THREE.PlaneGeometry(D + 2, H + 1),
+          new THREE.MeshBasicMaterial({ map: srgb(this.crearTexturaExterior()) })
+        );
+        vistaExt.rotation.y = Math.PI / 2;
+        vistaExt.position.set(-W / 2 - 0.65, H / 2, 0);
+        grupo.add(vistaExt);
+
+        const dintelIzq = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.45, D), matBlanco);
+        dintelIzq.position.set(-W / 2 - 0.1, H - 0.225, 0);
+        grupo.add(dintelIzq);
+
+        const mureteIzq = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, D), matBlanco);
+        mureteIzq.position.set(-W / 2 - 0.1, 0.11, 0);
+        grupo.add(mureteIzq);
+
+        const pilarIzq1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, H, 0.8), matBlanco);
+        pilarIzq1.position.set(-W / 2 - 0.08, H / 2, -5.6);
+        grupo.add(pilarIzq1);
+
+        const muroIzqCentro = new THREE.Mesh(new THREE.BoxGeometry(0.28, H, 3.8), matBlanco);
+        muroIzqCentro.position.set(-W / 2 - 0.08, H / 2, -1.7);
+        grupo.add(muroIzqCentro);
+
+        const zocIzqCentro = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 3.8), matZocalo);
+        zocIzqCentro.position.set(-W / 2 + 0.06, 0.06, -1.7);
+        grupo.add(zocIzqCentro);
+
+        grupo.add(this.crearRack3Cuerpos(-W / 2 + 0.26, -1.7, Math.PI / 2, 2.38, 2.44, 0.48, matMarcoGris, matMetalOscuro, matVidrioOscuro, texEquipos));
+
+        const pilarIzq2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, H, 0.6), matBlanco);
+        pilarIzq2.position.set(-W / 2 - 0.08, H / 2, 5.7);
+        grupo.add(pilarIzq2);
+
+        grupo.add(this.crearVentanal(-W / 2 - 0.05, -4.4, 1.6, 3.12, 2, matMarcoGris, matVidrioVentana));
+        grupo.add(this.crearVentanal(-W / 2 - 0.05,  2.8, 5.2, 3.12, 3, matMarcoGris, matVidrioVentana));
+
+        // ---------------- 5. PARED DERECHA (2 BLOQUES DE RACKS CON CABEZAL AZUL) ----------------
+        const paredDer = new THREE.Mesh(new THREE.BoxGeometry(0.2, H, D), matBlanco);
+        paredDer.position.set(W / 2 + 0.1, H / 2, 0);
+        grupo.add(paredDer);
+
+        const zocDer = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, D), matZocalo);
+        zocDer.position.set(W / 2 - 0.02, 0.06, 0);
+        grupo.add(zocDer);
+
+        const pilarDerCentro = new THREE.Mesh(new THREE.BoxGeometry(0.54, H, 1.65), matBlanco);
+        pilarDerCentro.position.set(W / 2 - 0.27, H / 2, -0.25);
+        grupo.add(pilarDerCentro);
+
+        const cabezalDer1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, H - 2.48, 3.2), matAzulMarino);
+        cabezalDer1.position.set(W / 2 - 0.28, 2.48 + (H - 2.48) / 2, -3.15);
+        grupo.add(cabezalDer1);
+        grupo.add(this.crearRack3Cuerpos(W / 2 - 0.27, -3.15, -Math.PI / 2, 2.95, 2.44, 0.52, matMarcoGris, matMetalOscuro, matVidrioOscuro, texEquipos));
+
+        const cabezalDer2 = new THREE.Mesh(new THREE.BoxGeometry(0.56, H - 2.48, 3.9), matAzulMarino);
+        cabezalDer2.position.set(W / 2 - 0.28, 2.48 + (H - 2.48) / 2, 2.65);
+        grupo.add(cabezalDer2);
+        grupo.add(this.crearRack3Cuerpos(W / 2 - 0.27, 2.65, -Math.PI / 2, 3.55, 2.44, 0.52, matMarcoGris, matMetalOscuro, matVidrioOscuro, texEquipos));
+
+        // ---------------- 6. PARED TRASERA (PUERTA DOBLE DE VIDRIO) ----------------
+        const paredTrasIzq = new THREE.Mesh(new THREE.BoxGeometry(4.8, H, 0.2), matBlanco);
+        paredTrasIzq.position.set(-3.6, H / 2, D / 2 + 0.1);
+        grupo.add(paredTrasIzq);
+
+        const paredTrasDer = new THREE.Mesh(new THREE.BoxGeometry(4.8, H, 0.2), matBlanco);
+        paredTrasDer.position.set(3.6, H / 2, D / 2 + 0.1);
+        grupo.add(paredTrasDer);
+
+        const dintelPuerta = new THREE.Mesh(new THREE.BoxGeometry(2.4, H - 2.5, 0.2), matBlanco);
+        dintelPuerta.position.set(0, 2.5 + (H - 2.5) / 2, D / 2 + 0.1);
+        grupo.add(dintelPuerta);
+
+        const zocTras = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, 0.04), matZocalo);
+        zocTras.position.set(0, 0.06, D / 2 - 0.02);
+        grupo.add(zocTras);
+
+        const marcoPuertaSup = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.08, 0.14), matMarcoGris);
+        marcoPuertaSup.position.set(0, 2.5, D / 2 - 0.01);
+        grupo.add(marcoPuertaSup);
+
+        [-1.2, 0, 1.2].forEach((px) => {
+          const poste = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.5, 0.12), matMarcoGris);
+          poste.position.set(px, 1.25, D / 2 - 0.01);
+          grupo.add(poste);
+        });
+
+        [-0.6, 0.6].forEach((hx) => {
+          const hoja = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.42, 0.025), matVidrioOscuro);
+          hoja.position.set(hx, 1.22, D / 2 - 0.01);
+          grupo.add(hoja);
+
+          const manija = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.55, 8), matAluminio);
+          manija.position.set(hx > 0 ? 0.12 : -0.12, 1.15, D / 2 - 0.07);
+          grupo.add(manija);
+        });
+
+        this.el.setObject3D('mesh', grupo);
+        this.crearColisiones(W, D, H);
       },
 
-      dibujar: function (f) {
-        const ctx = this.ctx, w = 1024, h = 512;
+      crearRack3Cuerpos: function (x, z, rotY, ancho, alto, prof, matMarco, matOscuro, matVidrio, texEquipos) {
+        const rack = new THREE.Group();
+        rack.position.set(x, 0, z);
+        rack.rotation.y = rotY;
+
+        const caja = new THREE.Mesh(new THREE.BoxGeometry(ancho, alto, prof), matOscuro);
+        caja.position.y = alto / 2;
+        rack.add(caja);
+
+        const anchoCol = (ancho - 0.12) / 3;
+        for (let i = 0; i < 3; i++) {
+          const cx = -ancho / 2 + 0.06 + anchoCol * (i + 0.5);
+
+          const panelEq = new THREE.Mesh(
+            new THREE.PlaneGeometry(anchoCol - 0.08, alto - 0.16),
+            new THREE.MeshStandardMaterial({ map: texEquipos, roughness: 0.45, metalness: 0.35 })
+          );
+          panelEq.position.set(cx, alto / 2, prof / 2 + 0.004);
+          rack.add(panelEq);
+
+          const bSup = new THREE.Mesh(new THREE.BoxGeometry(anchoCol - 0.02, 0.05, 0.03), matMarco);
+          bSup.position.set(cx, alto - 0.035, prof / 2 + 0.018);
+          rack.add(bSup);
+
+          const bInf = new THREE.Mesh(new THREE.BoxGeometry(anchoCol - 0.02, 0.06, 0.03), matMarco);
+          bInf.position.set(cx, 0.04, prof / 2 + 0.018);
+          rack.add(bInf);
+
+          [-1, 1].forEach((lado) => {
+            const bLat = new THREE.Mesh(new THREE.BoxGeometry(0.04, alto - 0.04, 0.03), matMarco);
+            bLat.position.set(cx + lado * (anchoCol / 2 - 0.03), alto / 2, prof / 2 + 0.018);
+            rack.add(bLat);
+          });
+
+          const cristal = new THREE.Mesh(new THREE.PlaneGeometry(anchoCol - 0.09, alto - 0.14), matVidrio);
+          cristal.position.set(cx, alto / 2, prof / 2 + 0.024);
+          rack.add(cristal);
+
+          const manija = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.22, 0.025), matOscuro);
+          manija.position.set(cx + anchoCol / 2 - 0.06, 1.15, prof / 2 + 0.035);
+          rack.add(manija);
+        }
+        return rack;
+      },
+
+      crearVentanal: function (x, zCentro, anchoZ, altoY, columnas, matMarco, matVidrio) {
+        const v = new THREE.Group();
+        v.position.set(x, 0.22 + altoY / 2, zCentro);
+
+        const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(anchoZ, altoY), matVidrio);
+        vidrio.rotation.y = Math.PI / 2;
+        v.add(vidrio);
+
+        [altoY / 2, -altoY / 2, -altoY * 0.18, altoY * 0.28].forEach((hy) => {
+          const barraH = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.065, anchoZ + 0.06), matMarco);
+          barraH.position.y = hy;
+          v.add(barraH);
+        });
+
+        for (let i = 0; i <= columnas; i++) {
+          const pz = -anchoZ / 2 + (anchoZ / columnas) * i;
+          const barraV = new THREE.Mesh(new THREE.BoxGeometry(0.14, altoY + 0.06, 0.075), matMarco);
+          barraV.position.z = pz;
+          v.add(barraV);
+        }
+        return v;
+      },
+
+      crearTexturaPiso: function () {
+        const cv = document.createElement('canvas');
+        cv.width = 1024;
+        cv.height = 1024;
+        const ctx = cv.getContext('2d');
+
+        const grad = ctx.createRadialGradient(512, 512, 80, 512, 512, 720);
+        grad.addColorStop(0, '#dadde0');
+        grad.addColorStop(0.65, '#c7cbd0');
+        grad.addColorStop(1, '#adb3ba');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1024, 1024);
+
+        const n = 12;
+        const paso = 1024 / n;
+        for (let gx = 0; gx < n; gx++) {
+          for (let gy = 0; gy < n; gy++) {
+            const delta = ((gx * 7 + gy * 13) % 5) - 2;
+            ctx.fillStyle = delta > 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.025)';
+            ctx.fillRect(gx * paso + 2, gy * paso + 2, paso - 4, paso - 4);
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(110, 118, 128, 0.35)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i <= n; i++) {
+          const p = i * paso;
+          ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 1024); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(1024, p); ctx.stroke();
+        }
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        [130, 320, 512, 704, 894].forEach((rx) => {
+          ctx.fillRect(rx - 22, 60, 44, 904);
+        });
+        return new THREE.CanvasTexture(cv);
+      },
+
+      crearTexturaTechoAcustico: function () {
+        const cv = document.createElement('canvas');
+        cv.width = 512;
+        cv.height = 512;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#e7eaee';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = '#c5ccd4';
+        ctx.lineWidth = 3;
+        for (let i = 0; i <= 512; i += 64) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(cv);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 4);
+        return tex;
+      },
+
+      crearTexturaEquiposRack: function () {
+        const cv = document.createElement('canvas');
+        cv.width = 384;
+        cv.height = 1024;
+        const ctx = cv.getContext('2d');
+
+        ctx.fillStyle = '#181e24';
+        ctx.fillRect(0, 0, 384, 1024);
+
+        for (let m = 0; m < 7; m++) {
+          const y = 18 + m * 142;
+          const claro = m % 2 === 0;
+          ctx.fillStyle = claro ? '#cfd5dc' : '#2a323b';
+          ctx.fillRect(18, y, 348, 122);
+          ctx.strokeStyle = '#11161b';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(18, y, 348, 122);
+
+          ctx.fillStyle = '#091521';
+          ctx.fillRect(36, y + 18, 152, 84);
+
+          if (m % 2 === 0) {
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let px = 42; px < 182; px += 4) {
+              const py = y + 60 + Math.sin(px * 0.14 + m) * 22;
+              if (px === 42) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(48, y + 36, 46, 14);
+            ctx.fillRect(106, y + 36, 46, 14);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(48, y + 66, 90, 12);
+          }
+
+          for (let b = 0; b < 6; b++) {
+            const bx = 216 + (b % 3) * 44;
+            const by = y + 34 + Math.floor(b / 3) * 48;
+            ctx.beginPath();
+            ctx.arc(bx, by, 13, 0, Math.PI * 2);
+            ctx.fillStyle = claro ? '#475569' : '#94a3b8';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(bx, by, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+          }
+
+          ctx.fillStyle = m % 3 === 0 ? '#22c55e' : '#38bdf8';
+          ctx.fillRect(338, y + 22, 10, 10);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(338, y + 40, 10, 10);
+        }
+        return new THREE.CanvasTexture(cv);
+      },
+
+      crearTexturaExterior: function () {
+        const cv = document.createElement('canvas');
+        cv.width = 1024;
+        cv.height = 512;
+        const ctx = cv.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0, '#dbeafe');
+        grad.addColorStop(0.45, '#f0f9ff');
+        grad.addColorStop(1, '#e2f4e5');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1024, 512);
+
+        const tonos = ['#86efac', '#4ade80', '#22c55e', '#16a34a'];
+        for (let i = 0; i < 18; i++) {
+          const cx = i * 62 + 15;
+          const cy = 285 + (i % 3) * 35;
+          ctx.fillStyle = tonos[i % tonos.length];
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 78 + (i % 4) * 18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = 'rgba(22, 163, 74, 0.45)';
+        ctx.lineWidth = 8;
+        [180, 520, 840].forEach((px) => {
+          for (let a = -2.2; a <= 0.6; a += 0.45) {
+            ctx.beginPath();
+            ctx.moveTo(px, 240);
+            ctx.quadraticCurveTo(px + Math.cos(a) * 90, 190, px + Math.cos(a) * 150, 240 + Math.sin(a) * 85);
+            ctx.stroke();
+          }
+        });
+        return new THREE.CanvasTexture(cv);
+      },
+
+      dibujarOsciloscopio: function (fase) {
+        const ctx = this.ctxOnda;
+        const w = 1024;
+        const h = 512;
+
         ctx.fillStyle = '#0d1721';
         ctx.fillRect(0, 0, w, h);
 
@@ -253,237 +589,121 @@
         for (let y = 24; y <= h - 24; y += 48) {
           ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(w - 24, y); ctx.stroke();
         }
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
         ctx.beginPath(); ctx.moveTo(24, h / 2); ctx.lineTo(w - 24, h / 2); ctx.stroke();
 
-        // Onda cyan
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 3.5;
         ctx.beginPath();
-        for (let x = 32; x <= w - 32; x += 6) {
-          const prog = (x - 32) / (w - 64);
-          const ruido = prog > 0.72 ? Math.sin(x * 0.16 + f * 3) * 28 : 0;
-          const y = 142 + Math.sin(x * 0.026 + f) * 56 + ruido;
+        for (let x = 32; x <= w - 32; x += 5) {
+          const progreso = (x - 32) / (w - 64);
+          const ruido = progreso > 0.72 ? Math.sin(x * 0.16 + fase * 3) * 32 : 0;
+          const y = 140 + Math.sin(x * 0.026 + fase) * 58 + ruido;
           if (x === 32) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
 
-        // Onda verde
         ctx.strokeStyle = '#34d399';
         ctx.lineWidth = 2.8;
         ctx.beginPath();
-        for (let x = 32; x <= w - 32; x += 5) {
-          const env = Math.sin(x * 0.015 - f * 0.8);
-          const y = 370 + Math.sin(x * 0.11 + f * 2.2) * 50 * Math.abs(env);
+        for (let x = 32; x <= w - 32; x += 4) {
+          const env = Math.sin(x * 0.015 - fase * 0.8);
+          const y = 370 + Math.sin(x * 0.11 + fase * 2.2) * 52 * Math.abs(env);
           if (x === 32) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
 
-        this.tex.needsUpdate = true;
+        this.texOnda.needsUpdate = true;
+      },
+
+      crearColisiones: function (W, D, H) {
+        const escena = this.el.sceneEl;
+        if (!escena) return;
+        [
+          { pos: `0 ${H / 2} ${-D / 2 + 0.32}`, w: W, h: H, d: 0.64 },
+          { pos: `0 ${H / 2} ${D / 2 + 0.15}`, w: W, h: H, d: 0.3 },
+          { pos: `${-W / 2 + 0.25} ${H / 2} 0`, w: 0.5, h: H, d: D },
+          { pos: `${W / 2 - 0.28} ${H / 2} 0`, w: 0.56, h: H, d: D }
+        ].forEach((c) => {
+          const box = document.createElement('a-box');
+          box.classList.add('solido');
+          box.setAttribute('position', c.pos);
+          box.setAttribute('width', c.w);
+          box.setAttribute('height', c.h);
+          box.setAttribute('depth', c.d);
+          box.setAttribute('visible', 'false');
+          escena.appendChild(box);
+        });
+
+        if (window.MotorVR && typeof window.MotorVR.recalcularColisiones === 'function') {
+          setTimeout(() => window.MotorVR.recalcularColisiones(), 250);
+        }
       },
 
       tick: function (tiempo) {
-        if (tiempo - this.ultimo < 90) return;
-        this.ultimo = tiempo;
-        this.fase += 0.12;
-        this.dibujar(this.fase);
+        if (!this.ctxOnda || tiempo - this.ultimoTick < 80) return;
+        this.ultimoTick = tiempo;
+        this.faseOnda += 0.12;
+        this.dibujarOsciloscopio(this.faseOnda);
       }
     });
   </script>
+  <script src="../js/motor-vr.js"></script>
 </head>
 
 <body>
-  <!-- INTERFAZ 2D: VOLVER AL LOBBY -->
-  <div id="hud-lab">
-    <div class="hud-barra">
-      <div class="hud-titulo">Laboratorio de Electrónica</div>
-      <button class="btn-lobby" onclick="window.location.href='../index.html'">← Volver al Lobby</button>
-    </div>
-    <div class="hud-ayuda">WASD / Flechas: Caminar · Mouse: Mirar · Clic en Puerta o Botón: Volver al Lobby</div>
-  </div>
-
   <a-scene
     background="color: #dbe7f0"
     renderer="antialias: true; colorManagement: true"
+    loading-screen="enabled: false"
     cursor="rayOrigin: mouse"
-    raycaster="objects: .interactuable">
+    raycaster="objects: .interactuable; far: 25">
 
-    <!-- ================= ILUMINACIÓN DE LABORATORIO ================= -->
+    <!-- ILUMINACIÓN ARQUITECTÓNICA LIMPIA -->
     <a-entity light="type: ambient; color: #ffffff; intensity: 0.62"></a-entity>
     <a-entity light="type: hemisphere; color: #f8fafc; groundColor: #94a3b8; intensity: 0.42"></a-entity>
-    <a-entity light="type: directional; color: #fffdf5; intensity: 0.50" position="-5 3.4 1.5"></a-entity>
+    <a-entity light="type: directional; color: #fffdf5; intensity: 0.52" position="-5 3.4 1.5"></a-entity>
     <a-entity light="type: point; color: #f8fafc; intensity: 0.35; distance: 14; decay: 2" position="0 3.4 -2"></a-entity>
     <a-entity light="type: point; color: #f8fafc; intensity: 0.32; distance: 14; decay: 2" position="0 3.4 2.5"></a-entity>
 
-    <!-- ================= JUGADOR / CÁMARA + META QUEST ================= -->
-    <a-entity id="rig" position="0 0 4.0">
-      <a-camera position="0 1.6 0" fov="72" look-controls wasd-controls="acceleration: 22">
-        <a-cursor raycaster="objects: .interactuable" color="#38bdf8" fuse="false"></a-cursor>
-      </a-camera>
-      <a-entity laser-controls="hand: left" raycaster="objects: .interactuable; far: 16"></a-entity>
-      <a-entity laser-controls="hand: right" raycaster="objects: .interactuable; far: 16"></a-entity>
+    <!-- JUGADOR / CÁMARA + CONTROLES META QUEST -->
+    <a-entity id="rig" position="0 0 4.2">
+      <a-camera position="0 1.6 0" fov="72" look-controls wasd-controls="acceleration: 22"></a-camera>
+      <a-entity laser-controls="hand: left" raycaster="objects: .interactuable; far: 20"></a-entity>
+      <a-entity laser-controls="hand: right" raycaster="objects: .interactuable; far: 20"></a-entity>
     </a-entity>
 
-    <!-- ================= 1. PISO (12m x 12m - CENTRO 100% LIBRE) ================= -->
-    <a-plane
-      position="0 0 0"
-      rotation="-90 0 0"
-      width="12"
-      height="12"
-      material="color: #ffffff; roughness: 0.35; metalness: 0.12"
-      textura-lab="tipo: piso">
-    </a-plane>
+    <!-- SALA DE ELECTRÓNICA DETALLADA (ESPACIO CENTRAL 100% LIBRE) -->
+    <a-entity sala-electronica-modelo></a-entity>
 
-    <!-- ================= 2. TECHO ACÚSTICO, CANALES TÉCNICOS Y LEDS ================= -->
-    <!-- 3 Franjas de cielo raso -->
-    <a-plane position="-4.4 3.8 0" rotation="90 0 0" width="3.2" height="12" material="color: #ffffff; roughness: 0.85" textura-lab="tipo: techo"></a-plane>
-    <a-plane position="0 3.8 0"    rotation="90 0 0" width="3.0" height="12" material="color: #ffffff; roughness: 0.85" textura-lab="tipo: techo"></a-plane>
-    <a-plane position="4.4 3.8 0"  rotation="90 0 0" width="3.2" height="12" material="color: #ffffff; roughness: 0.85" textura-lab="tipo: techo"></a-plane>
-
-    <!-- 2 Canales técnicos rehundidos con bandejas portacables -->
-    <a-plane position="-2.15 4.08 0" rotation="90 0 0" width="1.3" height="12" material="color: #bfc5cc; roughness: 0.8"></a-plane>
-    <a-plane position="2.15 4.08 0"  rotation="90 0 0" width="1.3" height="12" material="color: #bfc5cc; roughness: 0.8"></a-plane>
-    <a-box position="-2.80 3.94 0" width="0.04" height="0.28" depth="12" material="color: #eceee9"></a-box>
-    <a-box position="-1.50 3.94 0" width="0.04" height="0.28" depth="12" material="color: #eceee9"></a-box>
-    <a-box position="1.50 3.94 0"  width="0.04" height="0.28" depth="12" material="color: #eceee9"></a-box>
-    <a-box position="2.80 3.94 0"  width="0.04" height="0.28" depth="12" material="color: #eceee9"></a-box>
-    <!-- Bandejas portacables y tuberías -->
-    <a-box position="-2.32 3.92 0" width="0.34" height="0.04" depth="11.8" material="color: #9aa3ad; metalness: 0.65; roughness: 0.35"></a-box>
-    <a-box position="1.98 3.92 0"  width="0.34" height="0.04" depth="11.8" material="color: #9aa3ad; metalness: 0.65; roughness: 0.35"></a-box>
-    <a-cylinder position="-1.85 3.96 0" rotation="90 0 0" radius="0.055" height="11.8" material="color: #e2e6ea"></a-cylinder>
-    <a-cylinder position="2.45 3.96 0"  rotation="90 0 0" radius="0.055" height="11.8" material="color: #e2e6ea"></a-cylinder>
-
-    <!-- Tiras LED lineales blancas en el techo -->
-    <a-box position="-5.1 3.79 -3.2" width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-    <a-box position="-5.1 3.79 2.4"  width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-    <a-box position="-3.15 3.79 -3.2" width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-    <a-box position="-3.15 3.79 2.4"  width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-    <a-box position="0 3.79 -3.2"    width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-    <a-box position="0 3.79 2.4"     width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-    <a-box position="3.15 3.79 -3.2" width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-    <a-box position="3.15 3.79 2.4"  width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-    <a-box position="5.1 3.79 -3.2"  width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-    <a-box position="5.1 3.79 2.4"   width="0.11" height="0.025" depth="3.6" material="shader: flat; color: #ffffff"></a-box>
-
-    <!-- ================= 3. PARED FRONTAL (Z = -6): PANTALLA + 2 RACKS AZULES ================= -->
-    <a-box class="solido" position="0 1.9 -6.1" width="12" height="3.8" depth="0.2" material="color: #eceee9; roughness: 0.72"></a-box>
-    <!-- Paneles horizontales limpios al centro -->
-    <a-box position="0 0.52 -5.98" width="6.2" height="0.90" depth="0.03" material="color: #e2e0da; roughness: 0.75"></a-box>
-    <a-box position="0 1.90 -5.98" width="6.2" height="1.85" depth="0.03" material="color: #f3f4f2; roughness: 0.65"></a-box>
-    <a-box position="0 3.32 -5.98" width="6.2" height="0.96" depth="0.03" material="color: #e2e0da; roughness: 0.75"></a-box>
-    <a-box position="0 0.06 -5.97" width="12"  height="0.12" depth="0.04" material="color: #5c636b"></a-box>
-
-    <!-- Pantalla de Osciloscopio animada (sin texto) -->
-    <a-box position="0 1.9 -5.93" width="3.56" height="1.76" depth="0.08" material="color: #1f252c; roughness: 0.4; metalness: 0.5"></a-box>
-    <a-plane position="0 1.9 -5.885" width="3.40" height="1.62" material="shader: flat; color: #ffffff" osciloscopio-vivo></a-plane>
-
-    <!-- Nicho + Rack Izquierdo del Fondo -->
-    <a-box position="-4.55 3.14 -5.72" width="2.9" height="1.32" depth="0.56" material="color: #1d324c; roughness: 0.62"></a-box>
-    <a-box position="-5.93 1.24 -5.72" width="0.14" height="2.48" depth="0.56" material="color: #1d324c; roughness: 0.62"></a-box>
-    <a-box position="-3.17 1.24 -5.72" width="0.14" height="2.48" depth="0.56" material="color: #1d324c; roughness: 0.62"></a-box>
-    <a-box class="solido" position="-4.55 1.24 -5.75" width="2.62" height="2.48" depth="0.50" material="color: #1f252c"></a-box>
-    <a-plane position="-4.55 1.24 -5.495" width="2.52" height="2.38" material="color: #ffffff; roughness: 0.45" textura-lab="tipo: rack"></a-plane>
-    <a-plane position="-4.55 1.24 -5.48"  width="2.56" height="2.42" material="color: #8aa4b8; opacity: 0.18; transparent: true; roughness: 0.08; metalness: 0.85"></a-plane>
-
-    <!-- Nicho + Rack Derecho del Fondo -->
-    <a-box position="4.55 3.14 -5.72" width="2.9" height="1.32" depth="0.56" material="color: #1d324c; roughness: 0.62"></a-box>
-    <a-box position="3.17 1.24 -5.72" width="0.14" height="2.48" depth="0.56" material="color: #1d324c; roughness: 0.62"></a-box>
-    <a-box position="5.93 1.24 -5.72" width="0.14" height="2.48" depth="0.56" material="color: #1d324c; roughness: 0.62"></a-box>
-    <a-box class="solido" position="4.55 1.24 -5.75" width="2.62" height="2.48" depth="0.50" material="color: #1f252c"></a-box>
-    <a-plane position="4.55 1.24 -5.495" width="2.52" height="2.38" material="color: #ffffff; roughness: 0.45" textura-lab="tipo: rack"></a-plane>
-    <a-plane position="4.55 1.24 -5.48"  width="2.56" height="2.42" material="color: #8aa4b8; opacity: 0.18; transparent: true; roughness: 0.08; metalness: 0.85"></a-plane>
-
-    <!-- ================= 4. PARED IZQUIERDA (X = -6): VENTANALES + RACK INTERMEDIO ================= -->
-    <!-- Paisaje luminoso exterior -->
-    <a-plane position="-6.55 1.9 0" rotation="0 90 0" width="13.5" height="4.4" material="shader: flat; color: #ffffff" textura-lab="tipo: exterior"></a-plane>
-    <!-- Colisión continua invisible de la pared izquierda -->
-    <a-box class="solido" position="-6.05 1.9 0" width="0.2" height="3.8" depth="12" visible="false"></a-box>
-
-    <!-- Muros blancos alrededor de los ventanales -->
-    <a-box position="-6.08 3.58 0"    width="0.24" height="0.44" depth="12"  material="color: #eceee9"></a-box>
-    <a-box position="-6.08 0.11 0"    width="0.24" height="0.22" depth="12"  material="color: #eceee9"></a-box>
-    <a-box position="-6.08 1.9 -5.6"  width="0.26" height="3.8"  depth="0.8" material="color: #eceee9"></a-box>
-    <a-box position="-6.08 1.9 -1.7"  width="0.26" height="3.8"  depth="3.8" material="color: #eceee9"></a-box>
-    <a-box position="-6.08 1.9 5.7"   width="0.26" height="3.8"  depth="0.6" material="color: #eceee9"></a-box>
-
-    <!-- Rack intermedio pared izquierda -->
-    <a-box class="solido" position="-5.74 1.22 -1.7" width="0.48" height="2.44" depth="2.5" material="color: #1f252c"></a-box>
-    <a-plane position="-5.495 1.22 -1.7" rotation="0 90 0" width="2.40" height="2.34" material="color: #ffffff; roughness: 0.45" textura-lab="tipo: rack"></a-plane>
-    <a-plane position="-5.48 1.22 -1.7"  rotation="0 90 0" width="2.44" height="2.38" material="color: #8aa4b8; opacity: 0.18; transparent: true; roughness: 0.08; metalness: 0.85"></a-plane>
-
-    <!-- Vidrios y perfiles metálicos de los ventanales -->
-    <a-plane position="-6.0 1.8 -4.4" rotation="0 90 0" width="1.6" height="3.15" material="color: #e0f2fe; opacity: 0.12; transparent: true"></a-plane>
-    <a-plane position="-6.0 1.8 2.8"  rotation="0 90 0" width="5.2" height="3.15" material="color: #e0f2fe; opacity: 0.12; transparent: true"></a-plane>
-    <!-- Parteluces verticales y travesaños -->
-    <a-box position="-6.0 1.8 -4.4" width="0.12" height="3.15" depth="0.07" material="color: #394149"></a-box>
-    <a-box position="-6.0 1.8 1.9"  width="0.12" height="3.15" depth="0.07" material="color: #394149"></a-box>
-    <a-box position="-6.0 1.8 3.7"  width="0.12" height="3.15" depth="0.07" material="color: #394149"></a-box>
-    <a-box position="-6.0 1.25 2.8" width="0.12" height="0.06" depth="5.2"  material="color: #394149"></a-box>
-    <a-box position="-6.0 2.65 2.8" width="0.12" height="0.06" depth="5.2"  material="color: #394149"></a-box>
-
-    <!-- ================= 5. PARED DERECHA (X = +6): 2 BLOQUES DE RACKS CON CABEZAL AZUL ================= -->
-    <a-box class="solido" position="6.1 1.9 0" width="0.2" height="3.8" depth="12" material="color: #eceee9; roughness: 0.72"></a-box>
-    <a-box position="5.97 0.06 0" width="0.04" height="0.12" depth="12" material="color: #5c636b"></a-box>
-    <!-- Pilar blanco central derecho -->
-    <a-box class="solido" position="5.73 1.9 -0.25" width="0.54" height="3.8" depth="1.65" material="color: #eceee9; roughness: 0.72"></a-box>
-
-    <!-- Bloque Derecho 1 (hacia el fondo) -->
-    <a-box position="5.72 3.14 -3.15" width="0.56" height="1.32" depth="3.2" material="color: #1d324c; roughness: 0.62"></a-box>
-    <a-box class="solido" position="5.74 1.24 -3.15" width="0.52" height="2.48" depth="3.0" material="color: #1f252c"></a-box>
-    <a-plane position="5.475 1.24 -3.15" rotation="0 -90 0" width="2.90" height="2.38" material="color: #ffffff; roughness: 0.45" textura-lab="tipo: rack"></a-plane>
-    <a-plane position="5.46 1.24 -3.15"  rotation="0 -90 0" width="2.94" height="2.42" material="color: #8aa4b8; opacity: 0.18; transparent: true; roughness: 0.08; metalness: 0.85"></a-plane>
-
-    <!-- Bloque Derecho 2 (hacia adelante) -->
-    <a-box position="5.72 3.14 2.65" width="0.56" height="1.32" depth="3.8" material="color: #1d324c; roughness: 0.62"></a-box>
-    <a-box class="solido" position="5.74 1.24 2.65" width="0.52" height="2.48" depth="3.55" material="color: #1f252c"></a-box>
-    <a-plane position="5.475 1.24 2.65" rotation="0 -90 0" width="3.45" height="2.38" material="color: #ffffff; roughness: 0.45" textura-lab="tipo: rack"></a-plane>
-    <a-plane position="5.46 1.24 2.65"  rotation="0 -90 0" width="3.49" height="2.42" material="color: #8aa4b8; opacity: 0.18; transparent: true; roughness: 0.08; metalness: 0.85"></a-plane>
-
-    <!-- ================= 6. PARED TRASERA (Z = +6): PUERTA INTERACTIVA VOLVER AL LOBBY ================= -->
-    <a-box class="solido" position="-3.6 1.9 6.1" width="4.8" height="3.8" depth="0.2" material="color: #eceee9; roughness: 0.72"></a-box>
-    <a-box class="solido" position="3.6 1.9 6.1"  width="4.8" height="3.8" depth="0.2" material="color: #eceee9; roughness: 0.72"></a-box>
-    <a-box class="solido" position="0 3.15 6.1"   width="2.4" height="1.3" depth="0.2" material="color: #eceee9; roughness: 0.72"></a-box>
-    <a-box position="0 0.06 5.97" width="12" height="0.12" depth="0.04" material="color: #5c636b"></a-box>
-
-    <!-- Marco y hojas de vidrio de la puerta de salida -->
-    <a-box position="0 2.5 5.98"    width="2.46" height="0.08" depth="0.14" material="color: #394149"></a-box>
-    <a-box position="-1.2 1.25 5.98" width="0.07" height="2.5" depth="0.12" material="color: #394149"></a-box>
-    <a-box position="0 1.25 5.98"    width="0.07" height="2.5" depth="0.12" material="color: #394149"></a-box>
-    <a-box position="1.2 1.25 5.98"  width="0.07" height="2.5" depth="0.12" material="color: #394149"></a-box>
-    <a-box class="solido" position="0 1.25 6.02" width="2.4" height="2.5" depth="0.08" visible="false"></a-box>
-
-    <!-- Puerta clickeable en VR / PC -->
+    <!-- PUERTA TRASERA Y LETRERO 3D INTERACTIVOS: VOLVER AL LOBBY -->
+    <!-- Letrero nítido clickeable sobre la puerta -->
     <a-plane
       class="interactuable"
-      ir-al-lobby
-      position="0 1.24 5.95"
+      volver-al-lobby
+      letrero-lobby-hd
+      data-base-color="#ffffff"
+      data-hover-color="#bae6fd"
+      position="0 2.86 5.88"
       rotation="0 180 0"
-      width="2.32"
-      height="2.42"
-      material="color: #8aa4b8; opacity: 0.25; transparent: true; roughness: 0.1; metalness: 0.8">
+      width="2.1"
+      height="0.52"
+      material="shader: flat; color: #ffffff">
     </a-plane>
 
-    <!-- Letrero luminoso interactivo VOLVER AL LOBBY sobre la puerta -->
-    <a-box
+    <!-- Zona clickeable sobre la puerta doble de vidrio -->
+    <a-plane
       class="interactuable"
-      ir-al-lobby
-      position="0 2.78 5.93"
-      width="1.9"
-      height="0.38"
-      depth="0.06"
-      material="color: #1d324c; emissive: #0369a1; emissiveIntensity: 0.35">
-      <a-text
-        value="VOLVER AL LOBBY"
-        position="0 0 -0.035"
-        rotation="0 180 0"
-        align="center"
-        color="#ffffff"
-        width="3.6">
-      </a-text>
-    </a-box>
-
-    <!-- ================= ZONA CENTRAL LIBRE (X: -5 a +5, Z: -5 a +5) ================= -->
-    <!-- Lista para agregar tus mesas, circuitos o retos desde datos/ más adelante -->
+      volver-al-lobby
+      data-base-color="#38bdf8"
+      data-hover-color="#0ea5e9"
+      position="0 1.24 5.88"
+      rotation="0 180 0"
+      width="2.34"
+      height="2.44"
+      material="shader: flat; color: #38bdf8; opacity: 0.01; transparent: true">
+    </a-plane>
 
   </a-scene>
 </body>
