@@ -9,29 +9,25 @@
   <script src="../js/sala-electronica.js"></script>
 </head>
 <body>
-  <a-scene background="color: #cfe4f7" renderer="antialias: true; colorManagement: true">
+  <a-scene background="color: #0b1626" renderer="antialias: true; colorManagement: true; toneMapping: ACESFilmic">
 
-    <!-- ILUMINACIÓN REALISTA DE LABORATORIO -->
-    <a-light type="ambient" color="#f8fafc" intensity="0.72"></a-light>
-    <a-light type="directional" color="#fffbeb" intensity="0.55" position="-6 4 2"></a-light>
-    <a-light type="point" color="#e0f2fe" intensity="0.55" position="-3.5 3.8 -2"></a-light>
-    <a-light type="point" color="#e0f2fe" intensity="0.55" position="3.5 3.8 -2"></a-light>
-    <a-light type="point" color="#f1f5f9" intensity="0.45" position="0 3.8 3"></a-light>
+    <!-- ILUMINACIÓN EQUILIBRADA (CON CONTRASTE Y PROFUNDIDAD REAL) -->
+    <a-light type="hemisphere" color="#e0f2fe" groundColor="#1e293b" intensity="0.62"></a-light>
+    <a-light type="directional" color="#fffbeb" intensity="0.48" position="5 3.2 1"></a-light>
+    <a-light type="point" color="#bae6fd" intensity="0.38" distance="12" decay="2" position="0 3.3 -2.2"></a-light>
+    <a-light type="point" color="#e2e8f0" intensity="0.32" distance="12" decay="2" position="0 3.3 2.5"></a-light>
 
     <!-- JUGADOR / CÁMARA + CONTROLES META QUEST -->
-    <a-entity id="rig" position="0 0 3.8">
-      <a-camera look-controls wasd-controls="acceleration: 24">
-        <a-cursor raycaster="objects: .interactuable" color="#0ea5e9"></a-cursor>
+    <a-entity id="rig" position="0 0 3.4">
+      <a-camera position="0 1.6 0" fov="72" look-controls wasd-controls="acceleration: 22">
+        <a-cursor raycaster="objects: .interactuable" color="#38bdf8"></a-cursor>
       </a-camera>
-      <a-entity laser-controls="hand: left" raycaster="objects: .interactuable; far: 18"></a-entity>
-      <a-entity laser-controls="hand: right" raycaster="objects: .interactuable; far: 18"></a-entity>
+      <a-entity laser-controls="hand: left" raycaster="objects: .interactuable; far: 16"></a-entity>
+      <a-entity laser-controls="hand: right" raycaster="objects: .interactuable; far: 16"></a-entity>
     </a-entity>
 
-    <!-- LABORATORIO COMPLETO A ESCALA 1:1 (SIN MESAS CENTRALES NI PERSONAS) -->
+    <!-- LABORATORIO ARQUITECTÓNICO UTEG (ESPACIO CENTRAL LIBRE) -->
     <a-entity laboratorio-electronica-uteg></a-entity>
-
-    <!-- ESPACIO ABIERTO CENTRAL LISTO PARA TUS RETOS O MODELOS .GLB -->
-    <!-- Área libre caminable: X de -6.0 a +6.0 | Z de -4.5 a +4.5 -->
 
   </a-scene>
 </body>
