@@ -46,7 +46,7 @@
            ir-a-escena="archivo: escenas/lobby.html; colorLuz: #ffffff; intensidadLuz: 0.82; intensidadDir: 0.52; spawnX: 0; spawnZ: 1.45">
         <a-text value="Volver al Lobby" align="center" position="0 0 0.03" color="#ffffff" width="1.7"></a-text>
     </a-box>
-</a-entity><!-- ================= MINIJUEGO 1: SINTONIZADOR DE OSCILOSCOPIO ================= -->
+<!-- ================= MINIJUEGO 1: SINTONIZADOR DE OSCILOSCOPIO ================= -->
 <a-entity id="estacion-osciloscopio" juego-osciloscopio position="0 0 -2.2">
 
     <!-- Mesa tecnica con colision -->
@@ -60,48 +60,48 @@
     <a-box id="led-osc-estado" position="0 2.28 -0.30" width="2.18" height="0.045" depth="0.05"
            material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 1.2"></a-box>
 
-    <!-- Panel inclinado de controles -->
+    <!-- Panel inclinado de controles (con espacio extra para los titulos) -->
     <a-entity position="0 1.02 0.14" rotation="26 0 0">
-        <a-box position="0 -0.02 0" width="2.08" height="0.04" depth="0.60" color="#0b1220"></a-box>
+        <a-box position="0 -0.02 0" width="2.08" height="0.04" depth="0.66" color="#0b1220"></a-box>
 
         <!-- AMPLITUD (V) -->
-        <a-text value="AMPLITUD (V)" align="center" rotation="-90 0 0" position="-0.68 0.01 -0.22" color="#7dd3fc" width="1.5"></a-text>
+        <a-text value="AMPLITUD (V)" align="center" rotation="-90 0 0" position="-0.68 0.01 -0.23" color="#7dd3fc" width="1.25"></a-text>
         <a-box id="btn-osc-amp-menos" class="interactuable" boton-hover
-               position="-0.82 0.03 -0.08" width="0.24" height="0.06" depth="0.18" color="#0284c7">
+               position="-0.82 0.03 -0.04" width="0.24" height="0.06" depth="0.18" color="#0284c7">
             <a-text value="-" align="center" rotation="-90 0 0" position="0 0.035 0" color="#ffffff" width="2.4"></a-text>
         </a-box>
         <a-box id="btn-osc-amp-mas" class="interactuable" boton-hover
-               position="-0.54 0.03 -0.08" width="0.24" height="0.06" depth="0.18" color="#0284c7">
+               position="-0.54 0.03 -0.04" width="0.24" height="0.06" depth="0.18" color="#0284c7">
             <a-text value="+" align="center" rotation="-90 0 0" position="0 0.035 0" color="#ffffff" width="2.4"></a-text>
         </a-box>
 
         <!-- FRECUENCIA (Hz) -->
-        <a-text value="FRECUENCIA (Hz)" align="center" rotation="-90 0 0" position="0 0.01 -0.22" color="#c4b5fd" width="1.5"></a-text>
+        <a-text value="FRECUENCIA (Hz)" align="center" rotation="-90 0 0" position="0 0.01 -0.23" color="#c4b5fd" width="1.25"></a-text>
         <a-box id="btn-osc-freq-menos" class="interactuable" boton-hover
-               position="-0.14 0.03 -0.08" width="0.24" height="0.06" depth="0.18" color="#7c3aed">
+               position="-0.14 0.03 -0.04" width="0.24" height="0.06" depth="0.18" color="#7c3aed">
             <a-text value="-" align="center" rotation="-90 0 0" position="0 0.035 0" color="#ffffff" width="2.4"></a-text>
         </a-box>
         <a-box id="btn-osc-freq-mas" class="interactuable" boton-hover
-               position="0.14 0.03 -0.08" width="0.24" height="0.06" depth="0.18" color="#7c3aed">
+               position="0.14 0.03 -0.04" width="0.24" height="0.06" depth="0.18" color="#7c3aed">
             <a-text value="+" align="center" rotation="-90 0 0" position="0 0.035 0" color="#ffffff" width="2.4"></a-text>
         </a-box>
 
         <!-- TIPO DE ONDA -->
-        <a-text value="TIPO DE ONDA" align="center" rotation="-90 0 0" position="0.68 0.01 -0.22" color="#fde68a" width="1.5"></a-text>
+        <a-text value="TIPO DE ONDA" align="center" rotation="-90 0 0" position="0.68 0.01 -0.23" color="#fde68a" width="1.25"></a-text>
         <a-box id="btn-osc-tipo" class="interactuable" boton-hover
-               position="0.68 0.03 -0.08" width="0.54" height="0.06" depth="0.18" color="#d97706">
+               position="0.68 0.03 -0.04" width="0.54" height="0.06" depth="0.18" color="#d97706">
             <a-text id="lbl-osc-tipo" value="SENOIDAL" align="center" rotation="-90 0 0" position="0 0.035 0" color="#ffffff" width="1.3"></a-text>
         </a-box>
 
         <!-- BOTON VERIFICAR Y REINICIAR -->
         <a-box id="btn-osc-verificar" class="interactuable" boton-hover
-               position="-0.26 0.03 0.16" width="1.00" height="0.06" depth="0.20"
+               position="-0.26 0.03 0.18" width="1.00" height="0.06" depth="0.18"
                material="color: #16a34a; emissive: #22c55e; emissiveIntensity: 0.35">
             <a-text id="lbl-osc-verificar" value="VERIFICAR SENAL" align="center" rotation="-90 0 0" position="0 0.035 0" color="#ffffff" width="1.6"></a-text>
         </a-box>
 
         <a-box id="btn-osc-reiniciar" class="interactuable" boton-hover
-               position="0.64 0.03 0.16" width="0.58" height="0.06" depth="0.20" color="#475569">
+               position="0.64 0.03 0.18" width="0.58" height="0.06" depth="0.18" color="#475569">
             <a-text value="REINICIAR" align="center" rotation="-90 0 0" position="0 0.035 0" color="#ffffff" width="1.45"></a-text>
         </a-box>
     </a-entity>
