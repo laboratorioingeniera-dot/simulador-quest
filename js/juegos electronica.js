@@ -1,5 +1,5 @@
 // ================= MINIJUEGOS DE ELECTRONICA =================
-// Minijuego 1: Sintonizador de Osciloscopio (Amplitud, Frecuencia y Tipo de Onda)
+// Minijuego 1: Sintonizador de Osciloscopio (pantalla Three.js directa)
 
 AFRAME.registerComponent('juego-osciloscopio', {
   init: function () {
@@ -20,8 +20,9 @@ AFRAME.registerComponent('juego-osciloscopio', {
     this.ultimoTick = 0;
     this.mensaje = 'Iguala la onda CYAN con la guia AMARILLA';
     this.colorMensaje = '#7dd3fc';
+    this.listeners = [];
 
-    // Canvas HD para la pantalla interactiva del osciloscopio
+    // Canvas HD para el osciloscopio
     this.cv = document.createElement('canvas');
     this.cv.width = 1024;
     this.cv.height = 512;
@@ -31,31 +32,32 @@ AFRAME.registerComponent('juego-osciloscopio', {
       this.tex.colorSpace = THREE.SRGBColorSpace;
     }
 
-    this.pantallaEl = this.el.querySelector('#pantalla-osc-juego');
-    this.ledEl = this.el.querySelector('#led-osc-estado');
-    this.lblTipoEl = this.el.querySelector('#lbl-osc-tipo');
-    this.lblVerificarEl = this.el.querySelector('#lbl-osc-verificar');
+    // Oculta el a-plane blanco original y monta un plano Three.js directo (evita pantalla blanca)
+    const planeViejo = this.el.querySelector('#pantalla-osc-juego');
+    if (planeViejo) planeViejo.setAttribute('visible', 'false');
 
-    this.conectarPantalla();
-    this.cargarNivel(0);
-    this.conectarBotones();
-  },
+    this.geoPantalla = new THREE.PlaneGeometry(2.08, 1.04);
+    this.matPantalla = new THREE.MeshBasicMaterial({ map: this.tex, toneMapped: false });
+    this.meshPantalla = new THREE.Mesh(this.geoPantalla, this.matPantalla);
+    this.meshPantalla.position.set(0, 1.68, -0.27);
+    this.el.object3D.add(this.meshPantalla);
 
-  conectarPantalla: function () {
-    if (!this.pantallaEl) return;
-    const aplicar = () => {
-      const mesh = this.pantallaEl.getObject3D('mesh');
-      if (!mesh || !mesh.material) return;
-      mesh.material.map = this.tex;
-      mesh.material.needsUpdate = true;
-      this.dibujar();
+    const iniciar = () => {
+      this.ledEl = this.el.querySelector('#led-osc-estado');
+      this.lblTipoEl = this.el.querySelector('#lbl-osc-tipo');
+      this.lblVerificarEl = this.el.querySelector('#lbl-osc-verificar');
+      this.cargarNivel(0);
+      this.conectarBotones();
     };
-    if (this.pantallaEl.getObject3D('mesh')) aplicar();
-    else this.pantallaEl.addEventListener('object3dset', aplicar);
+
+    if (this.el.querySelector('#btn-osc-verificar')) {
+      iniciar();
+    } else {
+      this.el.addEventListener('loaded', iniciar, { once: true });
+    }
   },
 
   conectarBotones: function () {
-    this.listeners = [];
     const bind = (selector, fn) => {
       const btn = this.el.querySelector(selector);
       if (!btn) return;
@@ -64,31 +66,31 @@ AFRAME.registerComponent('juego-osciloscopio', {
     };
 
     bind('#btn-osc-amp-menos', () => {
-      if (this.completado || this.esperandoSiguiente) return;
+      if (!this.estado || this.completado || this.esperandoSiguiente) return;
       this.estado.amp = Math.max(1, this.estado.amp - 1);
       this.actualizarUI();
     });
 
     bind('#btn-osc-amp-mas', () => {
-      if (this.completado || this.esperandoSiguiente) return;
+      if (!this.estado || this.completado || this.esperandoSiguiente) return;
       this.estado.amp = Math.min(5, this.estado.amp + 1);
       this.actualizarUI();
     });
 
     bind('#btn-osc-freq-menos', () => {
-      if (this.completado || this.esperandoSiguiente) return;
+      if (!this.estado || this.completado || this.esperandoSiguiente) return;
       this.estado.freq = Math.max(1, this.estado.freq - 1);
       this.actualizarUI();
     });
 
     bind('#btn-osc-freq-mas', () => {
-      if (this.completado || this.esperandoSiguiente) return;
+      if (!this.estado || this.completado || this.esperandoSiguiente) return;
       this.estado.freq = Math.min(5, this.estado.freq + 1);
       this.actualizarUI();
     });
 
     bind('#btn-osc-tipo', () => {
-      if (this.completado || this.esperandoSiguiente) return;
+      if (!this.estado || this.completado || this.esperandoSiguiente) return;
       const idx = this.tipos.indexOf(this.estado.tipo);
       this.estado.tipo = this.tipos[(idx + 1) % this.tipos.length];
       this.actualizarUI();
@@ -135,7 +137,7 @@ AFRAME.registerComponent('juego-osciloscopio', {
   },
 
   actualizarUI: function () {
-    if (this.lblTipoEl) {
+    if (this.lblTipoEl && this.estado) {
       this.lblTipoEl.setAttribute('value', this.etiquetasTipo[this.estado.tipo]);
     }
     this.dibujar();
@@ -182,16 +184,15 @@ AFRAME.registerComponent('juego-osciloscopio', {
   },
 
   dibujar: function () {
+    if (!this.ctx || !this.estado) return;
     const ctx = this.ctx;
     const w = 1024;
     const h = 512;
     const obj = this.niveles[this.nivelActual];
 
-    // Fondo osciloscopio
     ctx.fillStyle = '#08131e';
     ctx.fillRect(0, 0, w, h);
 
-    // Barra superior
     ctx.fillStyle = '#0f2133';
     ctx.fillRect(0, 0, w, 68);
     ctx.fillStyle = '#e2e8f0';
@@ -203,13 +204,11 @@ AFRAME.registerComponent('juego-osciloscopio', {
     ctx.textAlign = 'right';
     ctx.fillText(`${this.nivelActual + 1} / ${this.niveles.length}`, w - 26, 44);
 
-    // Area de grafica
     const gx = 30, gy = 84, gw = w - 60, gh = 300;
     const centroY = gy + gh / 2;
     ctx.fillStyle = '#050d15';
     ctx.fillRect(gx, gy, gw, gh);
 
-    // Cuadricula tecnica
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
     ctx.lineWidth = 1;
     for (let x = gx; x <= gx + gw; x += gw / 12) {
@@ -219,7 +218,6 @@ AFRAME.registerComponent('juego-osciloscopio', {
       ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
     }
 
-    // Eje central 0V
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(gx, centroY); ctx.lineTo(gx + gw, centroY); ctx.stroke();
@@ -241,16 +239,13 @@ AFRAME.registerComponent('juego-osciloscopio', {
       ctx.restore();
     };
 
-    // Onda objetivo (amarilla punteada) y onda del jugador (cyan solida)
     trazarOnda(obj, '#facc15', 4, true);
     trazarOnda(this.estado, this.esperandoSiguiente || this.completado ? '#4ade80' : '#38bdf8', 4.5, false);
 
-    // Borde de pantalla de grafica
     ctx.strokeStyle = '#1e3a5f';
     ctx.lineWidth = 3;
     ctx.strokeRect(gx, gy, gw, gh);
 
-    // Leyenda de lectura en vivo (panel inferior)
     ctx.fillStyle = '#0f2133';
     ctx.fillRect(0, 400, w, 112);
 
@@ -262,7 +257,6 @@ AFRAME.registerComponent('juego-osciloscopio', {
     ctx.fillStyle = '#38bdf8';
     ctx.fillText(`TU SENAL:  ${this.estado.amp} V  |  ${this.estado.freq} kHz  |  ${this.etiquetasTipo[this.estado.tipo]}`, 310, 436);
 
-    // Mensaje de estado o pista
     ctx.fillStyle = this.colorMensaje;
     ctx.font = 'bold 25px Arial, sans-serif';
     ctx.textAlign = 'center';
@@ -272,7 +266,7 @@ AFRAME.registerComponent('juego-osciloscopio', {
   },
 
   tick: function (tiempo) {
-    if (tiempo - this.ultimoTick < 75) return;
+    if (!this.estado || !this.ctx || tiempo - this.ultimoTick < 75) return;
     this.ultimoTick = tiempo;
     this.desfase += 0.14;
     this.dibujar();
@@ -282,6 +276,11 @@ AFRAME.registerComponent('juego-osciloscopio', {
     if (this.listeners) {
       this.listeners.forEach(({ btn, fn }) => btn.removeEventListener('click', fn));
       this.listeners = [];
+    }
+    if (this.meshPantalla) {
+      this.el.object3D.remove(this.meshPantalla);
+      if (this.matPantalla) this.matPantalla.dispose();
+      if (this.geoPantalla) this.geoPantalla.dispose();
     }
     if (this.tex) this.tex.dispose();
   }
