@@ -15,7 +15,7 @@
 <a-box class="solido" position="-6.10 1.9 0" width="0.20" height="3.8" depth="12.2" visible="false"></a-box>
 <a-box class="solido" position="6.10 1.9 0"  width="0.20" height="3.8" depth="12.2" visible="false"></a-box>
 
-<!-- COLISIONES SOLO SOBRE LOS RACKS (PARA NO ATRAVESARLOS Y DEJAR LIBRE PANTALLA Y VENTANALES) -->
+<!-- COLISIONES SOLO SOBRE LOS RACKS (DEJAN LIBRE PANTALLA Y VENTANALES) -->
 <a-box class="solido" position="-4.55 1.24 -5.71" width="2.90" height="2.48" depth="0.58" visible="false"></a-box>
 <a-box class="solido" position="4.55 1.24 -5.71"  width="2.90" height="2.48" depth="0.58" visible="false"></a-box>
 <a-box class="solido" position="-5.74 1.22 -1.70" width="0.48" height="2.44" depth="2.38" visible="false"></a-box>
@@ -37,7 +37,7 @@
     <a-text value="VOLVER AL LOBBY" align="center" position="0 0 -0.036" rotation="0 180 0" color="#ffffff" width="3.8"></a-text>
 </a-box>
 
-<!-- PANEL DE CONTROL DE SALA JUNTO A LA PUERTA -->
+<!-- PANEL DE CONTROL DE SALA JUNTO A LA PUERTA (CERRADO ANTES DEL MINIJUEGO) -->
 <a-entity position="1.95 1.38 5.93" rotation="0 180 0">
     <a-box position="0 0 -0.02" width="0.96" height="0.46" depth="0.04" color="#0f172a"></a-box>
     <a-text value="CONTROL DE SALA" align="center" position="0 0.14 0.01" color="#94a3b8" width="1.5"></a-text>
@@ -46,6 +46,8 @@
            ir-a-escena="archivo: escenas/lobby.html; colorLuz: #ffffff; intensidadLuz: 0.82; intensidadDir: 0.52; spawnX: 0; spawnZ: 1.45">
         <a-text value="Volver al Lobby" align="center" position="0 0 0.03" color="#ffffff" width="1.7"></a-text>
     </a-box>
+</a-entity>
+
 <!-- ================= MINIJUEGO 1: SINTONIZADOR DE OSCILOSCOPIO ================= -->
 <a-entity id="estacion-osciloscopio" juego-osciloscopio position="0 0 -2.2">
 
